@@ -27,6 +27,9 @@ STOP_ATR_MULT = 2.0                       # stop-loss = entry - 2 x ATR(14)
 MAX_HOLD_DAYS = 20                        # sell after this many sessions
 MIN_HOLD_FOR_EMA_EXIT = 3                 # sell when close < 20-day EMA after this many sessions
 
+# News check (engine/newscheck.py): skip buys and sell holdings on red-flag headlines
+NEWS_CHECK = True
+
 INDICES = {"NIFTY 50": "^NSEI", "SENSEX": "^BSESN", "NIFTY BANK": "^NSEBANK"}
 BENCHMARK = "^NSEI"
 REPORT_KEEP_DAYS = 45

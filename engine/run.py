@@ -11,18 +11,21 @@ import datetime as dt
 import json
 import re
 import sys
+import time
 import traceback
 
 from . import news_finder as nf
+from . import newscheck
 from .config import (ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
                      COST_PCT, DATA, INBOX, INDICES, IST, MARKET_CLOSE, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
-                     STOP_ATR_MULT, WATCHLIST_CSV)
+                     NEWS_CHECK, STOP_ATR_MULT, WATCHLIST_CSV)
 from .paper import Book, due_at_open
 from .prices import many
 from .signals import RULES, analyse
 from .util import load, market_hours, now, parse, r2, save, session_open, stamp, today
 
 RULE_ORDER = {"R1": 0, "R2": 1, "R3": 2}
+NEWSCHECK_FILE = DATA / "newscheck.json"
 
 
 def log(msg):
@@ -80,6 +83,20 @@ def build_quotes(tickers, data):
     return syms, idx
 
 
+def quotes_at(tickers, data, day_iso):
+    """Quotes built from each stock's candle for one session date (used to settle a whole day at once)."""
+    out = {}
+    for sym, tk in tickers.items():
+        bars = (data.get(tk) or {}).get("bars") or []
+        for i in range(len(bars) - 1, -1, -1):
+            if bars[i][0] == day_iso:
+                out[sym] = quote_of(bars[:i + 1])
+                break
+            if bars[i][0] < day_iso:
+                break
+    return out
+
+
 def traded_today(data) -> bool:
     b = data.get(BENCHMARK)
     return bool(b) and b["bars"][-1][0] == today().isoformat()
@@ -95,15 +112,15 @@ def write_quotes(syms, idx, open_now, note=None):
 
 
 def write_meta(mode, notes):
-    meta = load(DATA / "meta.json", {"runs": {}})
-    meta["runs"][mode] = stamp()
+    meta = load(DATA / "meta.json", {})
+    meta.setdefault("runs", {})[mode] = stamp()
     meta["updated"] = stamp()
     meta["version"] = int(now().timestamp())
     meta["last_mode"] = mode
     meta["notes"] = notes[-10:]
     meta["settings"] = {"start_capital": 100000, "bot_trade_amount": BOT_TRADE_AMOUNT,
                         "bot_max_positions": BOT_MAX_POSITIONS, "cost_pct": COST_PCT,
-                        "stop_atr_mult": STOP_ATR_MULT, "max_hold_days": MAX_HOLD_DAYS}
+                        "stop_atr_mult": STOP_ATR_MULT, "max_hold_days": MAX_HOLD_DAYS, "news_check": NEWS_CHECK}
     save(DATA / "meta.json", meta)
 
 
@@ -116,12 +133,18 @@ def close_out(book, sym):
             book.cancel(o["id"], "Position already closed")
 
 
+def session_close(day):
+    return dt.datetime.combine(day, MARKET_CLOSE, IST)
+
+
 def process_open_orders(book, quotes, day):
     t = now()
     for o in book.open_orders():
         q = quotes.get(o["symbol"])
         if not q or q.get("date") != day.isoformat():
             continue                                    # no trade in this stock today (yet)
+        if parse(o["created"]) > session_close(day):
+            continue                                    # placed after this session ended
         if due_at_open(o, day):                         # placed before today's open: AMO
             if o["type"] == "MARKET":
                 book.fill(o, q["open"], session_open(day))
@@ -143,7 +166,7 @@ def process_open_orders(book, quotes, day):
 def check_stops(book, quotes, day):
     for sym, pos in list(book.a["positions"].items()):
         stop, q = pos.get("stop"), quotes.get(sym)
-        if not stop or not q or q.get("date") != day.isoformat():
+        if not stop or not q or q.get("date") != day.isoformat() or parse(pos["opened"]) > session_close(day):
             continue
         held_from_before = parse(pos["opened"]) < session_open(day)
         hit = q["low"] <= stop if held_from_before else q["ltp"] <= stop
@@ -154,13 +177,75 @@ def check_stops(book, quotes, day):
             close_out(book, sym)
 
 
+def record_news(entries):
+    if not entries:
+        return
+    old = load(NEWSCHECK_FILE, {}).get("entries", [])
+    stamped = [{**e, "checked": stamp()} for e in entries]
+    save(NEWSCHECK_FILE, {"updated": stamp(), "entries": (stamped + old)[:300]})
+
+
+def news_flags(stock):
+    flags = newscheck.check(stock)
+    time.sleep(nf.GOOGLE_DELAY_SECONDS)
+    return flags
+
+
+def ensure_news_check():
+    """Once a day, before the bot's planned buys fill: cancel buys and sell holdings on red-flag news.
+    A buy due at today's open can only be cancelled by news published before the open (no hindsight)."""
+    t = now()
+    if not NEWS_CHECK or t.weekday() >= 5:
+        return
+    meta = load(DATA / "meta.json", {})
+    if (meta.get("news_check") or {}).get("date") == t.date().isoformat():
+        return
+    bot = Book("bot")
+    buys = [o for o in bot.open_orders() if o["side"] == "BUY"]
+    syms = sorted({o["symbol"] for o in buys} | set(bot.a["positions"]))
+    stocks = {s.symbol: s for s in load_watchlist()}
+    opening = session_open(t.date())
+    entries, failed = [], []
+    for sym in syms:
+        st = stocks.get(sym)
+        if not st or st.type != "stock":
+            continue
+        flags = news_flags(st)
+        if flags is None:
+            failed.append(sym)
+            continue
+        for o in [o for o in buys if o["symbol"] == sym and o["status"] == "open"]:
+            cutoff = min(t, opening) if parse(o["created"]) < opening else t
+            hits = [f for f in flags if parse(f["time"]) <= cutoff]
+            if hits:
+                f = hits[0]
+                bot.cancel(o["id"], f"News check: {f['flag']}: {f['title']}")
+                entries.append({**f, "action": "Planned buy cancelled"})
+        pos = bot.a["positions"].get(sym)
+        if pos and not any(o["symbol"] == sym and o["side"] == "SELL" for o in bot.open_orders()):
+            hits = [f for f in flags if f["serious"] and parse(f["time"]) > parse(pos["opened"])]
+            if hits:
+                f = hits[0]
+                bot.add_order(sym, "SELL", qty=pos["qty"], source="bot", note=f"News check: {f['flag']}: {f['title']}")
+                entries.append({**f, "action": "Holding sold"})
+    bot.save(load(DATA / "quotes.json", {}).get("symbols", {}))
+    record_news(entries)
+    meta = load(DATA / "meta.json", {})
+    meta["news_check"] = {"date": t.date().isoformat(), "time": stamp(), "checked": len(syms),
+                          "flags": len(entries), "failed": failed}
+    save(DATA / "meta.json", meta)
+    log(f"News check: {len(syms)} checked, {len(entries)} action(s), {len(failed)} failed")
+
+
 # ------------------------------------------------------------------------------------------------
 # Modes
 # ------------------------------------------------------------------------------------------------
 def run_eod(init=False):
     ingest_inbox()
+    ensure_news_check()
     notes = []
     stocks = load_watchlist()
+    stock_by = {s.symbol: s for s in stocks}
     write_watchlist(stocks)
     tickers, data, errors = fetch(stocks, "1y")
     if errors:
@@ -182,10 +267,17 @@ def run_eod(init=False):
     sig_date = bench_bars[-1][0] if bench_bars else (max(a["date"] for a in analyses.values()) if analyses else None)
     prev = load(DATA / "signals.json", {})
     new_session = init or prev.get("date") != sig_date
+    blocked, news_entries, news_failed = {}, [], []
     log(f"Signals for {sig_date}: {sum(len(a['buy']) for a in analyses.values())} buy, new session={new_session}")
 
     bot, mine = Book("bot"), Book("mine")
     trading_days = [b[0] for b in bench_bars]
+    if sig_date:                                        # settle the session from its candles, in case the
+        q_sd = quotes_at(tickers, data, sig_date)       # 30-minute runs missed anything (fills, stop-losses)
+        sd = dt.date.fromisoformat(sig_date)
+        for book in (bot, mine):
+            process_open_orders(book, q_sd, sd)
+            check_stops(book, q_sd, sd)
     # The very first run only sets up data. If it happens while the market is open, the bot waits for
     # the next close instead of buying old signals at a mid-session price.
     first = init or not prev
@@ -221,8 +313,16 @@ def run_eod(init=False):
         for sym, b in cands:
             if slots <= 0 or free_cash < BOT_TRADE_AMOUNT * (1 + COST_PCT):
                 break
-            if sym in taken or sym in bot.a["positions"] or any(o["symbol"] == sym for o in bot.open_orders()):
+            if sym in taken or sym in blocked or sym in bot.a["positions"] or any(o["symbol"] == sym for o in bot.open_orders()):
                 continue
+            if NEWS_CHECK and stock_by.get(sym):
+                flags = news_flags(stock_by[sym])
+                if flags is None:
+                    news_failed.append(sym)
+                elif flags:
+                    blocked[sym] = flags[0]
+                    news_entries.append({**flags[0], "action": "Buy skipped"})
+                    continue
             a = analyses[sym]
             bot.add_order(sym, "BUY", amount=BOT_TRADE_AMOUNT, source="bot", rule=b["rule"],
                           stop_atr=r2(STOP_ATR_MULT * a["atr"]) if a["atr"] else None,
@@ -247,13 +347,19 @@ def run_eod(init=False):
                     "high52": a["high52"], "low52": a["low52"], "ret1y": num(a["ret1y"], 4), "close": a["close"],
                     "buy": [b["rule"] for b in a["buy"]], "cautions": a["cautions"], "watch": a["watch"],
                     "exit_hint": a["exit_hint"]} for sym, a in analyses.items()}
+    old_news = {x["symbol"]: x.get("news") for x in prev.get("buy", []) if x.get("news")} if not new_session else {}
     buys = [{"symbol": sym, "rule": b["rule"], "why": b["why"], "close": a["close"], "date": a["date"],
-             "stop": r2(a["close"] - STOP_ATR_MULT * a["atr"]) if a["atr"] else None}
+             "stop": r2(a["close"] - STOP_ATR_MULT * a["atr"]) if a["atr"] else None,
+             "news": blocked.get(sym) or old_news.get(sym)}
             for sym, a in analyses.items() for b in a["buy"]]
+    record_news(news_entries)
+    if news_failed:
+        notes.append("News check could not reach Google News for: " + ", ".join(news_failed))
     history = prev.get("history", [])
     if new_session:
         history = [h for h in history if h.get("date") != sig_date] + [
-            {"date": x["date"], "symbol": x["symbol"], "rule": x["rule"], "close": x["close"]} for x in buys]
+            {"date": x["date"], "symbol": x["symbol"], "rule": x["rule"], "close": x["close"],
+             **({"news_block": f"{x['news']['flag']}: {x['news']['title']}"} if x.get("news") else {})} for x in buys]
     save(DATA / "signals.json", {"date": sig_date, "generated": stamp(), "rules": RULES, "buy": buys,
                                  "watch": [{"symbol": s, "text": w} for s, a in analyses.items() for w in a["watch"]],
                                  "cautions": [{"symbol": s, "text": c} for s, a in analyses.items() for c in a["cautions"]],
@@ -264,6 +370,7 @@ def run_eod(init=False):
 
 def run_intraday():
     ingest_inbox()
+    ensure_news_check()
     notes = []
     stocks = load_watchlist()
     tickers, data, errors = fetch(stocks, "5d")
@@ -296,10 +403,13 @@ def ingest_inbox() -> int:
             req = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             req = {}
-        if req.get("action") == "cancel":
+        action = req.get("action", "place")
+        if action == "cancel":
             ok = mine.cancel(str(req.get("target", "")))
             log(f"cancel {req.get('target')}: {ok}")
             continue
+        if action != "place":
+            continue                                    # e.g. "refresh": the app only wanted a fresh run
         oid = re.sub(r"[^A-Za-z0-9]", "", str(req.get("id", "")))[:24] or None
         sym = str(req.get("symbol", "")).upper()
         side = str(req.get("side", "")).upper()
@@ -360,6 +470,7 @@ def needs_eod() -> bool:
 
 def run_morning():
     from .news import build_news
+    ensure_news_check()
     out = build_news()
     write_meta("morning", list(nf.NOTES)[-5:])
     log(f"Morning news done: {out.name}")

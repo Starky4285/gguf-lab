@@ -2,7 +2,7 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -84,7 +84,7 @@ function marketOpenNow() {
 }
 
 /* ---------------------------------------------------------------- data */
-const D = { meta: null, watchlist: null, quotes: null, signals: null, news: null, acc: { bot: null, mine: null }, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
+const D = { meta: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null }, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
 const UI = { acct: LS.get('acct', 'mine'), wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', range: LS.get('range', '3M'), loading: false, scroll: {} };
 let pending = LS.get('pending', []);
 const savePending = () => LS.set('pending', pending);
@@ -124,7 +124,7 @@ async function loadAll(force) {
     D.meta = meta;
     D.error = null;
     if (changed) {
-      const files = { quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json' };
+      const files = { quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json' };
       if (!D.watchlist || force) files.watchlist = 'watchlist.json';
       const keys = Object.keys(files);
       const res = await Promise.all(keys.map(k => getJSON(files[k]).catch(e => { console.warn(e); return undefined; })));
@@ -138,6 +138,7 @@ async function loadAll(force) {
     }
     D.loadedAt = Date.now();
     reconcilePending();
+    maybeTick();
   } catch (e) {
     D.error = String(e.message || e);
     if (!D.meta) toast('Could not load data: ' + D.error, 'bad');
@@ -233,6 +234,23 @@ function reconcilePending() {
     else if (o.status === 'rejected') toast(`${o.symbol} order rejected: ${o.reason}`, 'bad');
     else if (o.status === 'open') toast(`${o.symbol} order accepted. ${isAMO(o) ? 'It fills at the next open.' : 'Waiting for the price.'}`);
   }
+}
+
+/* If the scheduled runs are late, opening the app wakes the engine (at most every 20 minutes). */
+async function maybeTick() {
+  if (!S.token || !D.meta) return;
+  const t = istClock();
+  if (t.wd === 'Sat' || t.wd === 'Sun' || Date.now() - LS.get('lastTick', 0) < 20 * 60e3) return;
+  const today = istDate(new Date());
+  const ranToday = k => D.meta.runs?.[k] && istDate(new Date(D.meta.runs[k])) === today;
+  const quotesAge = D.quotes?.updated ? (Date.now() - new Date(D.quotes.updated)) / 60e3 : 1e9;
+  const botWaiting = (D.acc.bot?.orders || []).some(o => o.status === 'open');
+  const stale = (marketOpenNow() && quotesAge > 25)
+    || (t.mins >= 990 && !ranToday('eod'))
+    || (t.mins >= 480 && t.mins < 555 && botWaiting && D.meta.news_check?.date !== today);
+  if (!stale) return;
+  LS.set('lastTick', Date.now());
+  try { await ghPut(`orders/inbox/${newId('t')}.json`, { action: 'refresh', sent: isoNow() }, 'refresh from the app'); } catch { /* next time */ }
 }
 
 /* ---------------------------------------------------------------- polling */
@@ -647,7 +665,8 @@ function signalCard(sym, g) {
   for (const w of g.watch) parts.push(`<div class="sig warn"><div class="t">Reversal watch</div><p>${pretty(w)}</p></div>`);
   if (g.exit_hint) parts.push(`<div class="sig sell"><div class="t">Exit hint</div><p>${pretty(g.exit_hint)} The bot sells a holding on this (after 3 sessions).</p></div>`);
   for (const c of g.cautions) parts.push(`<div class="sig dim"><div class="t">Caution</div><p>${pretty(c)}</p></div>`);
-  return `<section class="card"><h3>Signals · close of ${dayLabel(date)}</h3>${parts.length ? parts.join('') : '<div class="note">No buy signal, watch or caution at the last close.</div>'}</section>`;
+  const nc = newsCheckHTML(sym);
+  return `<section class="card"><h3>Signals · close of ${dayLabel(date)}</h3>${parts.length ? parts.join('') : '<div class="note">No buy signal, watch or caution at the last close.</div>'}${nc ? '<h3 style="margin-top:12px">News check</h3>' + nc : ''}</section>`;
 }
 function indicatorCard(g, q) {
   const c = q?.ltp ?? g.close;
@@ -701,15 +720,24 @@ V.signals = {
     const nCau = Object.keys(cauBy).length;
     return failBanner() + `<div class="card"><div class="row2"><div><b>Close of ${dayLabel(sg.date)}</b><div class="note">Worked out ${when(sg.generated)}</div></div>
         <div class="small muted" style="text-align:right">${buys.length} buy · ${(sg.watch || []).length} watch<br>${nCau} with cautions</div></div>
-      <div class="note" style="margin-top:8px">The Signal bot buys new signals at the next open with ${rs(set.bot_trade_amount || 10000, 0)} each, up to ${set.bot_max_positions || 10} holdings. Your own trades are up to you.</div></div>
+      <div class="note" style="margin-top:8px">The Signal bot buys new signals at the next open with ${rs(set.bot_trade_amount || 10000, 0)} each, up to ${set.bot_max_positions || 10} holdings, after checking the news. Your own trades are up to you.</div></div>
       <section class="card flush"><h3>Buy signals</h3>${buys.length ? buys.map(signalRow).join('') : '<div class="empty">No buy signals at this close. That is normal: the rules are strict.</div>'}</section>
       ${(sg.watch || []).length ? `<section class="card flush"><h3>Reversal watch</h3>${sg.watch.map(w => `<div class="scard"><div class="top"><a class="sym" href="#/stock/${enc(w.symbol)}">${esc(w.symbol)}</a>${priceTag(w.symbol)}</div><div class="note" style="margin-top:4px">${pretty(w.text)}</div></div>`).join('')}</section>` : ''}
+      ${newsCheckHTML()}
       ${scorecardHTML(sg)}
       ${nCau ? `<section class="card flush"><details><summary>Cautions (${nCau} stocks)</summary><div class="cau">${Object.entries(cauBy).sort().map(([s, arr]) =>
         `<div><a href="#/stock/${enc(s)}"><b>${esc(s)}</b></a> · ${arr.map(pretty).join(' ')}</div>`).join('')}</div></details></section>` : ''}
       <section class="card prose"><h3>The rules</h3>${Object.entries(sg.rules || {}).map(([k, t]) => `<p><b>${esc(k)}</b> ${esc(t)}</p>`).join('')}<p class="note">More in More → Guide.</p></section>`;
   },
 };
+function newsCheckHTML(sym) {
+  const since = Date.now() - 10 * 864e5;
+  const rows = (D.newscheck?.entries || []).filter(e => (!sym || e.symbol === sym) && new Date(e.checked || e.time) > since).slice(0, sym ? 5 : 15);
+  if (!rows.length) return sym ? '' : `<section class="card"><h3>News check</h3><div class="note">No red-flag news for the bot's picks or holdings in the last 10 days.${D.meta?.news_check?.time ? ' Last check ' + when(D.meta.news_check.time) + '.' : ''}</div></section>`;
+  const items = rows.map(e => `<div class="sig ${e.serious ? 'sell' : 'warn'}"><div class="t">${sym ? '' : `<a href="#/stock/${enc(e.symbol)}">${esc(e.symbol)}</a> · `}${esc(e.action)} · ${esc(e.flag)}</div>
+    <p><a class="lnk" href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a></p><p class="muted small">${esc(e.source || '')} · ${when(e.time)}</p></div>`).join('');
+  return sym ? items : `<section class="card"><h3>News check</h3>${items}<div class="note">Last check ${when(D.meta?.news_check?.time)}.</div></section>`;
+}
 function priceTag(sym) {
   const q = Q(sym);
   return q ? `<div style="text-align:right"><div class="ltp num"><b>${num(q.ltp)}</b></div><div class="chg small ${tone(q.chg)}">${pct(q.pct)}</div></div>` : '';
@@ -732,7 +760,7 @@ function signalRow(b) {
   return `<div class="scard"><div class="top"><div><a class="sym" href="#/stock/${enc(b.symbol)}">${esc(b.symbol)}</a> <span class="chip buy">${esc(b.rule)} ${esc(RULE_NAME[b.rule] || '')}</span><div class="nm">${esc(s?.name || '')}</div></div>${priceTag(b.symbol)}</div>
     <ul>${b.why.map(w => `<li>${pretty(w)}</li>`).join('')}</ul>
     <div class="meta">Signal close ${rs(b.close)} · stop ${rs(b.stop)}${since != null && q.date !== b.date ? ` · since signal <b class="${tone(since)}">${pct(since)}</b>` : ''}</div>
-    <div class="meta">${pretty(botStatus(b.symbol, b.date))}</div>
+    ${b.news ? `<div class="sig sell" style="margin:6px 0 0"><div class="t">News check: bot skipped this buy</div><p>${esc(b.news.flag)}: <a class="lnk" href="${esc(safeUrl(b.news.url))}" target="_blank" rel="noopener noreferrer">${esc(b.news.title)}</a></p></div>` : `<div class="meta">${pretty(botStatus(b.symbol, b.date))}</div>`}
     <div class="acts"><a class="btn small ghost" href="#/stock/${enc(b.symbol)}">Chart</a><button class="btn small buy" data-act="ticket" data-sym="${esc(b.symbol)}" data-side="BUY">Buy</button></div></div>`;
 }
 function scorecardHTML(sg) {
@@ -743,15 +771,15 @@ function scorecardHTML(sg) {
     const q = Q(h.symbol);
     if (!q || !h.close || q.date <= h.date) continue;      // no trading day since the signal yet
     const r = (q.ltp / h.close - 1) * 100;
-    const k = h.rule;
+    const k = h.news_block ? 'NEWS' : h.rule;
     (rows[k] ||= []).push(r);
   }
-  const keys = Object.keys(rows).sort();
+  const keys = Object.keys(rows).sort((a, b) => (a === 'NEWS') - (b === 'NEWS') || a.localeCompare(b));
   const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
   const recent = hist.slice(-12).reverse();
   return `<section class="card"><h3>Signal scorecard</h3><div class="note" style="margin-bottom:6px">Every signal so far, measured from its signal-day close to the latest price.</div>
     ${keys.length ? `<table class="score"><tr><th>Rule</th><th>Signals</th><th>Avg since</th><th>Up now</th></tr>
-    ${keys.map(k => `<tr><td><b>${esc(k)}</b> ${esc(RULE_NAME[k] || '')}</td><td>${rows[k].length}</td><td class="${tone(avg(rows[k]))}">${pct(avg(rows[k]), 1)}</td><td>${Math.round((100 * rows[k].filter(x => x > 0).length) / rows[k].length)}%</td></tr>`).join('')}</table>` : '<div class="note">Results appear from the next trading day.</div>'}
+    ${keys.map(k => `<tr><td>${k === 'NEWS' ? '<b>Skipped</b> by news' : `<b>${esc(k)}</b> ${esc(RULE_NAME[k] || '')}`}</td><td>${rows[k].length}</td><td class="${tone(avg(rows[k]))}">${pct(avg(rows[k]), 1)}</td><td>${Math.round((100 * rows[k].filter(x => x > 0).length) / rows[k].length)}%</td></tr>`).join('')}</table>` : '<div class="note">Results appear from the next trading day.</div>'}
     <details style="margin:8px -14px -14px"><summary>Latest ${recent.length} signals</summary><div class="cau">${recent.map(h => {
       const q = Q(h.symbol), r = q && q.date > h.date ? (q.ltp / h.close - 1) * 100 : null;
       return `<div class="row2"><span><a href="#/stock/${enc(h.symbol)}"><b>${esc(h.symbol)}</b></a> ${esc(h.rule)} · ${dayLabel(h.date)} @ ${num(h.close)}</span><span class="${tone(r)}">${r == null ? 'new' : pct(r, 1)}</span></div>`;
@@ -946,6 +974,7 @@ V.status = {
     const lab = { morning: 'Morning news (7:37 am)', intraday: 'Prices, fills, stops (every 30 min)', eod: 'End of day: candles, signals, bot (4:17 pm)', orders: 'Orders from the app', init: 'First run' };
     return `<section class="card"><h3>Last runs</h3><table class="stats">${Object.keys(lab).filter(k => runs[k]).map(k => `<tr><td>${lab[k]}</td><td class="n">${when(runs[k])}</td></tr>`).join('') || '<tr><td>No runs yet</td></tr>'}</table>
         ${m ? `<div class="note" style="margin-top:8px">Data loaded ${ago(new Date(D.loadedAt).toISOString())}${S.token ? ' straight from GitHub' : APK ? ' from GitHub (can lag up to 5 minutes)' : ' from the website copy (can lag by about a minute)'}.</div>` : ''}</section>
+      ${m?.news_check ? `<section class="card"><h3>News check</h3><div class="note">Last check ${when(m.news_check.time)}: ${m.news_check.checked} stock(s), ${m.news_check.flags} action(s)${(m.news_check.failed || []).length ? '; could not check ' + m.news_check.failed.map(esc).join(', ') : ''}.</div></section>` : ''}
       ${(m?.notes || []).length ? `<section class="card"><h3>Notes from the last run</h3><div class="note">${m.notes.map(x => pretty(x)).join('<br><br>')}</div></section>` : ''}
       ${D.tokenProblem ? `<div class="banner bad">${esc(D.tokenProblem)}</div>` : ''}
       <section class="card prose"><h3>Schedule (Mon–Fri, IST)</h3><ul><li>7:37 am: news scan and the Word report</li><li>9:37 am to 3:37 pm, every 30 minutes: prices, order fills, stop-losses</li><li>4:17 pm: daily candles, indicators, new signals, the bot’s orders for tomorrow</li><li>Any time you send an order: the order run starts within about a minute</li></ul>
@@ -972,9 +1001,15 @@ V.guide = {
       <li><b>Charges:</b> ${num((st.cost_pct || 0.0012) * 100, 2)}% of the value on every buy and sell, roughly STT, exchange fees, GST and stamp duty on delivery trades.</li>
       <li>Delivery only: no short selling, no leverage.</li></ul></section>
     <section class="card prose"><h2>What the bot does</h2><ul>
-      <li>Buys ${rs(st.bot_trade_amount || 10000, 0)} of each new buy signal at the next open, up to ${st.bot_max_positions || 10} holdings. Priority: R1, then R2, then R3.</li>
+      <li>Buys ${rs(st.bot_trade_amount || 10000, 0)} of each new buy signal at the next open, up to ${st.bot_max_positions || 10} holdings. Priority: R1, then R2, then R3. Each pick has to pass the news check first.</li>
       <li>Stop-loss: ${st.stop_atr_mult || 2} × ATR below its buy price.</li>
       <li>Sells at the next open when the close drops below the 20-day EMA (after at least 3 sessions), or after ${st.max_hold_days || 20} sessions.</li></ul></section>
+    <section class="card prose"><h2>The news check</h2>
+      <p>Before buying, and again each morning before the open, the bot searches Google News for its picks and holdings. Only headlines that name the company count; market round-ups are ignored.</p>
+      <ul><li><b>Serious</b> (last 7 days): fraud or probes, regulator bans or curbs, USFDA warning letters, default or insolvency, pledge invoked, auditor or CEO quitting, credit-rating cuts, plant accidents. The bot skips the buy, and sells a holding if this news comes after it bought.</li>
+      <li><b>Caution</b> (last 3 days): weak results, broker downgrades, promoter selling, regulator penalties, surveillance. The bot skips the buy but keeps holdings.</li>
+      <li>Cost cutting, layoffs and city exits are <b>not</b> red flags: for loss-makers they are often good news (Swiggy, Dec 2026).</li>
+      <li>A buy planned for the open is only cancelled by news from before the open. The scorecard tracks skipped signals separately, so we can see whether the check helps.</li></ul></section>
     <section class="card prose"><h2>The signals</h2>
       <p><b>R1 Reversal.</b> The stock is in a downtrend and makes a new 60-day low, but RSI stays at least 5 points above its reading at the earlier low (selling is fading). The buy comes when it closes back above the 20-day EMA on twice the normal volume. Swiggy: watch from 8 Dec 2026, signal on 10 Dec at ₹192.80, the day before the jump.</p>
       <p><b>R2 Breakout.</b> Closes above its highest close of the previous 55 sessions on 1.5× volume, with the 20-day EMA above the 50-day and RSI under 80.</p>
