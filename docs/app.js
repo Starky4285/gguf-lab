@@ -1006,8 +1006,8 @@ V.guide = {
       <li>Sells at the next open when the close drops below the 20-day EMA (after at least 3 sessions), or after ${st.max_hold_days || 20} sessions.</li></ul></section>
     <section class="card prose"><h2>The news check</h2>
       <p>Before buying, and again each morning before the open, the bot searches Google News for its picks and holdings. Only headlines that name the company count; market round-ups are ignored.</p>
-      <ul><li><b>Serious</b> (last 7 days): fraud or probes, regulator bans or curbs, USFDA warning letters, default or insolvency, pledge invoked, auditor or CEO quitting, credit-rating cuts, plant accidents. The bot skips the buy, and sells a holding if this news comes after it bought.</li>
-      <li><b>Caution</b> (last 3 days): weak results, broker downgrades, promoter selling, regulator penalties, surveillance. The bot skips the buy but keeps holdings.</li>
+      <ul><li><b>Serious</b> (last 7 days): fraud probes, raids or arrests, regulator bans or curbs, USFDA warning letters, default or insolvency, pledge invoked, the auditor quitting, credit-rating cuts. The bot skips the buy, and sells a holding if this news comes after it bought.</li>
+      <li><b>Caution</b> (last 3 days): weak results, broker downgrades, promoter selling, regulator penalties, a CEO leaving, plant fires, fraud allegations, surveillance. The bot skips the buy but keeps holdings.</li>
       <li>Cost cutting, layoffs and city exits are <b>not</b> red flags: for loss-makers they are often good news (Swiggy, Dec 2026).</li>
       <li>A buy planned for the open is only cancelled by news from before the open. The scorecard tracks skipped signals separately, so we can see whether the check helps.</li></ul></section>
     <section class="card prose"><h2>The signals</h2>
