@@ -2,7 +2,7 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -161,7 +161,7 @@ async function loadBars(sym) {
 /* ---------------------------------------------------------------- GitHub writes */
 function ghError(status, msg) {
   if (status === 401) return 'GitHub rejected the token (expired or mistyped). Paste a new one in Settings.';
-  if (status === 403) return `This token cannot write to ${S.repo}. It needs Contents: Read and write on that repository.`;
+  if (status === 403) return `Your token can read ${S.repo} but not write to it. On GitHub, edit the token: Permissions → Contents → Read and write → Update. No need to paste it again.`;
   if (status === 404) return `GitHub could not find ${S.owner}/${S.repo} (branch ${S.branch}) for this token. Check the token's repository access.`;
   return `GitHub error ${status}${msg ? ': ' + msg : ''}`;
 }
@@ -1203,13 +1203,21 @@ const ACTIONS = {
   deltok: () => { if (!confirm('Remove the token from this phone?')) return; S.token = ''; saveSettings(); render(); toast('Token removed.'); },
   testtok: async () => {
     const msg = $('#tokmsg');
+    const say = (t, kind) => { if (msg) msg.textContent = t; toast(t, kind); };
     if (!S.token) { if (msg) msg.textContent = 'Save a token first.'; return; }
     if (msg) msg.textContent = 'Testing…';
     try {
-      const r = await fetch(`${apiBase()}/contents/orders/inbox?ref=${enc(S.branch)}`, { headers: ghHeaders({ Accept: 'application/vnd.github+json' }), cache: 'no-store' });
-      const text = r.ok ? `Works: the token can read ${S.owner}/${S.repo} (${S.branch}). Writing is confirmed by your first order.` : ghError(r.status, '');
-      if (msg) msg.textContent = text;
-      toast(text, r.ok ? 'ok' : 'bad');
+      const h = ghHeaders({ Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' });
+      const r = await fetch(`${apiBase()}/contents/orders/inbox?ref=${enc(S.branch)}`, { headers: h, cache: 'no-store' });
+      if (!r.ok) return say(ghError(r.status, ''), 'bad');
+      // A write with a deliberately wrong file version: GitHub refuses it either way and nothing changes,
+      // but the reason shows whether the token may write (409/422) or not (403).
+      const w = await fetch(`${apiBase()}/contents/orders/inbox/.gitkeep`, {
+        method: 'PUT', headers: h, cache: 'no-store',
+        body: JSON.stringify({ message: 'token test', content: '', sha: '0'.repeat(40), branch: S.branch }),
+      });
+      if ([200, 201, 409, 422].includes(w.status)) return say(`Works: this token can send orders to ${S.repo}.`, 'ok');
+      say(ghError(w.status, ''), 'bad');
     } catch { if (msg) msg.textContent = 'No connection to GitHub.'; }
   },
   saverepo: () => {

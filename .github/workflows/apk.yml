@@ -6,13 +6,7 @@ on:
   push:
     branches: [paper-trader]
     paths:
-      - "android/**"
-      - "docs/*.html"
-      - "docs/*.js"
-      - "docs/*.css"
-      - "docs/*.webmanifest"
-      - "docs/icons/**"
-      - ".github/workflows/apk.yml"
+      - "android/**"          # only the Android shell; the app's pages update by themselves
   workflow_dispatch:
 
 permissions:
