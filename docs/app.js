@@ -2,13 +2,14 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : '#');
 const enc = encodeURIComponent;
+const APK = +((navigator.userAgent.match(/PaperTraderApp\/(\d+)/) || [])[1] || 0);   // app shell version inside the APK, 0 in a browser
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pretty = s => esc(s).replace(/\bRs\.? ?(?=\d)/g, '₹').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, y, mo, d) => `${+d} ${MON[+mo - 1]}`);
 
@@ -27,6 +28,8 @@ function detectRepo() {
 }
 let S = { token: '', theme: 'system', autoRefresh: true, ...detectRepo(), ...LS.get('settings', {}) };
 const saveSettings = () => LS.set('settings', S);
+const RAW = () => `https://raw.githubusercontent.com/${S.owner}/${S.repo}/${S.branch}/docs/`;
+const reportHref = rep => (APK ? RAW() : '') + 'data/' + rep;   // in the APK the Word file opens in the browser
 
 /* ---------------------------------------------------------------- formatting */
 const NF = {};
@@ -546,7 +549,7 @@ V.watchlist = {
     if (!tabs.includes(UI.wl)) UI.wl = 'All';
     const label = t => (t === 'S' ? 'Suggested' : /^\d+$/.test(t) ? 'List ' + t : t);
     const sorts = [['list', 'List order'], ['signals', 'Signals first'], ['chg-desc', 'Top gainers'], ['chg-asc', 'Top losers'], ['price-asc', 'Price: low → high'], ['price-desc', 'Price: high → low'], ['name', 'Name A–Z']];
-    return failBanner() + installCard() + `<div class="indices scroll-x" id="ix">${indicesHTML()}</div>
+    return failBanner() + updateBanner() + installCard() + `<div class="indices scroll-x" id="ix">${indicesHTML()}</div>
       <div class="tabs scroll-x">${tabs.map(t => `<button class="${UI.wl === t ? 'on' : ''}" data-act="wl" data-v="${esc(t)}">${esc(label(t))}</button>`).join('')}</div>
       <div class="tools"><input id="wl-q" type="search" placeholder="Search symbol or name" value="${esc(UI.q)}" autocomplete="off">
       <select id="wl-sort">${sorts.map(([k, t]) => `<option value="${k}" ${UI.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
@@ -882,6 +885,18 @@ function drawCompare() {
   drawLines(cv, c.dates, SERIES.map(([k, , v]) => ({ vals: c[k], color: cssv(v), width: k === 'nifty' ? 1.5 : 2.2, dash: k === 'nifty' ? [4, 3] : null })));
 }
 
+let UPDATE = null;
+async function checkUpdate() {
+  if (!APK) return;
+  try {
+    const r = await fetch('version.json?_=' + Date.now(), { cache: 'no-store' });
+    const v = r.ok ? await r.json() : null;
+    if (v && v.shell > APK && v.apk) { UPDATE = v; render(); }
+  } catch { /* offline: try next time */ }
+}
+function updateBanner() {
+  return UPDATE ? `<a class="banner info" style="display:block" href="${esc(safeUrl(UPDATE.apk))}"><b>App update available.</b> Tap to download it, uninstall this version, then install the new one.</a>` : '';
+}
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (route().name === 'watchlist' || route().name === 'more') render(); });
 const standalone = () => matchMedia('(display-mode: standalone)').matches;
@@ -897,9 +912,9 @@ V.more = {
     const rep = D.news?.report;
     const ico = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
     const item = (href, icon, t, s, ext) => `<a href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${ico(icon)}<div><div class="t">${t}</div><div class="s">${s}</div></div></a>`;
-    return installCard() + `<section class="card flush menu">
+    return updateBanner() + installCard() + `<section class="card flush menu">
       ${item('#/news', '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>', 'Market news', D.news ? `${(D.news.top || []).length} top stories · ${when(D.news.generated)}` : 'After the 7:37 am scan')}
-      ${rep ? item('data/' + rep, '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>', 'Today’s Word report', 'The morning news report as a .docx file', true) : ''}
+      ${rep ? item(reportHref(rep), '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>', 'Today’s Word report', 'The morning news report as a .docx file', true) : ''}
       ${item('#/guide', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>', 'Guide', 'How signals, fills and the bot work')}
       ${item('#/settings', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 'Settings', S.token ? 'Order sending is set up' : 'Set up order sending (GitHub token)')}
       ${item('#/status', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'Engine status', D.meta ? 'Last run ' + when(D.meta.updated) : 'Not run yet')}
@@ -915,7 +930,7 @@ V.news = {
     const n = D.news;
     if (!n) return '<div class="card empty">No news yet. The scan runs at 7:37 am on weekdays.</div>';
     const by = Object.entries(n.by_symbol || {}).sort((a, b) => a[0].localeCompare(b[0]));
-    return `<div class="note" style="margin:0 4px 8px">Scanned ${when(n.generated)}${n.report ? ` · <a class="lnk" href="data/${esc(n.report)}" target="_blank" rel="noopener"><b>Word report</b></a>` : ''}</div>
+    return `<div class="note" style="margin:0 4px 8px">Scanned ${when(n.generated)}${n.report ? ` · <a class="lnk" href="${esc(reportHref(n.report))}" target="_blank" rel="noopener"><b>Word report</b></a>` : ''}</div>
       <section class="card"><h3>Top stories</h3>${(n.top || []).length ? n.top.map(newsItem).join('') : '<div class="note">Nothing important in the last scan.</div>'}</section>
       ${by.length ? `<section class="card flush">${by.map(([s, arr]) => `<details><summary><span>${esc(s)} <span class="muted small">${arr.length}</span></span></summary><div style="padding:0 14px 6px">${arr.map(newsItem).join('')}</div></details>`).join('')}</section>` : ''}
       ${(n.notes || []).length ? `<div class="note" style="margin:6px 4px">${n.notes.map(pretty).join('<br>')}</div>` : ''}`;
@@ -930,7 +945,7 @@ V.status = {
     const runs = m?.runs || {};
     const lab = { morning: 'Morning news (7:37 am)', intraday: 'Prices, fills, stops (every 30 min)', eod: 'End of day: candles, signals, bot (4:17 pm)', orders: 'Orders from the app', init: 'First run' };
     return `<section class="card"><h3>Last runs</h3><table class="stats">${Object.keys(lab).filter(k => runs[k]).map(k => `<tr><td>${lab[k]}</td><td class="n">${when(runs[k])}</td></tr>`).join('') || '<tr><td>No runs yet</td></tr>'}</table>
-        ${m ? `<div class="note" style="margin-top:8px">Data loaded ${ago(new Date(D.loadedAt).toISOString())}${S.token ? ' straight from GitHub' : ' from the website copy (can lag by about a minute)'}.</div>` : ''}</section>
+        ${m ? `<div class="note" style="margin-top:8px">Data loaded ${ago(new Date(D.loadedAt).toISOString())}${S.token ? ' straight from GitHub' : APK ? ' from GitHub (can lag up to 5 minutes)' : ' from the website copy (can lag by about a minute)'}.</div>` : ''}</section>
       ${(m?.notes || []).length ? `<section class="card"><h3>Notes from the last run</h3><div class="note">${m.notes.map(x => pretty(x)).join('<br><br>')}</div></section>` : ''}
       ${D.tokenProblem ? `<div class="banner bad">${esc(D.tokenProblem)}</div>` : ''}
       <section class="card prose"><h3>Schedule (Mon–Fri, IST)</h3><ul><li>7:37 am: news scan and the Word report</li><li>9:37 am to 3:37 pm, every 30 minutes: prices, order fills, stop-losses</li><li>4:17 pm: daily candles, indicators, new signals, the bot’s orders for tomorrow</li><li>Any time you send an order: the order run starts within about a minute</li></ul>
@@ -1259,4 +1274,5 @@ applyTheme();
 if (!location.hash) history.replaceState(null, '', '#/watchlist');
 render();
 loadAll(true);
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if (!APK && 'serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+checkUpdate();
