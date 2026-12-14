@@ -1,0 +1,33 @@
+name: Paper trader (orders)
+
+# Runs when the phone app drops an order file into orders/inbox.
+on:
+  push:
+    branches: [paper-trader]
+    paths: ["orders/inbox/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trader-engine
+  cancel-in-progress: false
+
+jobs:
+  orders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: paper-trader
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Process orders
+        run: python -m engine.run --mode orders
+      - name: Save results
+        if: always()
+        run: bash .github/scripts/commit.sh orders

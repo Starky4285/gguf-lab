@@ -1,0 +1,124 @@
+symbol,exchange,lists,type,search,yahoo,note
+ESDS,NSE,7,stock,"""ESDS Software""",ESDS.NS,
+MUTHOOTFIN,NSE,7,stock,"""Muthoot Finance""",MUTHOOTFIN.NS,
+BALAMINES,NSE,7,stock,"""Balaji Amines""",BALAMINES.NS,
+INDOMIM,BSE,7,stock,"""Indo-MIM"" OR ""Indo MIM""",INDOMIM.BO,"BSE: if price shows -, put the BSE code + .BO in the yahoo column"
+DIACABS,NSE,7,stock,"""Diamond Power Infrastructure""",DIACABS.NS,
+WOCKPHARMA,NSE,7,stock,Wockhardt,WOCKPHARMA.NS,
+HINDCOPPER,NSE,6 7,stock,"""Hindustan Copper""",HINDCOPPER.NS,
+SILVERBEES,NSE,6 7,etf,"""silver price"" India",SILVERBEES.NS,ETF: news is on silver prices
+MOVALUE,NSE,6 7,etf,,MOVALUE.NS,ETF: price only
+GOLDBEES,NSE,6 7,etf,"""gold price"" India",GOLDBEES.NS,ETF: news is on gold prices
+CDSL,NSE,7,stock,"CDSL OR ""Central Depository Services""",CDSL.NS,
+POONAWALLA,BSE,7,stock,"""Poonawalla Fincorp""",POONAWALLA.NS,
+AWL,NSE,7,stock,"""AWL Agri"" OR ""Adani Wilmar""",AWL.NS,
+CNXINFRAST,NSE,7,index,,^CNXINFRA,Nifty Infra index: price only
+ANDHRAPAP,NSE,7,stock,"""Andhra Paper""",ANDHRAPAP.NS,
+ACLGATI,NSE,7,inactive,"""Allcargo Gati""",ACLGATI.NS,Shows 0.00 in the app (not trading)
+JYOTISTRUC,NSE,7,stock,"""Jyoti Structures""",JYOTISTRUC.NS,
+SAGILITY,NSE,7,stock,"""Sagility""",SAGILITY.NS,
+YESBANK,NSE,7,stock,"""Yes Bank""",YESBANK.NS,
+MONOLITH-SM,NSE,7,inactive,"""Monolithisch""",MONOLITH.NS,Shows 0.00 in the app (not trading)
+SUZLON,NSE,3 7,stock,Suzlon,SUZLON.NS,
+MOTHERSON,NSE,2 7,stock,"""Samvardhana Motherson""",MOTHERSON.NS,
+NSDL,BSE,6,stock,"NSDL OR ""National Securities Depository""",NSDL.BO,BSE only
+SUDARSHAN,BSE,6,stock,"""Sudarshan Pharma""",SUDARSHAN.BO,CHECK: guessed Sudarshan Pharma - correct the name if wrong
+SHUKRAPHAR-XT,BSE,6,stock,"""Shukra Pharmaceuticals""",SHUKRAPHAR.BO,BSE XT group
+SYNCOMF,NSE,6,inactive,"""Syncom Formulations""",SYNCOMF.NS,Shows 0.00 in the app (not trading)
+INDOWIND,NSE,6,stock,"""Indowind Energy""",INDOWIND.NS,
+HDBFS,NSE,6,stock,"""HDB Financial""",HDBFS.NS,
+BHARTIARTL,NSE,3 4 5 6,stock,"""Bharti Airtel""",BHARTIARTL.NS,
+KOTAKBANK,NSE,4 6,stock,"""Kotak Mahindra Bank"" OR ""Kotak Bank""",KOTAKBANK.NS,
+CIPLA,NSE,2 6,stock,Cipla,CIPLA.NS,
+BEL,NSE,6,stock,"""Bharat Electronics""",BEL.NS,
+ESSENTIA,NSE,6,stock,"""Integra Essentia""",ESSENTIA.NS,
+GTLINFRA,NSE,6,stock,"""GTL Infrastructure""",GTLINFRA.NS,
+PROSTARM,NSE,6,stock,"""Prostarm""",PROSTARM.NS,
+ANTGRAPHIC,NSE,6,stock,"""Antarctica Graphics"" OR ""Antarctica Ltd""",ANTGRAPHIC.NS,CHECK: company name guessed
+POWERGRID,NSE,3 5,stock,"""Power Grid Corporation"" OR ""Power Grid Corp""",POWERGRID.NS,
+ECOSMOBLTY,NSE,3,stock,"""ECOS Mobility"" OR ""ECOS India Mobility""",ECOSMOBLTY.NS,
+GAIL,NSE,3,stock,"""GAIL India"" OR ""GAIL shares""",GAIL.NS,
+BALRAMCHIN,NSE,3,stock,"""Balrampur Chini""",BALRAMCHIN.NS,
+SPICEJET-Z,BSE,3,stock,SpiceJet,SPICEJET.BO,BSE Z group
+LAURUSLABS,NSE,3,stock,"""Laurus Labs""",LAURUSLABS.NS,
+EXIDEIND,NSE,3,stock,"""Exide Industries""",EXIDEIND.NS,
+BAJAJHFL,NSE,2 3 4,stock,"""Bajaj Housing Finance""",BAJAJHFL.NS,
+ZOMATO,NSE,3,stock,"Zomato OR Blinkit OR ""Eternal Ltd""",ETERNAL.NS,Zomato is now Eternal Ltd (NSE: ETERNAL)
+PAGEIND,NSE,3,stock,"""Page Industries""",PAGEIND.NS,
+BPCL,NSE,3,stock,"BPCL OR ""Bharat Petroleum""",BPCL.NS,
+TATAPOWER,NSE,3,stock,"""Tata Power""",TATAPOWER.NS,
+ONGC,NSE,3,stock,ONGC,ONGC.NS,
+TCS,NSE,3,stock,"TCS OR ""Tata Consultancy""",TCS.NS,
+TECHM,BSE,3,stock,"""Tech Mahindra""",TECHM.NS,
+ULTRACEMCO,BSE,3,stock,"""UltraTech Cement""",ULTRACEMCO.NS,
+LT,BSE,3,stock,"""Larsen & Toubro"" OR ""Larsen and Toubro""",LT.NS,
+BINANIIND-BE,NSE,3,inactive,"""Binani Industries""",BINANIIND.NS,Shows 0.00 in the app (not trading)
+CAPACITE,NSE,3,stock,"""Capacite Infraprojects"" OR ""Capacit'e""",CAPACITE.NS,
+HAL,NSE,3,stock,"""Hindustan Aeronautics""",HAL.NS,
+BRITANNIA,NSE,3,stock,Britannia,BRITANNIA.NS,
+PCJEWELLER,NSE,3,stock,"""PC Jeweller""",PCJEWELLER.NS,
+BAJAJCON,NSE,3,stock,"""Bajaj Consumer Care""",BAJAJCON.NS,
+BAJAJFINSV,NSE,3,stock,"""Bajaj Finserv""",BAJAJFINSV.NS,
+APOLLOTYRE,NSE,3,stock,"""Apollo Tyres""",APOLLOTYRE.NS,
+MARUTI,NSE,3,stock,"""Maruti Suzuki""",MARUTI.NS,
+COLPAL,NSE,3,stock,"""Colgate-Palmolive India"" OR ""Colgate India""",COLPAL.NS,
+FORTIS,NSE,3,stock,"""Fortis Healthcare""",FORTIS.NS,
+HERITGFOOD,NSE,3,stock,"""Heritage Foods""",HERITGFOOD.NS,
+IREDA,NSE,3,stock,IREDA,IREDA.NS,
+IRFC,NSE,3,stock,"IRFC OR ""Indian Railway Finance""",IRFC.NS,
+ITC,NSE,3,stock,"""ITC Ltd"" OR ""ITC shares""",ITC.NS,
+JUBLFOOD,NSE,3,stock,"""Jubilant FoodWorks""",JUBLFOOD.NS,
+NESTLEIND,NSE,3,stock,"""Nestle India""",NESTLEIND.NS,
+NTPC,NSE,3,stock,NTPC,NTPC.NS,
+OLAELEC,NSE,2 3,stock,"""Ola Electric""",OLAELEC.NS,
+TATACOMM,NSE,3,stock,"""Tata Communications""",TATACOMM.NS,
+TATACONSUM,NSE,3,stock,"""Tata Consumer""",TATACONSUM.NS,
+TATASTEEL,NSE,3,stock,"""Tata Steel""",TATASTEEL.NS,
+WIPRO,NSE,3,stock,Wipro,WIPRO.NS,
+ZEEL,NSE,3,stock,"""Zee Entertainment""",ZEEL.NS,
+IIFL,NSE,4,stock,"""IIFL Finance""",IIFL.NS,
+AXISBANK,NSE,2 4,stock,"""Axis Bank""",AXISBANK.NS,
+LICI,NSE,4,stock,"""Life Insurance Corporation"" OR ""LIC shares""",LICI.NS,
+PNBHOUSING,NSE,4,stock,"""PNB Housing""",PNBHOUSING.NS,
+SHRIRAMFIN,NSE,4,stock,"""Shriram Finance""",SHRIRAMFIN.NS,
+RECLTD,NSE,4,stock,"""REC Ltd"" OR ""REC Limited""",RECLTD.NS,
+HDFCLIFE,NSE,4 5,stock,"""HDFC Life""",HDFCLIFE.NS,
+UJJIVANSFB,NSE,4,stock,"""Ujjivan Small Finance""",UJJIVANSFB.NS,
+HDFCBANK,NSE,4,stock,"""HDFC Bank""",HDFCBANK.NS,
+SBILIFE,NSE,4 5,stock,"""SBI Life""",SBILIFE.NS,
+INDIANB,NSE,4,stock,"""Indian Bank""",INDIANB.NS,
+BANKBARODA,NSE,4,stock,"""Bank of Baroda""",BANKBARODA.NS,
+ICICIBANK,NSE,4,stock,"""ICICI Bank""",ICICIBANK.NS,
+ICICIGI,NSE,4,stock,"""ICICI Lombard""",ICICIGI.NS,
+IIFLSEC,NSE,4,stock,"""IIFL Capital"" OR ""IIFL Securities""",IIFLCAPS.NS,"IIFL Securities is now IIFL Capital Services; if price shows -, try IIFLSEC.NS"
+INDUSINDBK,NSE,4,stock,"""IndusInd Bank""",INDUSINDBK.NS,
+IOB,NSE,4,stock,"""Indian Overseas Bank""",IOB.NS,
+ISEC,NSE,4,inactive,"""ICICI Securities""",ISEC.NS,Shows 0.00 in the app (not trading)
+LICHSGFIN,NSE,4,stock,"""LIC Housing Finance""",LICHSGFIN.NS,
+PNB,NSE,4,stock,"""Punjab National Bank""",PNB.NS,
+CROMPTON,NSE,5,stock,"""Crompton Greaves Consumer""",CROMPTON.NS,
+HAVISHA,NSE,5,stock,"""Sri Havisha""",HAVISHA.NS,
+INVENTURE,NSE,5,stock,"""Inventure Growth""",INVENTURE.NS,
+BAJAJ-AUTO,NSE,5,stock,"""Bajaj Auto""",BAJAJ-AUTO.NS,
+PPLPHARMA,NSE,2,stock,"""Piramal Pharma""",PPLPHARMA.NS,
+HINDUNILVR,NSE,2,stock,"""Hindustan Unilever"" OR HUL",HINDUNILVR.NS,
+SBFC,NSE,2,stock,"""SBFC Finance""",SBFC.NS,
+BAJAJELEC,NSE,2,stock,"""Bajaj Electricals""",BAJAJELEC.NS,
+CAMPUS,NSE,2,stock,"""Campus Activewear""",CAMPUS.NS,
+CELLO,NSE,2,stock,"""Cello World""",CELLO.NS,
+ALKEM,NSE,2,stock,"""Alkem Laboratories"" OR ""Alkem Labs""",ALKEM.NS,
+APOLLOHOSP,NSE,2,stock,"""Apollo Hospitals""",APOLLOHOSP.NS,
+ASTRAZEN,NSE,2,stock,"""AstraZeneca Pharma India""",ASTRAZEN.NS,
+AUROPHARMA,NSE,2,stock,"""Aurobindo Pharma""",AUROPHARMA.NS,
+DIVISLAB,NSE,2,stock,"""Divi's Laboratories"" OR ""Divis Labs""",DIVISLAB.NS,
+DRREDDY,NSE,2,stock,"""Dr Reddy's"" OR ""Dr. Reddy's""",DRREDDY.NS,
+GLENMARK,NSE,2,stock,Glenmark,GLENMARK.NS,
+SUNPHARMA,NSE,2,stock,"""Sun Pharma""",SUNPHARMA.NS,
+TORNTPHARM,NSE,2,stock,"""Torrent Pharma""",TORNTPHARM.NS,
+MARKSANS,NSE,S,stock,"""Marksans Pharma""",MARKSANS.NS,Suggested 14-Dec-2026
+BEPL,NSE,S,stock,"""Bhansali Engineering Polymers""",BEPL.NS,Suggested 14-Dec-2026
+ENGINERSIN,NSE,S,stock,"""Engineers India""",ENGINERSIN.NS,Suggested 14-Dec-2026
+MAHABANK,NSE,S,stock,"""Bank of Maharashtra""",MAHABANK.NS,Suggested 14-Dec-2026
+UNIONBANK,NSE,S,stock,"""Union Bank of India""",UNIONBANK.NS,Suggested 14-Dec-2026
+J&KBANK,NSE,S,stock,"""J&K Bank"" OR ""Jammu and Kashmir Bank""",J&KBANK.NS,Suggested 14-Dec-2026
+KARURVYSYA,NSE,S,stock,"""Karur Vysya Bank""",KARURVYSYA.NS,Suggested 14-Dec-2026

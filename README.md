@@ -1,0 +1,43 @@
+# Paper Trader
+
+A mock trading app for an NSE/BSE watchlist: two dummy accounts with Rs 1,00,000 each
+(**My trades** and a rule-following **Signal bot**), live-ish prices, buy/sell orders, signals,
+a morning news scan with a Word report, and a portfolio comparison against NIFTY 50.
+Paper money only. Not investment advice.
+
+## How it fits together
+
+```
+phone app (docs/, GitHub Pages)  --reads-->  docs/data/*.json
+        |                                        ^
+        | writes orders/inbox/<id>.json          | engine commits results
+        v   (GitHub API, token on the phone)     |
+ orders.yml / paper-trader-schedule.yml  --->  python -m engine.run --mode ...
+```
+
+| Mode       | When (Mon-Fri, IST)            | What it does |
+|------------|--------------------------------|--------------|
+| `morning`  | 07:37                          | News for every stock (Google News, market feeds, NSE filings), `news.json`, Word report |
+| `intraday` | 09:37-15:37, every 30 min      | Prices, fills open and after-market orders, stop-losses |
+| `eod`      | 16:17                          | 1-year candles, EMA/RSI/MACD/ATR, signals R1-R3, bot exits and entries, equity curve |
+| `orders`   | when the app sends an order    | Records the order; during market hours fills it at the latest price |
+| `init`     | manual                         | First run: data and signals, empty accounts |
+
+Every mode first records waiting orders and catches up a missed end-of-day run.
+
+## Layout
+
+- `engine/` - Python engine (`config.py` holds every number: capital, charges, bot size, stop, holding period)
+- `watchlist.csv` - the symbols (lists 2-7 from Kotak Neo, S = suggested)
+- `docs/` - the installable web app; `docs/data/` - everything the engine writes
+- `orders/inbox/` - order files from the app, deleted once processed
+
+## Run locally
+
+```
+pip install -r requirements.txt
+python -m engine.run --mode init
+python -m http.server -d docs 8000   # then open http://localhost:8000
+```
+
+`PT_NOW=2026-12-15T09:40:00 python -m engine.run --mode intraday` fakes the clock for testing.
