@@ -226,7 +226,12 @@ def ensure_news_check():
             hits = [f for f in flags if f["serious"] and parse(f["time"]) > parse(pos["opened"])]
             if hits:
                 f = hits[0]
-                bot.add_order(sym, "SELL", qty=pos["qty"], source="bot", note=f"News check: {f['flag']}: {f['title']}")
+                # News from before today's open, seen only after the open (a late run): the sale still
+                # happens at today's open, as it would have if the check had run on time.
+                early = t > opening and parse(f["time"]) <= opening and parse(pos["opened"]) < opening
+                created = stamp(opening - dt.timedelta(minutes=1)) if early else None
+                bot.add_order(sym, "SELL", qty=pos["qty"], source="bot", created=created,
+                              note=f"News check: {f['flag']}: {f['title']}")
                 entries.append({**f, "action": "Holding sold"})
     bot.save(load(DATA / "quotes.json", {}).get("symbols", {}))
     record_news(entries)
