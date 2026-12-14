@@ -1,0 +1,56 @@
+name: Paper trader (schedule)
+
+# The paper-trading engine lives on the paper-trader branch. Scheduled workflows only run from the
+# default branch, so this one file sits on main and checks out paper-trader. Times are UTC (IST - 5:30).
+on:
+  schedule:
+    - cron: "7 2 * * 1-5"        # 07:37 IST  news scan + Word report
+    - cron: "7,37 4-9 * * 1-5"   # 09:37-15:07 IST, every 30 min: prices, order fills, stop-losses
+    - cron: "7 10 * * 1-5"       # 15:37 IST  closing prices
+    - cron: "47 10 * * 1-5"      # 16:17 IST  end of day: candles, indicators, signals, bot orders
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Engine mode
+        type: choice
+        options: [intraday, eod, morning, orders, init]
+        default: intraday
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trader-engine
+  cancel-in-progress: false
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Pick mode
+        id: mode
+        env:
+          SCHED: ${{ github.event.schedule }}
+          INPUT: ${{ inputs.mode }}
+        run: |
+          case "$SCHED" in
+            "7 2 * * 1-5")   m=morning ;;
+            "47 10 * * 1-5") m=eod ;;
+            "")              m="${INPUT:-intraday}" ;;
+            *)               m=intraday ;;
+          esac
+          echo "mode=$m" >> "$GITHUB_OUTPUT"
+          echo "Mode: $m"
+      - uses: actions/checkout@v4
+        with:
+          ref: paper-trader
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Run engine
+        run: python -m engine.run --mode "${{ steps.mode.outputs.mode }}"
+      - name: Save results
+        if: always()
+        run: bash .github/scripts/commit.sh "${{ steps.mode.outputs.mode }}"
