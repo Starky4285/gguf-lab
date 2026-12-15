@@ -11,3 +11,20 @@
 2026-12-14 11:33:40  Reading NSE filings ...
 2026-12-14 11:33:40    NSE failed: HTTPError: HTTP Error 403: Forbidden
 2026-12-14 11:33:41  Report ready: /home/runner/work/gguf-lab/gguf-lab/docs/data/reports/Stock_News_2026-12-14.docx
+2026-12-16 03:02:33  Loaded 118 symbols from /home/runner/work/gguf-lab/gguf-lab/watchlist.csv
+2026-12-16 03:02:33  Fetching prices ...
+2026-12-16 03:02:36  Searching Google News for 116 stocks ...
+2026-12-16 03:03:01    20/116
+2026-12-16 03:03:29    40/116
+2026-12-16 03:03:57    60/116
+2026-12-16 03:04:24    80/116
+2026-12-16 03:04:51    100/116
+2026-12-16 03:05:14  Reading market news feeds ...
+2026-12-16 03:05:14    feed failed: Moneycontrol: HTTPError: HTTP Error 403: Forbidden
+2026-12-16 03:05:14    feed failed: Moneycontrol: HTTPError: HTTP Error 403: Forbidden
+2026-12-16 03:05:14    feed failed: Moneycontrol: HTTPError: HTTP Error 403: Forbidden
+2026-12-16 03:05:14    feed failed: Business Standard: not well-formed (invalid token): line 227, column 27
+2026-12-16 03:05:14    feed failed: Entrackr: HTTPError: HTTP Error 404: Not Found
+2026-12-16 03:05:15  Reading NSE filings ...
+2026-12-16 03:05:15    NSE failed: HTTPError: HTTP Error 403: Forbidden
+2026-12-16 03:05:16  Report ready: /home/runner/work/gguf-lab/gguf-lab/docs/data/reports/Stock_News_2026-12-16.docx
