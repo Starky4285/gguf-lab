@@ -1,0 +1,7 @@
+{
+ "note": "Days Friday stays out of the market. Add a date as \"YYYY-MM-DD\": \"reason\".",
+ "days": {
+  "2027-02-01": "Union Budget day",
+  "2027-02-05": "RBI policy decision day"
+ }
+}

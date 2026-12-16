@@ -30,6 +30,23 @@ STOP_ATR_MULT = 2.0                       # stop-loss = entry - 2 x ATR(14)
 MAX_HOLD_DAYS = 20                        # sell after this many sessions
 MIN_HOLD_FOR_EMA_EXIT = 3                 # sell when close < 20-day EMA after this many sessions
 
+# Friday: Rs 1 lakh, one trade a day with all its cash (compounding), in and out the same day.
+# See engine/friday.py. Target and stop are starting values.
+FRIDAY_CAPITAL = 100_000.0
+FRIDAY_TARGET = 0.02                      # sell at +2%
+FRIDAY_STOP = 0.01                        # stop-loss at -1%
+FRIDAY_BREAKEVEN_AT = 0.01                # once up 1%, the stop moves to the buy price
+FRIDAY_MIN_SCORE = 60                     # out of 100; below this Friday holds cash
+FRIDAY_MIN_TURNOVER = 100e7               # Rs 100 crore average daily turnover (20 sessions)
+FRIDAY_NIFTY_GAP = 0.01                   # skip the day if NIFTY opens 1% or more down
+FRIDAY_VIX_MAX = 20.0                     # skip when India VIX is at or above this
+FRIDAY_VIX_JUMP = 0.15                    # or up 15% or more on the day
+FRIDAY_LOSS_STREAK = 3                    # after 3 losing trades in a row, sit out one day
+FRIDAY_WEEK_LOSS = 0.04                   # down 4% in a week: no more trades that week
+FRIDAY_OR_END = dt.time(9, 45)            # opening range 9:15-9:45; buys from 9:45 on a break above its high
+FRIDAY_ENTRY_UNTIL = dt.time(11, 0)       # no new buy after this
+FRIDAY_EXIT = dt.time(15, 15)             # hard close
+
 # News check (engine/newscheck.py): skip buys and sell holdings on red-flag headlines
 NEWS_CHECK = True
 

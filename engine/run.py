@@ -15,6 +15,7 @@ import time
 import traceback
 
 from . import news_finder as nf
+from . import friday as fri
 from . import newscheck
 from .config import (ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
                      COST_PCT, EVERY_TRADE_AMOUNT, DATA, INBOX, INDICES, IST, MARKET_CLOSE, MARKET_OPEN, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
@@ -407,6 +408,23 @@ def run_eod(init=False):
         every.a["signals_done"] = sig_date
         log(f"Ultron: {placed} buy order(s) for the next open")
 
+    # Friday: finish the session from its 1-minute candles (in case the watcher stopped), then pick tomorrow's stock
+    friday = Book("friday")
+    if sig_date and not (first and market_hours()):
+        try:
+            fri.step(friday, final=True)
+        except Exception as e:                          # noqa: BLE001 - Yahoo hiccup: the next run tries again
+            notes.append(f"Friday could not check today's 1-minute prices: {str(e)[:150]}")
+        if not friday.a["positions"]:
+            for o in friday.open_orders():
+                if (o.get("plan_day") or "") > sig_date:
+                    continue                            # a plan for a later day (the market was closed)
+                friday.cancel(o["id"], "Not traded that day")
+                if friday.a.get("plan") and friday.a["plan"].get("order") == o["id"]:
+                    friday.a["plan"]["status"] = "skipped"
+            fri.plan_next(friday, sig_date, analyses, data, tickers, stock_by, news_flags, quotes)
+    books = (bot, mine, every, friday)
+
     bench_close = bench_bars[-1][4] if bench_bars else None
     # The equity row for sig_date is only written while the latest prices still belong to that session.
     # A late run during the next session (on 15 Dec one ran at 13:29) would otherwise overwrite the
@@ -446,7 +464,9 @@ def run_eod(init=False):
                                  "cautions": [{"symbol": s, "text": c} for s, a in analyses.items() for c in a["cautions"]],
                                  "status": status, "history": history[-300:]})
     write_meta("init" if init else "eod", notes)
-    log(f"EOD done: {len(analyses)} analysed, Jarvis cash Rs {bot.a['cash']:,.0f}, positions {len(bot.a['positions'])}; Ultron positions {len(every.a['positions'])}")
+    log(f"EOD done: {len(analyses)} analysed, Jarvis cash Rs {bot.a['cash']:,.0f}, positions {len(bot.a['positions'])}; "
+        f"Ultron positions {len(every.a['positions'])}; Friday value Rs {friday.a.get('value', friday.a['cash']):,.0f}, "
+        f"plan {(friday.a.get('plan') or {}).get('symbol') or 'none'}")
 
 
 def run_intraday():
@@ -467,6 +487,16 @@ def run_intraday():
             check_stops(book, quotes, today())
     for book in books:
         book.save(quotes)
+    # Friday is watched every minute by its own run. If that has not reported for a while, catch up here.
+    friday = Book("friday")
+    beat = friday.a.get("heartbeat")
+    if open_today and market_hours() and (not beat or (now() - parse(beat)).total_seconds() > 12 * 60):
+        try:
+            if fri.step(friday):
+                notes.append("Friday was brought up to date by this run (its minute-by-minute watcher was not reporting).")
+            fri.save_book(friday)
+        except Exception as e:                          # noqa: BLE001
+            notes.append(f"Friday catch-up failed: {str(e)[:150]}")
     write_meta("intraday", notes)
     log(f"Intraday done: {len(syms)} prices, traded today={open_today}")
 

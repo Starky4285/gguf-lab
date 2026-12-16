@@ -6,7 +6,8 @@ import uuid
 from .config import ACCOUNTS, COST_PCT, START_CAPITAL
 from .util import load, now, parse, r2, save, session_open, stamp, today
 
-NAMES = {"bot": "Jarvis", "mine": "My trades", "every": "Ultron"}   # Jarvis: limited cash; Ultron: unlimited
+NAMES = {"bot": "Jarvis", "mine": "My trades", "every": "Ultron", "friday": "Friday"}
+# Jarvis: limited cash; Ultron: unlimited; Friday: one compounding trade a day (engine/friday.py)
 UNLIMITED = {"every"}                     # accounts with no cash limit: they borrow what they need
 
 

@@ -51,3 +51,13 @@ python -m http.server -d docs 8000   # then open http://localhost:8000
 ```
 
 `PT_NOW=2026-12-15T09:40:00 python -m engine.run --mode intraday` fakes the clock for testing.
+
+## Friday (third profile)
+
+Friday starts with Rs 1,00,000 and makes at most one trade a day with all its cash, so profits compound.
+After each close it scores the buy signals out of 100 and plans the best one (60 or more, Rs 100 crore a day
+turnover, no red-flag, results or big news). The next day it buys from 9:45 when the price goes above the
+9:15 to 9:45 high, and sells at +2%, at -1% (moved to the buy price once up 1%) or at 3:15 pm. It stays out
+when NIFTY opens 1% down, India VIX is 20+ or up 15%, on the days in `docs/data/friday_events.json`, after
+3 losses in a row (one day) and for the rest of a week that is down 4%. Code: `engine/friday.py`; settings
+in `engine/config.py`. A GitHub Actions run on main (`paper-trader-friday.yml`) checks it every minute.

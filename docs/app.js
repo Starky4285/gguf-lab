@@ -2,7 +2,7 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -84,8 +84,8 @@ function marketOpenNow() {
 }
 
 /* ---------------------------------------------------------------- data */
-const D = { meta: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null }, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
-const UI = { acct: ['bot', 'every'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', range: LS.get('range', '3M'), loading: false, scroll: {} };
+const D = { meta: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null }, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
+const UI = { acct: ['bot', 'every', 'friday'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', range: LS.get('range', '3M'), loading: false, scroll: {} };
 let pending = LS.get('pending', []);
 const savePending = () => LS.set('pending', pending);
 let STOCK = new Map();
@@ -124,13 +124,13 @@ async function loadAll(force) {
     D.meta = meta;
     D.error = null;
     if (changed) {
-      const files = { quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json', every: 'accounts/every.json' };
+      const files = { quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json', every: 'accounts/every.json', friday: 'accounts/friday.json' };
       if (!D.watchlist || force) files.watchlist = 'watchlist.json';
       const keys = Object.keys(files);
       const res = await Promise.all(keys.map(k => getJSON(files[k]).catch(e => { console.warn(e); return undefined; })));
       keys.forEach((k, i) => {
         if (res[i] === undefined) return;
-        if (k === 'bot' || k === 'mine' || k === 'every') D.acc[k] = res[i]; else D[k] = res[i];
+        if (k in D.acc) D.acc[k] = res[i]; else D[k] = res[i];
       });
       if (D.watchlist) STOCK = new Map(D.watchlist.stocks.map(s => [s.symbol, s]));
       if (meta.version !== D.version) { D.bars = {}; D.ind = {}; }
@@ -275,7 +275,7 @@ const LIVE = { q: {}, at: 0, busy: false, failed: 0 };
 let liveTimer = null;
 function liveSymbols() {
   const syms = new Set(['NIFTY 50']);
-  for (const k of ['bot', 'every']) Object.keys(D.acc[k]?.positions || {}).forEach(s => syms.add(s));
+  for (const k of PKEYS) Object.keys(D.acc[k]?.positions || {}).forEach(s => syms.add(s));
   return [...syms].map(s => [s, s === 'NIFTY 50' ? '^NSEI' : STOCK.get(s)?.yahoo]).filter(([, t]) => t);
 }
 async function liveViaApp(tickers) {
@@ -306,6 +306,8 @@ async function fetchLive() {
     for (const [s, t] of pairs) if (got[t]?.p) { LIVE.q[s] = got[t]; n++; }
     if (n) { LIVE.at = Date.now(); LIVE.failed = 0; } else LIVE.failed++;
   } catch { LIVE.failed++; }
+  // Friday is checked every minute by its own run; pick up its latest state (buy, sell, stop moves).
+  try { const f = await getJSON('accounts/friday.json'); if (f) D.acc.friday = f; } catch { /* next minute */ }
   LIVE.busy = false;
   if (['portfolio', 'orders'].includes(route().name)) render(true);
 }
@@ -339,7 +341,7 @@ function liveAcct(A) {
 }
 function liveNote() {
   if (!marketOpenNow()) return `Prices from the last engine run${D.quotes?.updated ? ', ' + when(D.quotes.updated) : ''}. Market closed.`;
-  if (LIVE.at) return `Live prices, updated ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).format(new Date(LIVE.at))}. Profit and loss on screen only; the bots trade in the 30-minute runs.`;
+  if (LIVE.at) return `Live prices, updated ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).format(new Date(LIVE.at))}. Profit and loss on screen only; Jarvis and Ultron trade in the 30-minute runs, Friday every minute.`;
   if (LIVE.failed && APK && APK < 2) return 'Live prices need the new app version: More → App update.';
   return LIVE.failed ? 'Live prices could not load just now; showing the last engine run.' : 'Getting live prices…';
 }
@@ -430,7 +432,7 @@ function drawPriceChart(sym) {
   const col = { up: cssv('--up'), dn: cssv('--dn'), grid: cssv('--line'), txt: cssv('--muted'), text: cssv('--text'), e20: cssv('--e20'), e50: cssv('--e50'), e200: cssv('--e200'), acc: cssv('--accent'), bg: cssv('--card') };
   const marks = new Map();
   const dateIx = new Map(B.map((b, i) => [b[0], i]));
-  for (const k of ['bot', 'every']) for (const t of D.acc[k]?.trades || []) {
+  for (const k of PKEYS) for (const t of D.acc[k]?.trades || []) {
     if (t.symbol !== sym) continue;
     const i = dateIx.get(istDate(new Date(t.time)));
     if (i != null) (marks.get(i) || marks.set(i, []).get(i)).push({ side: t.side, who: k });
@@ -485,11 +487,12 @@ function drawPriceChart(sym) {
       ctx.fillRect(x - cw / 2, y1, cw, Math.max(1, y2 - y1));
     });
     line(E200, Y, col.e200, 1.3, [4, 3]); line(E50, Y, col.e50); line(E20, Y, col.e20);
-    // trade markers: filled = Jarvis, outlined = Ultron
+    // trade markers: filled = Jarvis, outlined = Ultron, dot = Friday
     for (const [i, arr] of marks) arr.forEach((m, j) => {
       const b = B[i], x = X(i), buy = m.side === 'BUY';
       const y = buy ? Y(b[3]) + 9 + j * 11 : Y(b[2]) - 9 - j * 11;
       ctx.beginPath();
+      if (m.who === 'friday') { ctx.arc(x, y, 3.6, 0, 7); ctx.fillStyle = buy ? col.up : col.dn; ctx.fill(); return; }
       if (buy) { ctx.moveTo(x, y - 5); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x + 5, y + 4); } else { ctx.moveTo(x, y + 5); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 5, y - 4); }
       ctx.closePath();
       const c = buy ? col.up : col.dn;
@@ -588,7 +591,9 @@ const RULE_NAME = { R1: 'Reversal', R2: 'Breakout', R3: 'Trend (MACD)' };
 const PROFILES = {
   bot: { name: 'Jarvis', tag: 'Limited cash', desc: st => `${rs(st.start_capital || 100000, 0)}, up to ${st.bot_max_positions || 10} stocks, ${rs(st.bot_trade_amount || 10000, 0)} a buy` },
   every: { name: 'Ultron', tag: 'Unlimited cash', desc: st => `every buy signal, ${rs(st.every_trade_amount || 20000, 0)} a buy, no limit on money or stocks` },
+  friday: { name: 'Friday', tag: 'One trade a day, compounding', desc: () => `${rs(100000, 0)} start, the best-scoring signal with all its cash, sold the same day at +2%, -1% or 3:15 pm` },
 };
+const PKEYS = ['bot', 'every', 'friday'];
 const PNAME = k => PROFILES[k]?.name || (k === 'mine' ? 'You' : k);
 const srcText = s => ({ app: 'You', stop: 'Stop-loss' }[s] || '');
 function isAMO(o) { return !inSession(new Date(o.created)); }
@@ -608,10 +613,11 @@ function chipsFor(sym) {
   if (nn) out.push(`<span class="chip info">NEWS ${nn}</span>`);
   if (POS('bot', sym)) out.push('<span class="chip me">JARVIS</span>');
   if (POS('every', sym)) out.push('<span class="chip bot">ULTRON</span>');
+  if (POS('friday', sym)) out.push('<span class="chip info">FRIDAY</span>');
   return out.join('');
 }
 function acctSeg() {
-  return `<div class="seg" style="margin-bottom:10px">${[['bot', 'Jarvis · limited'], ['every', 'Ultron · unlimited']].map(([k, t]) =>
+  return `<div class="seg" style="margin-bottom:10px">${[['bot', 'Jarvis'], ['every', 'Ultron'], ['friday', 'Friday']].map(([k, t]) =>
     `<button class="${UI.acct === k ? 'on' : ''}" data-act="acct" data-v="${k}">${t}</button>`).join('')}</div>`;
 }
 function reservedCash(A) {
@@ -668,7 +674,7 @@ function indicesHTML() {
 function wlItems() {
   let arr = stocks();
   const t = UI.wl;
-  if (t === 'Held') arr = arr.filter(s => POS('bot', s.symbol) || POS('every', s.symbol));
+  if (t === 'Held') arr = arr.filter(s => PKEYS.some(k => POS(k, s.symbol)));
   else if (t === 'Signals') arr = arr.filter(s => { const g = SIG(s.symbol); return g && (g.buy.length || g.watch.length); });
   else if (t !== 'All') arr = arr.filter(s => (s.lists || []).includes(t));
   const q = UI.q.trim().toLowerCase();
@@ -707,7 +713,7 @@ V.stock = {
     const ranges = ['1M', '3M', '6M', '1Y'];
     let pos52 = null;
     if (g && g.high52 > g.low52 && q) pos52 = Math.min(100, Math.max(0, ((q.ltp - g.low52) / (g.high52 - g.low52)) * 100));
-    const trades = ['bot', 'every'].flatMap(k => (D.acc[k]?.trades || []).filter(t => t.symbol === sym).map(t => ({ ...t, who: k })))
+    const trades = PKEYS.flatMap(k => (D.acc[k]?.trades || []).filter(t => t.symbol === sym).map(t => ({ ...t, who: k })))
       .sort((a, b) => (a.time < b.time ? 1 : -1));
     return `<section class="card">
       <div class="sh-top"><div><div class="sym-big">${esc(sym)}</div><div class="note">${esc(s.name)} · ${esc(s.exchange)}${(s.lists || []).length ? ' · lists ' + s.lists.map(esc).join(' ') : ''}</div></div>
@@ -767,12 +773,12 @@ function indicatorCard(g, q) {
     <div><span class="k">P/E</span><span class="v muted">Not tracked: meaningless for loss-makers. Check results and news.</span></div></div></section>`;
 }
 function positionCard(sym) {
-  const rows = [['bot', 'Jarvis'], ['every', 'Ultron']].map(([k, who]) => {
+  const rows = [['bot', 'Jarvis'], ['every', 'Ultron'], ['friday', 'Friday']].map(([k, who]) => {
     const p = POS(k, sym);
     if (!p) return '';
     return `<div class="sig ${p.pnl >= 0 ? 'buy' : 'sell'}"><div class="t">${who}: ${p.qty} shares @ ${rs(p.avg)}</div>
       <p>LTP ${rs(p.ltp)} · value ${rs(p.value)} · P&amp;L <b class="${tone(p.pnl)}">${srs(p.pnl)} (${pct(p.pnl_pct)})</b></p>
-      <p class="muted">Since ${when(p.opened)} · ${p.days || 0} session(s)${p.stop ? ' · stop-loss ' + rs(p.stop) : ' · no stop-loss'}${p.rule ? ' · rule ' + esc(p.rule) : ''}</p></div>`;
+      <p class="muted">Since ${when(p.opened)} · ${p.days || 0} session(s)${p.stop ? ' · stop-loss ' + rs(p.stop) : ' · no stop-loss'}${p.target ? ' · target ' + rs(p.target) : ''}${p.rule ? ' · rule ' + esc(p.rule) : ''}</p></div>`;
   }).join('');
   return rows ? `<section class="card"><h3>Holdings</h3>${rows}</section>` : '';
 }
@@ -781,7 +787,7 @@ function newsItem(n) {
   return `<a class="news-i" href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener noreferrer"><div class="t">${esc(n.title)}</div>
     <div class="m">${n.symbol ? `<b>${esc(n.symbol)}</b> · ` : ''}${esc(n.source || '')}${n.time ? ' · ' + when(n.time) : ''}${n.filing ? ' · NSE filing' : ''}</div><div>${tags}</div></a>`;
 }
-const WHO = { mine: 'You', bot: 'Jarvis', every: 'Ultron' };
+const WHO = { mine: 'You', bot: 'Jarvis', every: 'Ultron', friday: 'Friday' };
 function tradeRow(t) {
   return `<div class="trow"><div><span class="side ${t.side === 'BUY' ? 'b' : 's'}">${t.side}</span> <a class="sym" href="#/stock/${enc(t.symbol)}">${esc(t.symbol)}</a>
     <div class="o-sub">${t.qty} @ ${rs(t.price)} · ${WHO[t.who] || 'You'}${t.rule ? ' · ' + esc(t.rule) : ''}</div>
@@ -802,7 +808,7 @@ V.signals = {
     const nCau = Object.keys(cauBy).length;
     return failBanner() + `<div class="card"><div class="row2"><div><b>Close of ${dayLabel(sg.date)}</b><div class="note">Worked out ${when(sg.generated)}</div></div>
         <div class="small muted" style="text-align:right">${buys.length} buy · ${(sg.watch || []).length} watch<br>${nCau} with cautions</div></div>
-      <div class="note" style="margin-top:8px">After the news check, Jarvis buys new signals at the next open with ${rs(set.bot_trade_amount || 10000, 0)} each, up to ${set.bot_max_positions || 10} holdings. Ultron buys every one with ${rs(set.every_trade_amount || 20000, 0)}.</div></div>
+      <div class="note" style="margin-top:8px">After the news check, Jarvis buys new signals at the next open with ${rs(set.bot_trade_amount || 10000, 0)} each, up to ${set.bot_max_positions || 10} holdings. Ultron buys every one with ${rs(set.every_trade_amount || 20000, 0)}. Friday scores them and may take the best one${D.acc.friday?.plan?.symbol ? ` (next: <b>${esc(D.acc.friday.plan.symbol)}</b>, score ${D.acc.friday.plan.score})` : ''}.</div></div>
       <section class="card flush"><h3>Buy signals</h3>${buys.length ? buys.map(signalRow).join('') : '<div class="empty">No buy signals at this close. That is normal: the rules are strict.</div>'}</section>
       ${(sg.watch || []).length ? `<section class="card flush"><h3>Reversal watch</h3>${sg.watch.map(w => `<div class="scard"><div class="top"><a class="sym" href="#/stock/${enc(w.symbol)}">${esc(w.symbol)}</a>${priceTag(w.symbol)}</div><div class="note" style="margin-top:4px">${pretty(w.text)}</div></div>`).join('')}</section>` : ''}
       ${newsCheckHTML()}
@@ -877,7 +883,7 @@ V.orders = {
     const open = (A.orders || []).filter(o => o.status === 'open').slice().reverse();
     const made = (A.trades || []).slice().reverse();
     const skipped = (A.orders || []).filter(o => ['rejected', 'expired', 'cancelled'].includes(o.status)).slice().reverse();
-    const tabs = [['open', `Next open (${open.length})`], ['done', `Made (${made.length})`], ['skip', `Skipped (${skipped.length})`]];
+    const tabs = [['open', `${k === 'friday' ? 'Planned' : 'Next open'} (${open.length})`], ['done', `Made (${made.length})`], ['skip', `Skipped (${skipped.length})`]];
     if (!tabs.some(([t]) => t === UI.otab)) UI.otab = 'done';
     const body = UI.otab === 'open' ? (open.length ? open.map(o => queuedRow(o)).join('') : `<div class="empty">No calls waiting. ${esc(PNAME(k))} makes new ones after the close.</div>`)
       : UI.otab === 'skip' ? (skipped.length ? skipped.map(o => queuedRow(o)).join('') : '<div class="empty">Nothing skipped.</div>')
@@ -885,21 +891,22 @@ V.orders = {
     return failBanner() + acctSeg() + `<div class="seg small" style="margin-bottom:10px">${tabs.map(([t, l]) => `<button class="${UI.otab === t ? 'on' : ''}" data-act="otab" data-v="${t}">${l}</button>`).join('')}</div>
       <section class="list">${body}</section>
       <div class="note" style="margin:10px 4px">${esc(liveNote())}</div>
-      <div class="note" style="margin:10px 4px">${esc(PNAME(k))} decides after the close. Its buys and sells fill at the next day's opening price; stop-losses are checked every 30 minutes.</div>`;
+      <div class="note" style="margin:10px 4px">${k === 'friday' ? 'Friday picks after the close and trades during the day: it buys when the price goes above the 9:15 to 9:45 high, and sells at +2%, at the stop or at 3:15 pm. It is checked every minute. Each call shows its score out of 100.'
+        : `${esc(PNAME(k))} decides after the close. Its buys and sells fill at the next day's opening price; stop-losses are checked every 30 minutes.`}</div>`;
   },
   mount() { startLive(); },
 };
 function why(o) {
   if (!o) return '';
-  if (o.side === 'BUY' && o.rule) return `${esc(o.rule)} ${esc(RULE_NAME[o.rule] || '')} signal`;
+  if (o.side === 'BUY' && o.rule) return `${esc(o.rule)} ${esc(RULE_NAME[o.rule] || '')} signal${o.score != null ? ` · score <b>${o.score}</b>` : ''}`;
   return o.note ? pretty(o.note) : '';
 }
 function queuedRow(o) {
-  const qty = o.qty ? `Qty ${o.qty}` : o.amount ? `${rs(o.amount, 0)} worth` : '';
+  const qty = o.qty ? `Qty ${o.qty}` : o.amount ? `${rs(o.amount, 0)} worth` : o.plan_day ? 'All its cash' : '';
   return `<div class="orow"><div class="o-l"><span class="side ${o.side === 'BUY' ? 'b' : 's'}">${o.side}</span> <a class="sym" href="#/stock/${enc(o.symbol)}">${esc(o.symbol)}</a>
       <div class="o-sub">${qty}${why(o) ? ' · ' + why(o) : ''}${srcText(o.source) ? ' · ' + esc(srcText(o.source)) : ''}</div>
       <div class="o-sub2">Called ${when(o.created)}${o.reason ? ' · ' + pretty(o.reason) : ''}</div></div>
-    <div class="o-r"><span class="st ${esc(o.status)}">${o.status === 'open' ? 'At next open' : esc(statusText(o))}</span></div></div>`;
+    <div class="o-r"><span class="st ${esc(o.status)}">${o.status === 'open' ? (o.plan_day ? `${dayLabel(o.plan_day)}, from 9:45` : 'At next open') : esc(statusText(o))}</span></div></div>`;
 }
 function callRow(A, t) {
   const o = (A.orders || []).find(x => x.id === t.order);
@@ -917,6 +924,36 @@ function callRow(A, t) {
     <div class="o-sub">${t.qty} @ ${rs(t.price)} · ${rs(t.value, 0)}${reason ? ' · ' + reason : ''}</div>
     <div class="o-sub2">${when(t.time)}${t.side === 'SELL' && t.held_days != null ? ` · held ${t.held_days} session(s)` : ''}</div></div>
     <div class="r">${res}</div></div>`;
+}
+
+const FSTATUS = { waiting: 'Waiting for 9:45', watching: 'Watching for the breakout', bought: 'Holding', done: 'Done for the day', skipped: 'Skipped today' };
+function fridayNote(A) {
+  const hb = A.heartbeat, fresh = hb && Date.now() - Date.parse(hb) < 6 * 60000;
+  if (!marketOpenNow()) return '<div class="note" style="margin-top:8px">Friday is checked every minute from 9:25 am to 3:20 pm on market days.</div>';
+  return `<div class="note" style="margin-top:8px">${fresh ? `Checked every minute; last check ${when(hb)}.` : `The minute-by-minute check has not reported since ${hb ? when(hb) : 'today'}; the 30-minute runs catch it up.`}</div>`;
+}
+function fridayPlanCard(A) {
+  const p = A.plan, j = (A.journal || []).slice(-6).reverse();
+  const plan = p ? `<div class="sig ${p.status === 'skipped' ? 'warn' : 'buy'}"><div class="t"><a href="#/stock/${enc(p.symbol)}">${esc(p.symbol)}</a> for ${dayLabel(p.day)} · score ${p.score}/100 · ${esc(FSTATUS[p.status] || p.status)}</div>
+      <p>${pretty(p.note || '')}</p>
+      ${p.or_high ? `<p class="muted small">9:15 to 9:45 range ${rs(p.or_low)} to ${rs(p.or_high)}${p.nifty_gap_pct != null ? ` · NIFTY opened ${pct(p.nifty_gap_pct)}` : ''}${p.vix != null ? ` · India VIX ${num(p.vix, 1)} (${pct(p.vix_change_pct)})` : ''}</p>` : ''}
+      <details><summary class="small">Why this stock</summary><div class="cau">${(p.parts || []).map(([t, n]) => `<div class="row2"><span>${pretty(t)}</span><span class="${n < 0 ? 'dn' : 'up'}">${n > 0 ? '+' : ''}${n}</span></div>`).join('')}
+        <div class="row2"><span>Average daily turnover</span><span>${rs(p.turnover_cr, 0)} crore</span></div></div></details></div>`
+    : '<div class="note">No stock planned. Friday picks one after each close, if a signal scores high enough.</div>';
+  const others = (A.candidates?.list || []).filter(c => c.symbol !== p?.symbol).slice(0, 3);
+  return `<section class="card"><h3>Today's plan</h3>${plan}
+    ${others.length ? `<div class="note" style="margin-top:6px">Next best scores: ${others.map(c => `${esc(c.symbol)} ${c.score}`).join(', ')}.</div>` : ''}
+    ${j.length ? `<details style="margin:8px -14px -14px"><summary>Day by day</summary><div class="cau">${j.map(x => `<div class="row2"><span><b>${dayLabel(x.date)}</b> · ${pretty(x.text)}</span></div>`).join('')}</div></details>` : ''}</section>`;
+}
+function fridayRulesCard() {
+  return `<section class="card prose"><details><summary><b>Friday's rules</b></summary><ul>
+    <li>After the close it scores every buy signal out of 100 (rule strength, volume, RSI, daily range, trend, cautions). The best one is tomorrow's pick if it scores 60 or more; otherwise Friday keeps its cash.</li>
+    <li>Only large, heavily traded stocks (₹100 crore a day or more), with no red-flag news and no results or big news in the last two days.</li>
+    <li>It stays out when NIFTY opens 1% or more down, when India VIX is 20 or higher or up 15% on the day, and on RBI policy and Budget days.</li>
+    <li>From 9:45 to 11:00 it buys with all its cash when the price goes above the 9:15 to 9:45 high. If the price drops below that range first, it skips the day.</li>
+    <li>Sells at +2% or at the stop-loss of -1%. Once up 1%, the stop moves to the buy price. Anything still held is sold at 3:15 pm.</li>
+    <li>After 3 losing trades in a row it sits out one day. If it is down 4% in a week, it stops until the next week.</li>
+    <li>Prices are Yahoo's 1-minute candles. Targets and stops fill at their price within the minute, so real fills can be a little worse.</li></ul></details></section>`;
 }
 
 V.portfolio = {
@@ -940,10 +977,13 @@ V.portfolio = {
           <div class="kv"><div class="k">Invested (now)</div><div class="v">${rs(A.invested, 0)}</div></div>
           <div class="kv"><div class="k">Today</div><div class="v ${tone(dayPL)}">${srs(dayPL, 0)}</div></div></div>
         <div class="note" style="margin-top:8px">${esc(liveNote())}</div>
+        ${k === 'friday' ? fridayNote(A) : ''}
         ${U ? '<div class="note" style="margin-top:8px">Capital used is the most money Ultron has had in shares at one time. Its return is profit divided by that, so it compares fairly with Jarvis.</div>' : ''}
-        <div class="note" style="margin-top:8px"><a class="lnk" href="#/orders">${buys} buy and ${closed.length} sell call(s) made${queued ? `, ${queued} waiting for the next open` : ''}. See all calls</a></div>
+        <div class="note" style="margin-top:8px"><a class="lnk" href="#/orders">${buys} buy and ${closed.length} sell call(s) made${queued ? `, ${queued} ${k === 'friday' ? 'planned' : 'waiting for the next open'}` : ''}. See all calls</a></div>
       </section>
-      <section class="card flush"><h3>Holdings (${pos.length})</h3>${pos.length ? pos.map(([s, p]) => holdingRow(s, p)).join('') : '<div class="empty">No holdings.</div>'}</section>
+      ${k === 'friday' ? fridayPlanCard(A) : ''}
+      <section class="card flush"><h3>Holdings (${pos.length})</h3>${pos.length ? pos.map(([s, p]) => holdingRow(s, p)).join('') : `<div class="empty">No holdings.${k === 'friday' ? ' Friday holds only during the day.' : ''}</div>`}</section>
+      ${k === 'friday' ? fridayRulesCard() : ''}
       <section class="card"><h3>Results so far</h3><table class="stats">
         <tr><td>Closed trades</td><td class="n">${st.closed}</td></tr>
         <tr><td>Winners</td><td class="n">${st.closed ? `${st.wins} (${Math.round((100 * st.wins) / st.closed)}%)` : '–'}</td></tr>
@@ -961,7 +1001,7 @@ V.portfolio = {
 function holdingRow(sym, p) {
   return `<a class="hrow" href="#/stock/${enc(sym)}"><div><span class="sym">${esc(sym)}</span> <span class="muted small">${p.qty} × ${rs(p.avg)}</span>
       <div class="o-sub">LTP ${rs(p.ltp)}${p.day_change_pct != null ? ` <span class="${tone(p.day_change_pct)}">(${pct(p.day_change_pct)})</span>` : ''} · value ${rs(p.value, 0)}</div>
-      <div class="o-sub2">${p.days || 0} session(s)${p.stop ? ' · SL ' + rs(p.stop) : ''}${p.rule ? ' · ' + esc(p.rule) : ''}${SIG(sym)?.exit_hint ? ' · <span class="dn">below 20-day EMA</span>' : ''}</div></div>
+      <div class="o-sub2">${p.days || 0} session(s)${p.stop ? ' · SL ' + rs(p.stop) : ''}${p.target ? ' · target ' + rs(p.target) : ''}${p.rule ? ' · ' + esc(p.rule) : ''}${SIG(sym)?.exit_hint ? ' · <span class="dn">below 20-day EMA</span>' : ''}</div></div>
     <div class="r"><div class="${tone(p.pnl)}"><b>${srs(p.pnl)}</b></div><div class="small ${tone(p.pnl_pct)}">${pct(p.pnl_pct)}</div></div></a>`;
 }
 function statsOf(A) {
@@ -981,19 +1021,20 @@ function statsOf(A) {
     dd: (A.equity || []).length ? dd : null,
   };
 }
-const SERIES = [['bot', 'Jarvis', '--accent'], ['every', 'Ultron', '--e50'], ['nifty', 'NIFTY 50', '--muted']];
+const SERIES = [['bot', 'Jarvis', '--accent'], ['every', 'Ultron', '--e50'], ['friday', 'Friday', '--e200'], ['nifty', 'NIFTY 50', '--muted']];
 function compareData() {
-  const dates = [...new Set(['bot', 'every'].flatMap(k => (D.acc[k]?.equity || []).map(e => e.date)))].sort();
+  const dates = [...new Set(PKEYS.flatMap(k => (D.acc[k]?.equity || []).map(e => e.date)))].sort();
   if (!dates.length) return null;
   const map = k => new Map((D.acc[k]?.equity || []).map(e => [e.date, e]));
-  const b = map('bot'), ev = map('every');
+  const b = map('bot'), ev = map('every'), fr = map('friday');
   const ret = (A, e) => (!e ? null : A?.unlimited ? (e.capital_used ? (e.value / e.capital_used - 1) * 100 : null) : (e.value / A.start_capital - 1) * 100);
-  const benchOf = d => b.get(d)?.bench ?? ev.get(d)?.bench ?? null;
+  const benchOf = d => b.get(d)?.bench ?? ev.get(d)?.bench ?? fr.get(d)?.bench ?? null;
   const b0 = dates.map(benchOf).find(v => v != null);
   return {
     dates,
     bot: dates.map(d => ret(D.acc.bot, b.get(d))),
     every: dates.map(d => ret(D.acc.every, ev.get(d))),
+    friday: dates.map(d => ret(D.acc.friday, fr.get(d))),
     nifty: dates.map(d => (benchOf(d) != null && b0 ? (benchOf(d) / b0 - 1) * 100 : null)),
   };
 }
@@ -1001,13 +1042,13 @@ function compareCard() {
   const c = compareData();
   if (!c) return '';
   const last = a => [...a].reverse().find(v => v != null);
-  const lb = liveAcct(D.acc.bot), le = liveAcct(D.acc.every), ln = LIVE.at && marketOpenNow() ? LIVE.q['NIFTY 50'] : null;
+  const lb = liveAcct(D.acc.bot), le = liveAcct(D.acc.every), lf = liveAcct(D.acc.friday), ln = LIVE.at && marketOpenNow() ? LIVE.q['NIFTY 50'] : null;
   const b0 = D.acc.bot?.equity?.find(e => e.bench)?.bench;
-  const now = { bot: lb?.pnl_pct, every: le?.capital_used ? le.pnl_pct : null, nifty: ln?.p && b0 ? (ln.p / b0 - 1) * 100 : last(c.nifty) };
-  return `<section class="card"><h3>Jarvis vs Ultron vs NIFTY · since ${dayLabel(c.dates[0])}</h3>
+  const now = { bot: lb?.pnl_pct, every: le?.capital_used ? le.pnl_pct : null, friday: lf?.pnl_pct, nifty: ln?.p && b0 ? (ln.p / b0 - 1) * 100 : last(c.nifty) };
+  return `<section class="card"><h3>Jarvis, Ultron, Friday and NIFTY · since ${dayLabel(c.dates[0])}</h3>
     <div class="cmp">${SERIES.map(([k, t, v]) => `<div><div class="n"><i style="background:var(${v})"></i>${t}</div><div class="v ${tone(now[k])}">${now[k] == null ? '–' : pct(now[k], 1)}</div></div>`).join('')}</div>
     ${c.dates.length > 1 ? '<div><canvas id="cmp"></canvas></div>' : '<div class="note">The comparison chart starts after the second trading day.</div>'}
-    <div class="note" style="margin-top:6px">Day ${c.dates.length} of the trial (target: about 40 trading days, two months). Ultron's line starts on its first trading day.</div></section>`;
+    <div class="note" style="margin-top:6px">Day ${c.dates.length} of the trial (target: about 40 trading days, two months). Ultron's and Friday's lines start on their first trading day.</div></section>`;
 }
 function drawCompare() {
   const c = compareData(), cv = $('#cmp');
@@ -1045,7 +1086,7 @@ V.more = {
     return updateBanner() + installCard() + `<section class="card flush menu">
       ${item('#/news', '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>', 'Market news', D.news ? `${(D.news.top || []).length} top stories · ${when(D.news.generated)}` : 'After the 7:37 am scan')}
       ${rep ? item(reportHref(rep), '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>', 'Today’s Word report', 'The morning news report as a .docx file', true) : ''}
-      ${item('#/guide', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>', 'Guide', 'How signals, Jarvis and Ultron work')}
+      ${item('#/guide', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>', 'Guide', 'How signals, Jarvis, Ultron and Friday work')}
       ${item('#/settings', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 'Settings', 'Theme, refresh and the optional GitHub token')}
       ${item('#/status', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'Engine status', D.meta ? 'Last run ' + when(D.meta.updated) : 'Not run yet')}
       ${item(`https://github.com/${S.owner}/${S.repo}/tree/${S.branch}`, '<path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.4 5.8 2.7 5.8 2.7a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>', 'Code and data on GitHub', `${esc(S.owner)}/${esc(S.repo)} · ${esc(S.branch)} branch`, true)}
@@ -1091,7 +1132,7 @@ V.guide = {
   html() {
     const st = D.meta?.settings || {};
     return `<section class="card prose"><h2>How it works</h2>
-      <p>Two bots trade the same signals with paper money, no broker link: <b>Jarvis</b> has limited cash (₹1,00,000, up to ${st.bot_max_positions || 10} stocks, ${rs(st.bot_trade_amount || 10000, 0)} a buy). <b>Ultron</b> has unlimited cash and takes every buy signal at ${rs(st.every_trade_amount || 20000, 0)} a buy; its return is measured on the most money it has had invested.</p>
+      <p>Three bots trade the same signals with paper money, no broker link: <b>Jarvis</b> has limited cash (₹1,00,000, up to ${st.bot_max_positions || 10} stocks, ${rs(st.bot_trade_amount || 10000, 0)} a buy). <b>Ultron</b> has unlimited cash and takes every buy signal at ${rs(st.every_trade_amount || 20000, 0)} a buy; its return is measured on the most money it has had invested. <b>Friday</b> starts with ₹1,00,000 and makes at most one trade a day with all its cash, so profits compound; it is watched every minute. Its rules are on its profile.</p>
       <ul><li>The engine runs on GitHub: news at 7:37 am, prices and fills every 30 minutes in market hours, signals after the close.</li>
       <li>Prices come from Yahoo Finance (NSE). They refresh every 30 minutes, not tick by tick.</li>
       <li>On the Profiles page, prices update about once a minute while the app is open in market hours. That is for viewing only; the bots act in the engine runs.</li>
@@ -1395,7 +1436,7 @@ function render(soft) {
   $('#mkt span').textContent = open ? 'Market open' : 'Closed';
   const nb = (D.signals?.buy || []).length;
   $('#sigdot').textContent = nb; $('#sigdot').classList.toggle('hide', !nb);
-  const np = ['bot', 'every'].reduce((n, k) => n + (D.acc[k]?.orders || []).filter(o => o.status === 'open').length, 0);
+  const np = PKEYS.reduce((n, k) => n + (D.acc[k]?.orders || []).filter(o => o.status === 'open').length, 0);
   $('#orddot').textContent = np; $('#orddot').classList.toggle('hide', !np);
   if (soft && v.soft && location.hash === lastHash && v.soft()) return;
   const keepY = soft && location.hash === lastHash ? scrollY : null;
