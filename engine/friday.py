@@ -465,6 +465,10 @@ def watch(until=dt.time(15, 20), max_minutes=348, push=True):
         if not book.a["positions"] and not (plan and plan["status"] in ("waiting", "watching", "bought") and plan["day"] <= t.date().isoformat()):
             if t.time() >= MARKET_OPEN:
                 log("nothing to watch today")
+                try:
+                    probe()                             # still note how fresh Yahoo's prices are
+                except Exception as e:                  # noqa: BLE001
+                    log(f"probe failed: {e}")
                 break
         changed = False
         if t.time() >= MARKET_OPEN:
@@ -474,6 +478,11 @@ def watch(until=dt.time(15, 20), max_minutes=348, push=True):
                 log(f"check failed: {e}")
         book.a["heartbeat"] = stamp()
         save_book(book)
+        if t.time() >= MARKET_OPEN and t.minute == 50:
+            try:
+                probe()                                 # once an hour: how fresh Yahoo's prices are
+            except Exception as e:                      # noqa: BLE001
+                log(f"probe failed: {e}")
         sig = json.dumps([book.a.get("plan"), book.a["positions"], len(book.a["trades"])], sort_keys=True, default=str)
         if push and (sig != last_sig or time.monotonic() - last_push > 300):
             commit("friday")
