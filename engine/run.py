@@ -67,7 +67,8 @@ def bars_file(sym: str, ticker: str):
 def merge_saved(tickers, data):
     """Yahoo's short ranges sometimes leave out the last finished session (on 16 Dec the 05:45 run got
     14 Dec as the latest day). Fill such gaps from the candles saved by the end-of-day run, so a quote
-    never goes back to an older day. Fresh candles win for any date both have."""
+    never goes back to an older day, and a day once saved is kept (Yahoo's NIFTY series lost 15 Dec
+    by 16 Dec evening). Fresh candles win for any date both have."""
     pairs = list(tickers.items()) + [(n, t) for n, t in INDICES.items()]
     for sym, tk in pairs:
         if tk not in data:
@@ -75,7 +76,7 @@ def merge_saved(tickers, data):
         saved = load(bars_file(sym, tk), {}).get("bars") or []
         if not saved:
             continue
-        by_day = {b[0]: b for b in saved[-10:]}
+        by_day = {b[0]: b for b in saved}
         by_day.update({b[0]: b for b in data[tk]["bars"]})
         data[tk]["bars"] = [by_day[d] for d in sorted(by_day)]
 
