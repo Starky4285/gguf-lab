@@ -1,0 +1,33 @@
+name: Paper trader (clock)
+
+# Keeps time for the paper trader. GitHub's cron timer is best-effort and was hours late on 15 Dec 2026,
+# so this job runs all the time and starts the engine workflow (paper-trader-schedule.yml) itself at
+# 07:37, every 30 minutes from 09:37 to 15:37, and 16:17 IST on weekdays. Each job lasts about 5 h 40 min,
+# then starts the next one. See .github/scripts/paper_trader_clock.py.
+#
+# The cron lines below are only a safety net: if the chain of clock runs ever breaks, the next one of
+# them that GitHub manages to start brings the clock back. A clock run that finds another one going stops.
+# The orders workflow and the app's refresh also restart it.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */2 * * *"
+    - cron: "52 1 * * 1-5"       # 07:22 IST
+    - cron: "41 3 * * 1-5"       # 09:11 IST
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  clock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Keep time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/paper_trader_clock.py
