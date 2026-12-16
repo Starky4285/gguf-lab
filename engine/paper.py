@@ -6,12 +6,18 @@ import uuid
 from .config import ACCOUNTS, COST_PCT, START_CAPITAL
 from .util import load, now, parse, r2, save, session_open, stamp, today
 
-NAMES = {"bot": "Signal bot", "mine": "My trades"}
+NAMES = {"bot": "Signal bot", "mine": "My trades", "every": "Every-signal bot"}
+UNLIMITED = {"every"}                     # accounts with no cash limit: they borrow what they need
 
 
 def new_account(key: str) -> dict:
-    return {"key": key, "name": NAMES.get(key, key), "start_capital": START_CAPITAL, "cash": START_CAPITAL,
-            "created": stamp(), "positions": {}, "orders": [], "trades": [], "equity": [], "updated": stamp()}
+    a = {"key": key, "name": NAMES.get(key, key), "start_capital": START_CAPITAL, "cash": START_CAPITAL,
+         "created": stamp(), "positions": {}, "orders": [], "trades": [], "equity": [], "updated": stamp()}
+    if key in UNLIMITED:
+        # Starts with nothing; cash goes below zero as it buys. capital_used is the most money it ever
+        # had tied up, and its return is profit divided by that.
+        a.update(start_capital=0.0, cash=0.0, unlimited=True, capital_used=0.0)
+    return a
 
 
 class Book:
@@ -68,7 +74,7 @@ class Book:
                 return False
             value = qty * price
             charges = value * COST_PCT
-            if value + charges > self.a["cash"] + 1e-6:
+            if not self.a.get("unlimited") and value + charges > self.a["cash"] + 1e-6:
                 self.reject(o, f"Not enough cash (need Rs {value + charges:,.0f}, have Rs {self.a['cash']:,.0f})")
                 return False
             pos = self.a["positions"].get(sym)
@@ -85,6 +91,8 @@ class Book:
             elif o.get("stop_atr"):
                 pos["stop"] = r2(price - o["stop_atr"])
             self.a["cash"] -= value + charges
+            if self.a.get("unlimited"):
+                self.a["capital_used"] = r2(max(self.a.get("capital_used") or 0.0, -self.a["cash"]))
             self.a["trades"].append({"time": stamp(when), "symbol": sym, "side": "BUY", "qty": qty,
                                      "price": r2(price), "value": r2(value), "charges": r2(charges),
                                      "pnl": None, "rule": o.get("rule"), "order": o["id"]})
@@ -126,6 +134,13 @@ class Book:
             invested += ltp * pos["qty"]
         self.a["cash"] = round(self.a["cash"], 2)
         self.a["invested"] = r2(invested)
+        if self.a.get("unlimited"):
+            used = self.a.get("capital_used") or 0.0
+            pnl = self.a["cash"] + invested                 # it started with nothing
+            self.a["value"] = r2(used + pnl)                # money put in plus profit
+            self.a["pnl"] = r2(pnl)
+            self.a["pnl_pct"] = r2(100 * pnl / used) if used else 0.0
+            return
         self.a["value"] = r2(self.a["cash"] + invested)
         self.a["pnl"] = r2(self.a["value"] - self.a["start_capital"])
         self.a["pnl_pct"] = r2(100 * (self.a["value"] / self.a["start_capital"] - 1))
@@ -133,6 +148,8 @@ class Book:
     def snapshot(self, day: str, bench_close) -> None:
         row = {"date": day, "value": self.a.get("value", self.a["cash"]), "cash": self.a["cash"],
                "invested": self.a.get("invested", 0.0), "bench": bench_close}
+        if self.a.get("unlimited"):
+            row["capital_used"] = self.a.get("capital_used") or 0.0
         eq = self.a["equity"]
         if eq and eq[-1]["date"] == day:
             eq[-1] = row

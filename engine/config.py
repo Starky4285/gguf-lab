@@ -22,6 +22,9 @@ COST_PCT = 0.0012                         # per side: STT, exchange, SEBI, stamp
 
 # Signal bot
 BOT_TRADE_AMOUNT = 10_000.0               # rupees per new position
+# Every-signal bot: same signals, news check, stop-losses and exits, but it buys every signal with no
+# limit on stocks or money. Its return is measured on the most money it ever had invested.
+EVERY_TRADE_AMOUNT = 20_000.0
 BOT_MAX_POSITIONS = 10
 STOP_ATR_MULT = 2.0                       # stop-loss = entry - 2 x ATR(14)
 MAX_HOLD_DAYS = 20                        # sell after this many sessions

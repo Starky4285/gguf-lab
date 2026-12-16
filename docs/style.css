@@ -169,7 +169,7 @@ canvas { display: block; touch-action: pan-y; }
 .o-r .btn.tiny { margin-top: 6px; }
 .summary .big { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .summary .pl { font-weight: 700; font-size: 15px; }
-.cmp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.cmp { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
 .cmp > div { background: var(--card2); border-radius: 10px; padding: 8px 10px; }
 .cmp .n { font-size: 11.5px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 5px; }
 .cmp .n i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }

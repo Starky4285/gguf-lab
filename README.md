@@ -3,6 +3,9 @@
 A mock trading app for an NSE/BSE watchlist: two dummy accounts with Rs 1,00,000 each
 (**My trades** and a rule-following **Signal bot**), live-ish prices, buy/sell orders, signals,
 a morning news scan with a Word report, and a portfolio comparison against NIFTY 50.
+A third account, the **Every-signal bot** (from 17 Dec 2026), uses the same signals, news check,
+stop-losses and sells but takes every buy signal at Rs 20,000 a buy with no limit on money or stocks.
+Its return is profit divided by capital used (the most money it has had in shares at one time).
 Paper money only. Not investment advice.
 
 ## How it fits together
