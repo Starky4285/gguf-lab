@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write          # to restart the clock (paper-trader-clock.yml on main) if it has stopped
 
 concurrency:
   group: paper-trader-engine
@@ -31,3 +32,15 @@ jobs:
       - name: Save results
         if: always()
         run: bash .github/scripts/commit.sh orders
+      - name: Make sure the clock is running
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          wf="repos/${{ github.repository }}/actions/workflows/paper-trader-clock.yml"
+          n=$(gh api "$wf/runs?status=in_progress&per_page=1" --jq '.total_count' 2>/dev/null || echo unknown)
+          if [ "$n" = "0" ]; then
+            gh api -X POST "$wf/dispatches" -f ref=main && echo "Clock was not running: restarted it."
+          else
+            echo "Clock runs in progress: $n"
+          fi

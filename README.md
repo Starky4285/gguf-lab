@@ -13,6 +13,8 @@ phone app (docs/, GitHub Pages)  --reads-->  docs/data/*.json
         | writes orders/inbox/<id>.json          | engine commits results
         v   (GitHub API, token on the phone)     |
  orders.yml / paper-trader-schedule.yml  --->  python -m engine.run --mode ...
+                ^
+   paper-trader-clock.yml (on main) starts the schedule workflow at each time below
 ```
 
 | Mode       | When (Mon-Fri, IST)            | What it does |
@@ -24,6 +26,11 @@ phone app (docs/, GitHub Pages)  --reads-->  docs/data/*.json
 | `init`     | manual                         | First run: data and signals, empty accounts |
 
 Every mode first records waiting orders and catches up a missed end-of-day run.
+
+GitHub's cron timer turned out to be hours late, so the times above are kept by
+`paper-trader-clock.yml` on `main`: a job that runs all the time (each run lasts about 5 h 40 min and
+starts the next one), starts the schedule workflow at each time, checks `docs/data/meta.json` that the
+run happened, and starts it again if not. The orders workflow restarts the clock if it ever stops.
 
 ## Layout
 

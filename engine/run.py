@@ -17,7 +17,7 @@ import traceback
 from . import news_finder as nf
 from . import newscheck
 from .config import (ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
-                     COST_PCT, DATA, INBOX, INDICES, IST, MARKET_CLOSE, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
+                     COST_PCT, DATA, INBOX, INDICES, IST, MARKET_CLOSE, MARKET_OPEN, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
                      NEWS_CHECK, STOP_ATR_MULT, WATCHLIST_CSV)
 from .paper import Book, due_at_open
 from .prices import many
@@ -56,9 +56,34 @@ def write_watchlist(stocks):
          "type": s.type, "yahoo": s.yahoo, "note": s.note, "file": file_key(s.symbol)} for s in stocks]})
 
 
+def bars_file(sym: str, ticker: str):
+    """Saved daily candles: one file per stock, plus one per index (file name starts with 'index-')."""
+    if ticker in INDICES.values():
+        name = next(n for n, t in INDICES.items() if t == ticker)
+        return BARS / f"index-{file_key(name)}.json"
+    return BARS / f"{file_key(sym)}.json"
+
+
+def merge_saved(tickers, data):
+    """Yahoo's short ranges sometimes leave out the last finished session (on 16 Dec the 05:45 run got
+    14 Dec as the latest day). Fill such gaps from the candles saved by the end-of-day run, so a quote
+    never goes back to an older day. Fresh candles win for any date both have."""
+    pairs = list(tickers.items()) + [(n, t) for n, t in INDICES.items()]
+    for sym, tk in pairs:
+        if tk not in data:
+            continue
+        saved = load(bars_file(sym, tk), {}).get("bars") or []
+        if not saved:
+            continue
+        by_day = {b[0]: b for b in saved[-10:]}
+        by_day.update({b[0]: b for b in data[tk]["bars"]})
+        data[tk]["bars"] = [by_day[d] for d in sorted(by_day)]
+
+
 def fetch(stocks, rng):
     tickers = {s.symbol: s.yahoo for s in stocks}
     data, errors = many(list(tickers.values()) + list(INDICES.values()), rng)
+    merge_saved(tickers, data)
     return tickers, data, errors
 
 
@@ -168,7 +193,9 @@ def check_stops(book, quotes, day):
         stop, q = pos.get("stop"), quotes.get(sym)
         if not stop or not q or q.get("date") != day.isoformat() or parse(pos["opened"]) > session_close(day):
             continue
-        held_from_before = parse(pos["opened"]) < session_open(day)
+        # Held since the open (bought earlier, or filled at today's open): the day's low shows whether the
+        # stop was touched between runs, so a late run still sells at the stop and not at a later price.
+        held_from_before = parse(pos["opened"]) <= session_open(day)
         hit = q["low"] <= stop if held_from_before else q["ltp"] <= stop
         if hit:
             price = (q["open"] if q["open"] < stop else stop) if held_from_before else q["ltp"]
@@ -256,9 +283,9 @@ def run_eod(init=False):
     if errors:
         notes.append(f"No price data for {len(errors)}: " + ", ".join(sorted(errors))[:300])
     BARS.mkdir(parents=True, exist_ok=True)
-    for sym, tk in tickers.items():
+    for sym, tk in list(tickers.items()) + list(INDICES.items()):
         if tk in data:
-            save(BARS / f"{file_key(sym)}.json", {"symbol": sym, "updated": stamp(), "bars": data[tk]["bars"]})
+            save(bars_file(sym, tk), {"symbol": sym, "updated": stamp(), "bars": data[tk]["bars"]})
     syms, idx = build_quotes(tickers, data)
     quotes = write_quotes(syms, idx, market_hours() and traded_today(data))
 
@@ -271,7 +298,8 @@ def run_eod(init=False):
     bench_bars = complete(data[BENCHMARK]["bars"]) if BENCHMARK in data else []
     sig_date = bench_bars[-1][0] if bench_bars else (max(a["date"] for a in analyses.values()) if analyses else None)
     prev = load(DATA / "signals.json", {})
-    new_session = init or prev.get("date") != sig_date
+    # Only a newer session counts: if Yahoo leaves out the last day, the bot must not trade old signals again.
+    new_session = init or (bool(sig_date) and (not prev.get("date") or sig_date > prev["date"]))
     blocked, news_entries, news_failed = {}, [], []
     log(f"Signals for {sig_date}: {sum(len(a['buy']) for a in analyses.values())} buy, new session={new_session}")
 
@@ -337,9 +365,13 @@ def run_eod(init=False):
             free_cash -= BOT_TRADE_AMOUNT * (1 + COST_PCT)
 
     bench_close = bench_bars[-1][4] if bench_bars else None
+    # The equity row for sig_date is only written while the latest prices still belong to that session.
+    # A late run during the next session (on 15 Dec one ran at 13:29) would otherwise overwrite the
+    # 14 Dec row with 15 Dec prices and the 15 Dec buys.
+    live_day = data[BENCHMARK]["bars"][-1][0] if BENCHMARK in data else sig_date
     for book in (bot, mine):
         book.mark(quotes)
-        if sig_date:
+        if sig_date and live_day <= sig_date:
             book.snapshot(sig_date, bench_close)
         book.save()
 
@@ -492,10 +524,15 @@ def main(argv=None):
             run_eod(init=True)
             return
         ingest_inbox()                                  # orders from the app are recorded first, in every mode
-        if a.mode != "eod" and needs_eod():             # a missed or late end-of-day run is caught up first
+        mode = a.mode
+        t = now()
+        if mode == "eod" and t.weekday() < 5 and MARKET_OPEN <= t.time() < BARS_FINAL_AFTER:
+            log("End-of-day run asked for during the session: doing a price run instead")
+            mode = "intraday"                           # today's candle is not final yet
+        if mode != "eod" and needs_eod():               # a missed or late end-of-day run is caught up first
             log("Catching up the end-of-day run")
             run_eod()
-        {"eod": run_eod, "intraday": run_intraday, "orders": run_orders, "morning": run_morning}[a.mode]()
+        {"eod": run_eod, "intraday": run_intraday, "orders": run_orders, "morning": run_morning}[mode]()
     except Exception:                                   # keep a record for the app, then fail the job
         write_meta(a.mode, ["FAILED: " + traceback.format_exc()[-600:]])
         raise
