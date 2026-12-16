@@ -16,6 +16,9 @@ Times are IST, Monday to Friday:
   07:37            morning  news scan, Word report, pre-open news check
   09:37 to 15:37   intraday every 30 minutes: prices, order fills, stop-losses
   16:17            eod      candles, indicators, signals, the bot's orders for the next open
+  09:25 to 15:00   Friday's watcher (paper-trader-friday.yml) is kept running: started at 09:25 and
+                   started again if it stops early (at most 3 times a day). It ends by itself at 15:20,
+                   or as soon as Friday has nothing left to do that day.
 """
 import datetime as dt
 import json
@@ -31,6 +34,9 @@ TOKEN = os.environ["GH_TOKEN"]
 RUN_ID = int(os.environ.get("GITHUB_RUN_ID", "0"))
 CLOCK_WORKFLOW = "paper-trader-clock.yml"
 ENGINE_WORKFLOW = "paper-trader-schedule.yml"
+FRIDAY_WORKFLOW = "paper-trader-friday.yml"
+FRIDAY_FROM, FRIDAY_UNTIL = dt.time(9, 25), dt.time(15, 0)
+FRIDAY_MAX_STARTS = 3
 DATA_BRANCH = "paper-trader"
 RUN_SECONDS = int(os.environ.get("CLOCK_RUN_SECONDS", str(5 * 3600 + 40 * 60)))
 RETRY_AFTER = 12 * 60          # start a slot's run again if it has not shown up in meta.json by then
@@ -129,6 +135,31 @@ def other_clock_running():
     return True
 
 
+def friday_window(now):
+    return now.weekday() < 5 and FRIDAY_FROM <= now.time() < FRIDAY_UNTIL
+
+
+def ensure_friday(now, started_today):
+    """Start Friday's watcher if no run of it is going and none finished well today."""
+    if not friday_window(now) or started_today.get(now.date(), 0) >= FRIDAY_MAX_STARTS:
+        return
+    try:
+        runs = api("GET", f"actions/workflows/{FRIDAY_WORKFLOW}/runs?per_page=20")["workflow_runs"]
+    except Exception as e:                                  # noqa: BLE001 - try again next round
+        log(f"Could not list Friday runs: {e}")
+        return
+    since = dt.datetime.combine(now.date(), dt.time(9, 0), IST)
+    today = [r for r in runs if dt.datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")) >= since]
+    if any(r["status"] != "completed" for r in today):
+        return                                              # one is running or queued
+    if any(r["conclusion"] == "success" for r in today):
+        return                                              # it finished its day
+    n = started_today.get(now.date(), 0)
+    log("Starting Friday's watcher" + (f" again (start {n + 1})" if n else ""))
+    if dispatch(FRIDAY_WORKFLOW, {"mode": "watch"}):
+        started_today[now.date()] = n + 1
+
+
 def main():
     started = time.monotonic()
     if other_clock_running():
@@ -136,8 +167,10 @@ def main():
         return 0
     log("Clock started")
     tries = {}                                              # slot start -> (tries, last try time)
+    friday_starts = {}                                      # day -> watcher runs started
     while True:
         now = dt.datetime.now(IST)
+        ensure_friday(now, friday_starts)
         if time.monotonic() - started > RUN_SECONDS:
             log("Handing over to a new clock run")
             return 0 if dispatch(CLOCK_WORKFLOW) else 1
@@ -163,6 +196,9 @@ def main():
                 break                                       # one at a time, so none cancels another
         if wait is None:
             wait = (next_start(now) - now).total_seconds() + 5
+            if friday_window(now) or (now.weekday() < 5 and now.time() < FRIDAY_FROM):
+                nxt = dt.datetime.combine(now.date(), FRIDAY_FROM, IST)
+                wait = min(wait, 300 if friday_window(now) else max(5, (nxt - now).total_seconds() + 5))
         left = RUN_SECONDS - (time.monotonic() - started)
         time.sleep(max(5, min(wait, left + 1)))
 

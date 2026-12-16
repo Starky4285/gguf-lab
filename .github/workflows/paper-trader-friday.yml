@@ -1,0 +1,44 @@
+name: Paper trader (Friday watcher)
+
+# Friday (the third profile) makes one trade a day and is checked every minute from about 9:25 am to
+# 3:20 pm IST: the opening range, the buy, the +2% target, the stop-loss and the 3:15 pm close.
+# paper-trader-clock.yml starts this run each weekday (and again if it stops early); the cron line is
+# only a safety net. The engine lives on the paper-trader branch. See engine/friday.py there.
+# The repository is public, so these minutes cost nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: watch (the trading day) or probe (check how live Yahoo's NSE prices are)
+        type: choice
+        options: [watch, probe]
+        default: watch
+  schedule:
+    - cron: "57 3 * * 1-5"       # 09:27 IST, only if the clock did not start it
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trader-friday
+  cancel-in-progress: false
+
+jobs:
+  friday:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: paper-trader
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Watch Friday's stock every minute
+        env:
+          MODE: ${{ inputs.mode || 'watch' }}
+        run: python -m engine.friday --mode "$MODE"
+      - name: Save results
+        if: always()
+        run: bash .github/scripts/commit.sh "friday"
