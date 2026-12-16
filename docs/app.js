@@ -948,7 +948,7 @@ function fridayPlanCard(A) {
 function fridayRulesCard() {
   return `<section class="card prose"><details><summary><b>Friday's rules</b></summary><ul>
     <li>After the close it scores every buy signal out of 100 (rule strength, volume, RSI, daily range, trend, cautions). The best one is tomorrow's pick if it scores 60 or more; otherwise Friday keeps its cash.</li>
-    <li>Only large, heavily traded stocks (₹100 crore a day or more), with no red-flag news and no results or big news in the last two days.</li>
+    <li>Only large, heavily traded stocks (₹100 crore a day or more), with no red-flag news and no results or big news (mergers, acquisitions, block deals and the like) in the last day.</li>
     <li>It stays out when NIFTY opens 1% or more down, when India VIX is 20 or higher or up 15% on the day, and on RBI policy and Budget days.</li>
     <li>From 9:45 to 11:00 it buys with all its cash when the price goes above the 9:15 to 9:45 high. If the price drops below that range first, it skips the day.</li>
     <li>Sells at +2% or at the stop-loss of -1%. Once up 1%, the stop moves to the buy price. Anything still held is sold at 3:15 pm.</li>

@@ -6,7 +6,7 @@ so gains compound. Long only, in and out the same day.
 After the close (eod run)
   1  Score every buy signal from the day (rule strength, volume, RSI, daily range, trend, cautions).
   2  Keep only large, heavily traded stocks (average daily turnover over 20 sessions) with no red-flag
-     news and no results or big company news in the last two days.
+     news and no results or big company news in the last day.
   3  The best one becomes tomorrow's plan if its score clears FRIDAY_MIN_SCORE, else Friday holds cash.
   4  No plan after 3 losing trades in a row (it sits out one day), or when it is down 4% this week.
 
@@ -42,11 +42,12 @@ EVENTS_FILE = DATA / "friday_events.json"
 NIFTY, VIX = "^NSEI", "^INDIAVIX"
 RULE_BASE = {"R1": 40, "R2": 35, "R3": 25}
 BIG_NEWS = re.compile(
-    r"\b(q[1-4]\s*(fy\s*\d+\s*)?(results?|earnings|numbers|preview)|quarterly\s+(results?|earnings)"
-    r"|results?\s+(today|tomorrow|on|date|preview)|earnings\s+(today|tomorrow|preview|date)"
+    r"\b(q[1-4]\s*(fy\s*\d+\s*)?(results?|earnings|numbers|profit|net profit|preview)|quarterly\s+(results?|earnings)"
+    r"|(results?|earnings)\s+(today|tomorrow|on|date|preview)|(posts?|reports?|declares?|announces?)\s+(\w+\s+){0,3}(results?|profit|loss)"
     r"|board\s+meeting|to\s+consider\s+(results?|fund\s*rais\w*|bonus|split|dividend)"
-    r"|merger|demerger|acquisition|acquire[sd]?|takeover|open offer|block deal|bulk deal|stake sale"
+    r"|merger|demerger|acquisition|takeover|open offer|block deal|bulk deal|stake sale"
     r"|qip|rights issue|buyback|delist\w*)\b", re.I)
+NOT_BIG = re.compile(r"\b(transcript|con-?call|earnings call|conference call|analyst meet|investor meet)\b", re.I)
 
 
 def log(msg):
@@ -95,7 +96,7 @@ def score(a: dict) -> tuple:
     return max(0, min(100, sum(p[1] for p in parts))), parts
 
 
-def big_news(stock, hours=48):
+def big_news(stock, hours=24):
     """Results or other big company news in the last `hours` (or a board meeting coming up).
     Returns the headline, '' if none, or None if Google News could not be reached."""
     if stock.type != "stock" or not stock.search:
@@ -106,7 +107,7 @@ def big_news(stock, hours=48):
         return None
     for it in items:
         title = nf.clean(it.title)
-        if title and not nf.ROUNDUP.search(title) and nf.mentions(title, stock.terms) and BIG_NEWS.search(title):
+        if title and not nf.ROUNDUP.search(title) and nf.mentions(title, stock.terms) and BIG_NEWS.search(title) and not NOT_BIG.search(title):
             return title
     return ""
 
