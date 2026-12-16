@@ -6,7 +6,7 @@ import uuid
 from .config import ACCOUNTS, COST_PCT, START_CAPITAL
 from .util import load, now, parse, r2, save, session_open, stamp, today
 
-NAMES = {"bot": "Signal bot", "mine": "My trades", "every": "Every-signal bot"}
+NAMES = {"bot": "Jarvis", "mine": "My trades", "every": "Ultron"}   # Jarvis: limited cash; Ultron: unlimited
 UNLIMITED = {"every"}                     # accounts with no cash limit: they borrow what they need
 
 
@@ -25,6 +25,7 @@ class Book:
         self.key = key
         self.path = ACCOUNTS / f"{key}.json"
         self.a = load(self.path, None) or new_account(key)
+        self.a["name"] = NAMES.get(key, self.a.get("name", key))
 
     # -- persistence ---------------------------------------------------------------------------
     def save(self, quotes: dict = None) -> None:

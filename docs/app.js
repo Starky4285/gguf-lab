@@ -2,7 +2,7 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '2.0.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -85,7 +85,7 @@ function marketOpenNow() {
 
 /* ---------------------------------------------------------------- data */
 const D = { meta: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null }, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
-const UI = { acct: LS.get('acct', 'mine'), wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', range: LS.get('range', '3M'), loading: false, scroll: {} };
+const UI = { acct: ['bot', 'every'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', range: LS.get('range', '3M'), loading: false, scroll: {} };
 let pending = LS.get('pending', []);
 const savePending = () => LS.set('pending', pending);
 let STOCK = new Map();
@@ -268,6 +268,83 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && Date.now() - D.loadedAt > 30000) loadAll(false);
 });
 
+/* ---------------------------------------------------------------- live prices for the profiles (display only) */
+// Jarvis and Ultron trade only in the scheduled engine runs. While the app is open in market hours the
+// Profiles page fetches prices about once a minute so the holdings and P&L move on screen. Nothing is saved.
+const LIVE = { q: {}, at: 0, busy: false, failed: 0 };
+let liveTimer = null;
+function liveSymbols() {
+  const syms = new Set(['NIFTY 50']);
+  for (const k of ['bot', 'every']) Object.keys(D.acc[k]?.positions || {}).forEach(s => syms.add(s));
+  return [...syms].map(s => [s, s === 'NIFTY 50' ? '^NSEI' : STOCK.get(s)?.yahoo]).filter(([, t]) => t);
+}
+async function liveViaApp(tickers) {
+  const r = await fetch('live/quote?t=' + tickers.map(enc).join(','), { cache: 'no-store' });
+  if (!r.ok) throw new Error('live ' + r.status);
+  return r.json();
+}
+async function liveDirect(tickers) {                 // browsers and older APKs: works only where Yahoo allows it
+  const out = {};
+  await Promise.all(tickers.map(async t => {
+    try {
+      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${enc(t)}?range=1d&interval=5m`, { cache: 'no-store' });
+      const m = (await r.json())?.chart?.result?.[0]?.meta;
+      if (m?.regularMarketPrice) out[t] = { p: m.regularMarketPrice, pc: m.chartPreviousClose ?? m.previousClose, ts: m.regularMarketTime };
+    } catch { /* blocked or offline */ }
+  }));
+  return out;
+}
+async function fetchLive() {
+  if (LIVE.busy || !D.acc.bot || !marketOpenNow() || document.visibilityState !== 'visible') return;
+  const pairs = liveSymbols();
+  if (!pairs.length) return;
+  LIVE.busy = true;
+  try {
+    const tickers = pairs.map(([, t]) => t);
+    const got = APK >= 2 ? await liveViaApp(tickers) : await liveDirect(tickers);
+    let n = 0;
+    for (const [s, t] of pairs) if (got[t]?.p) { LIVE.q[s] = got[t]; n++; }
+    if (n) { LIVE.at = Date.now(); LIVE.failed = 0; } else LIVE.failed++;
+  } catch { LIVE.failed++; }
+  LIVE.busy = false;
+  if (['portfolio', 'orders'].includes(route().name)) render(true);
+}
+function startLive() {
+  clearInterval(liveTimer);
+  const on = () => ['portfolio', 'orders'].includes(route().name);
+  liveTimer = setInterval(() => { if (on()) fetchLive(); }, 60000);
+  if (on() && Date.now() - LIVE.at > 50000) fetchLive();
+}
+// A copy of the account with live prices put in (only for prices newer than the last engine run).
+function liveAcct(A) {
+  if (!A || !LIVE.at || !marketOpenNow()) return A;
+  const runAt = Date.parse(D.quotes?.updated || 0) || 0;
+  const positions = {};
+  let invested = 0, used = false;
+  for (const [s, p] of Object.entries(A.positions || {})) {
+    const l = LIVE.q[s], fresh = l && l.p && (l.ts || 0) * 1000 > runAt;
+    if (!fresh) { positions[s] = p; invested += p.value || 0; continue; }
+    used = true;
+    const value = p.qty * l.p;
+    positions[s] = { ...p, ltp: l.p, value, pnl: (l.p - p.avg) * p.qty, pnl_pct: (l.p / p.avg - 1) * 100,
+      day_change_pct: l.pc ? (l.p / l.pc - 1) * 100 : p.day_change_pct, live: true };
+    invested += value;
+  }
+  if (!used) return A;
+  const B = { ...A, positions, invested };
+  if (A.unlimited) { B.pnl = A.cash + invested; B.value = (A.capital_used || 0) + B.pnl; B.pnl_pct = A.capital_used ? (100 * B.pnl) / A.capital_used : 0; }
+  else { B.value = A.cash + invested; B.pnl = B.value - A.start_capital; B.pnl_pct = (B.value / A.start_capital - 1) * 100; }
+  B.live = true;
+  return B;
+}
+function liveNote() {
+  if (!marketOpenNow()) return `Prices from the last engine run${D.quotes?.updated ? ', ' + when(D.quotes.updated) : ''}. Market closed.`;
+  if (LIVE.at) return `Live prices, updated ${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).format(new Date(LIVE.at))}. Profit and loss on screen only; the bots trade in the 30-minute runs.`;
+  if (LIVE.failed && APK && APK < 2) return 'Live prices need the new app version: More → App update.';
+  return LIVE.failed ? 'Live prices could not load just now; showing the last engine run.' : 'Getting live prices…';
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') startLive(); });
+
 /* ---------------------------------------------------------------- indicators (same maths as the engine) */
 function emaArr(v, n) {
   const out = Array(v.length).fill(null);
@@ -353,7 +430,7 @@ function drawPriceChart(sym) {
   const col = { up: cssv('--up'), dn: cssv('--dn'), grid: cssv('--line'), txt: cssv('--muted'), text: cssv('--text'), e20: cssv('--e20'), e50: cssv('--e50'), e200: cssv('--e200'), acc: cssv('--accent'), bg: cssv('--card') };
   const marks = new Map();
   const dateIx = new Map(B.map((b, i) => [b[0], i]));
-  for (const k of ['mine', 'bot', 'every']) for (const t of D.acc[k]?.trades || []) {
+  for (const k of ['bot', 'every']) for (const t of D.acc[k]?.trades || []) {
     if (t.symbol !== sym) continue;
     const i = dateIx.get(istDate(new Date(t.time)));
     if (i != null) (marks.get(i) || marks.set(i, []).get(i)).push({ side: t.side, who: k });
@@ -408,7 +485,7 @@ function drawPriceChart(sym) {
       ctx.fillRect(x - cw / 2, y1, cw, Math.max(1, y2 - y1));
     });
     line(E200, Y, col.e200, 1.3, [4, 3]); line(E50, Y, col.e50); line(E20, Y, col.e20);
-    // trade markers: filled = you, hollow = bot
+    // trade markers: filled = Jarvis, outlined = Ultron
     for (const [i, arr] of marks) arr.forEach((m, j) => {
       const b = B[i], x = X(i), buy = m.side === 'BUY';
       const y = buy ? Y(b[3]) + 9 + j * 11 : Y(b[2]) - 9 - j * 11;
@@ -416,7 +493,7 @@ function drawPriceChart(sym) {
       if (buy) { ctx.moveTo(x, y - 5); ctx.lineTo(x - 5, y + 4); ctx.lineTo(x + 5, y + 4); } else { ctx.moveTo(x, y + 5); ctx.lineTo(x - 5, y - 4); ctx.lineTo(x + 5, y - 4); }
       ctx.closePath();
       const c = buy ? col.up : col.dn;
-      if (m.who === 'mine') { ctx.fillStyle = c; ctx.fill(); } else { ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.stroke(); }
+      if (m.who === 'bot') { ctx.fillStyle = c; ctx.fill(); } else { ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.stroke(); }
     });
     // RSI pane
     ctx.fillStyle = col.acc + '14'; ctx.fillRect(L, YR(70), pw, YR(30) - YR(70));
@@ -508,7 +585,12 @@ function drawLines(cv, dates, series, h = 190) {
 
 /* ---------------------------------------------------------------- helpers for views */
 const RULE_NAME = { R1: 'Reversal', R2: 'Breakout', R3: 'Trend (MACD)' };
-const srcText = s => ({ app: 'You', bot: 'Signal bot', stop: 'Stop-loss' }[s] || s || '');
+const PROFILES = {
+  bot: { name: 'Jarvis', tag: 'Limited cash', desc: st => `${rs(st.start_capital || 100000, 0)}, up to ${st.bot_max_positions || 10} stocks, ${rs(st.bot_trade_amount || 10000, 0)} a buy` },
+  every: { name: 'Ultron', tag: 'Unlimited cash', desc: st => `every buy signal, ${rs(st.every_trade_amount || 20000, 0)} a buy, no limit on money or stocks` },
+};
+const PNAME = k => PROFILES[k]?.name || (k === 'mine' ? 'You' : k);
+const srcText = s => ({ app: 'You', stop: 'Stop-loss' }[s] || '');
 function isAMO(o) { return !inSession(new Date(o.created)); }
 function statusText(o) {
   if (o.status === 'open') return isAMO(o) ? 'AMO · open' : 'Open';
@@ -519,17 +601,17 @@ function chipsFor(sym) {
   if (g) {
     g.buy.forEach(r => out.push(`<span class="chip buy">BUY ${esc(r)}</span>`));
     if (g.watch.length) out.push('<span class="chip warn">WATCH</span>');
-    if (g.exit_hint && (POS('mine', sym) || POS('bot', sym) || POS('every', sym))) out.push('<span class="chip sell">EXIT?</span>');
+    if (g.exit_hint && (POS('bot', sym) || POS('every', sym))) out.push('<span class="chip sell">EXIT?</span>');
     if (g.cautions.length) out.push(`<span class="chip">⚠ ${g.cautions.length}</span>`);
   }
   const nn = NEWS(sym).length;
   if (nn) out.push(`<span class="chip info">NEWS ${nn}</span>`);
-  if (POS('mine', sym)) out.push('<span class="chip me">YOU HOLD</span>');
-  if (POS('bot', sym)) out.push('<span class="chip bot">BOT HOLDS</span>');
+  if (POS('bot', sym)) out.push('<span class="chip me">JARVIS</span>');
+  if (POS('every', sym)) out.push('<span class="chip bot">ULTRON</span>');
   return out.join('');
 }
 function acctSeg() {
-  return `<div class="seg" style="margin-bottom:10px">${[['mine', 'My trades'], ['bot', 'Signal bot'], ['every', 'Every signal']].map(([k, t]) =>
+  return `<div class="seg" style="margin-bottom:10px">${[['bot', 'Jarvis · limited'], ['every', 'Ultron · unlimited']].map(([k, t]) =>
     `<button class="${UI.acct === k ? 'on' : ''}" data-act="acct" data-v="${k}">${t}</button>`).join('')}</div>`;
 }
 function reservedCash(A) {
@@ -586,7 +668,7 @@ function indicesHTML() {
 function wlItems() {
   let arr = stocks();
   const t = UI.wl;
-  if (t === 'Held') arr = arr.filter(s => POS('mine', s.symbol) || POS('bot', s.symbol) || POS('every', s.symbol));
+  if (t === 'Held') arr = arr.filter(s => POS('bot', s.symbol) || POS('every', s.symbol));
   else if (t === 'Signals') arr = arr.filter(s => { const g = SIG(s.symbol); return g && (g.buy.length || g.watch.length); });
   else if (t !== 'All') arr = arr.filter(s => (s.lists || []).includes(t));
   const q = UI.q.trim().toLowerCase();
@@ -625,7 +707,7 @@ V.stock = {
     const ranges = ['1M', '3M', '6M', '1Y'];
     let pos52 = null;
     if (g && g.high52 > g.low52 && q) pos52 = Math.min(100, Math.max(0, ((q.ltp - g.low52) / (g.high52 - g.low52)) * 100));
-    const trades = ['mine', 'bot', 'every'].flatMap(k => (D.acc[k]?.trades || []).filter(t => t.symbol === sym).map(t => ({ ...t, who: k })))
+    const trades = ['bot', 'every'].flatMap(k => (D.acc[k]?.trades || []).filter(t => t.symbol === sym).map(t => ({ ...t, who: k })))
       .sort((a, b) => (a.time < b.time ? 1 : -1));
     return `<section class="card">
       <div class="sh-top"><div><div class="sym-big">${esc(sym)}</div><div class="note">${esc(s.name)} · ${esc(s.exchange)}${(s.lists || []).length ? ' · lists ' + s.lists.map(esc).join(' ') : ''}</div></div>
@@ -639,14 +721,13 @@ V.stock = {
       <div class="seg small">${ranges.map(r => `<button class="${UI.range === r ? 'on' : ''}" data-act="range" data-v="${r}">${r}</button>`).join('')}</div>
       <div class="legend" id="legend">Loading chart…</div>
       <div><canvas id="chart"></canvas></div>
-      <div class="keys"><span><i style="background:var(--e20)"></i>EMA 20</span><span><i style="background:var(--e50)"></i>EMA 50</span><span><i style="background:var(--e200)"></i>EMA 200</span><span>▲▼ filled = your trades, outlined = bot</span></div>
+      <div class="keys"><span><i style="background:var(--e20)"></i>EMA 20</span><span><i style="background:var(--e50)"></i>EMA 50</span><span><i style="background:var(--e200)"></i>EMA 200</span><span>▲▼ filled = Jarvis, outlined = Ultron</span></div>
     </section>
     ${signalCard(sym, g)}
     ${g ? indicatorCard(g, q) : ''}
     ${positionCard(sym)}
     <section class="card"><h3>News</h3>${news.length ? news.map(newsItem).join('') : `<div class="note">No new headlines for ${esc(sym)} in the last morning scan.</div>`}</section>
-    ${trades.length ? `<section class="card flush"><h3>Trades in ${esc(sym)}</h3>${trades.map(tradeRow).join('')}</section>` : ''}
-    ${s.type === 'index' ? '' : `<div class="buysell"><button class="btn buy" data-act="ticket" data-sym="${esc(sym)}" data-side="BUY">BUY</button><button class="btn sell" data-act="ticket" data-sym="${esc(sym)}" data-side="SELL">SELL</button></div>`}`;
+    ${trades.length ? `<section class="card flush"><h3>Bot calls in ${esc(sym)}</h3>${trades.map(tradeRow).join('')}</section>` : ''}`;
   },
   async mount(sym) {
     const bars = await loadBars(sym);
@@ -686,7 +767,7 @@ function indicatorCard(g, q) {
     <div><span class="k">P/E</span><span class="v muted">Not tracked: meaningless for loss-makers. Check results and news.</span></div></div></section>`;
 }
 function positionCard(sym) {
-  const rows = [['mine', 'You'], ['bot', 'Signal bot'], ['every', 'Every-signal bot']].map(([k, who]) => {
+  const rows = [['bot', 'Jarvis'], ['every', 'Ultron']].map(([k, who]) => {
     const p = POS(k, sym);
     if (!p) return '';
     return `<div class="sig ${p.pnl >= 0 ? 'buy' : 'sell'}"><div class="t">${who}: ${p.qty} shares @ ${rs(p.avg)}</div>
@@ -700,7 +781,7 @@ function newsItem(n) {
   return `<a class="news-i" href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener noreferrer"><div class="t">${esc(n.title)}</div>
     <div class="m">${n.symbol ? `<b>${esc(n.symbol)}</b> · ` : ''}${esc(n.source || '')}${n.time ? ' · ' + when(n.time) : ''}${n.filing ? ' · NSE filing' : ''}</div><div>${tags}</div></a>`;
 }
-const WHO = { mine: 'You', bot: 'Signal bot', every: 'Every-signal bot' };
+const WHO = { mine: 'You', bot: 'Jarvis', every: 'Ultron' };
 function tradeRow(t) {
   return `<div class="trow"><div><span class="side ${t.side === 'BUY' ? 'b' : 's'}">${t.side}</span> <a class="sym" href="#/stock/${enc(t.symbol)}">${esc(t.symbol)}</a>
     <div class="o-sub">${t.qty} @ ${rs(t.price)} · ${WHO[t.who] || 'You'}${t.rule ? ' · ' + esc(t.rule) : ''}</div>
@@ -721,7 +802,7 @@ V.signals = {
     const nCau = Object.keys(cauBy).length;
     return failBanner() + `<div class="card"><div class="row2"><div><b>Close of ${dayLabel(sg.date)}</b><div class="note">Worked out ${when(sg.generated)}</div></div>
         <div class="small muted" style="text-align:right">${buys.length} buy · ${(sg.watch || []).length} watch<br>${nCau} with cautions</div></div>
-      <div class="note" style="margin-top:8px">The Signal bot buys new signals at the next open with ${rs(set.bot_trade_amount || 10000, 0)} each, up to ${set.bot_max_positions || 10} holdings, after checking the news. Your own trades are up to you.</div></div>
+      <div class="note" style="margin-top:8px">After the news check, Jarvis buys new signals at the next open with ${rs(set.bot_trade_amount || 10000, 0)} each, up to ${set.bot_max_positions || 10} holdings. Ultron buys every one with ${rs(set.every_trade_amount || 20000, 0)}.</div></div>
       <section class="card flush"><h3>Buy signals</h3>${buys.length ? buys.map(signalRow).join('') : '<div class="empty">No buy signals at this close. That is normal: the rules are strict.</div>'}</section>
       ${(sg.watch || []).length ? `<section class="card flush"><h3>Reversal watch</h3>${sg.watch.map(w => `<div class="scard"><div class="top"><a class="sym" href="#/stock/${enc(w.symbol)}">${esc(w.symbol)}</a>${priceTag(w.symbol)}</div><div class="note" style="margin-top:4px">${pretty(w.text)}</div></div>`).join('')}</section>` : ''}
       ${newsCheckHTML()}
@@ -762,7 +843,7 @@ function signalRow(b) {
     <ul>${b.why.map(w => `<li>${pretty(w)}</li>`).join('')}</ul>
     <div class="meta">Signal close ${rs(b.close)} · stop ${rs(b.stop)}${since != null && q.date !== b.date ? ` · since signal <b class="${tone(since)}">${pct(since)}</b>` : ''}</div>
     ${b.news ? `<div class="sig sell" style="margin:6px 0 0"><div class="t">News check: bot skipped this buy</div><p>${esc(b.news.flag)}: <a class="lnk" href="${esc(safeUrl(b.news.url))}" target="_blank" rel="noopener noreferrer">${esc(b.news.title)}</a></p></div>` : `<div class="meta">${pretty(botStatus(b.symbol, b.date))}</div>`}
-    <div class="acts"><a class="btn small ghost" href="#/stock/${enc(b.symbol)}">Chart</a><button class="btn small buy" data-act="ticket" data-sym="${esc(b.symbol)}" data-side="BUY">Buy</button></div></div>`;
+    <div class="acts"><a class="btn small ghost" href="#/stock/${enc(b.symbol)}">Chart</a></div></div>`;
 }
 function scorecardHTML(sg) {
   const hist = sg.history || [];
@@ -788,63 +869,79 @@ function scorecardHTML(sg) {
 }
 
 V.orders = {
-  title: 'Orders',
+  title: 'Calls',
   html() {
     if (!D.meta) return notReadyHTML();
-    const A = D.acc[UI.acct];
-    const all = (A?.orders || []).slice().reverse();
-    const pend = UI.acct === 'mine' ? pending.filter(p => p.action === 'place') : [];
-    const open = all.filter(o => o.status === 'open');
-    const done = all.filter(o => o.status !== 'open');
-    const tabs = [['open', `Open (${open.length + pend.length})`], ['done', `Done (${done.length})`]];
-    if (!['open', 'done'].includes(UI.otab)) UI.otab = 'open';
-    const list = UI.otab === 'open' ? open : done;
-    const empty = UI.otab === 'open' ? (UI.acct === 'mine' ? 'No open orders. Place one from any stock page.' : 'No open bot orders. New ones appear after the close.') : 'No finished orders yet.';
-    return failBanner() + acctSeg() + `<div class="seg small" style="margin-bottom:10px">${tabs.map(([k, t]) => `<button class="${UI.otab === k ? 'on' : ''}" data-act="otab" data-v="${k}">${t}</button>`).join('')}</div>
-      ${UI.otab === 'open' && pend.length ? `<section class="list" style="margin-bottom:10px">${pend.map(pendingRow).join('')}</section>` : ''}
-      ${list.length ? `<section class="list">${list.map(o => orderRow(o)).join('')}</section>` : UI.otab === 'open' && pend.length ? '' : `<section class="list"><div class="empty">${empty}</div></section>`}
-      <div class="note" style="margin:10px 4px">${UI.acct === 'mine' ? (marketOpenNow() ? 'Market is open: market orders fill when the engine picks them up, usually in 1–3 minutes.' : 'Market is closed: new orders wait and fill at the next open (AMO).') : 'The bot places its orders after the close; they fill at the next open.'}</div>`;
+    const k = UI.acct, A = liveAcct(D.acc[k]);
+    if (!A) return acctSeg() + '<div class="card empty">No calls yet.</div>';
+    const open = (A.orders || []).filter(o => o.status === 'open').slice().reverse();
+    const made = (A.trades || []).slice().reverse();
+    const skipped = (A.orders || []).filter(o => ['rejected', 'expired', 'cancelled'].includes(o.status)).slice().reverse();
+    const tabs = [['open', `Next open (${open.length})`], ['done', `Made (${made.length})`], ['skip', `Skipped (${skipped.length})`]];
+    if (!tabs.some(([t]) => t === UI.otab)) UI.otab = 'done';
+    const body = UI.otab === 'open' ? (open.length ? open.map(o => queuedRow(o)).join('') : `<div class="empty">No calls waiting. ${esc(PNAME(k))} makes new ones after the close.</div>`)
+      : UI.otab === 'skip' ? (skipped.length ? skipped.map(o => queuedRow(o)).join('') : '<div class="empty">Nothing skipped.</div>')
+      : (made.length ? made.map(t => callRow(A, t)).join('') : '<div class="empty">No calls made yet.</div>');
+    return failBanner() + acctSeg() + `<div class="seg small" style="margin-bottom:10px">${tabs.map(([t, l]) => `<button class="${UI.otab === t ? 'on' : ''}" data-act="otab" data-v="${t}">${l}</button>`).join('')}</div>
+      <section class="list">${body}</section>
+      <div class="note" style="margin:10px 4px">${esc(liveNote())}</div>
+      <div class="note" style="margin:10px 4px">${esc(PNAME(k))} decides after the close. Its buys and sells fill at the next day's opening price; stop-losses are checked every 30 minutes.</div>`;
   },
+  mount() { startLive(); },
 };
-function pendingRow(p) {
-  const mins = (Date.now() - p.at) / 60000;
-  return `<div class="orow"><div class="o-l"><span class="side ${p.side === 'BUY' ? 'b' : 's'}">${esc(p.side)}</span> <span class="sym">${esc(p.symbol)}</span>
-    <div class="o-sub">Qty ${esc(p.qty)} · ${p.type === 'LIMIT' ? 'Limit ' + rs(p.limit) : 'Market'}${p.stop ? ' · SL ' + rs(p.stop) : ''} · You</div>
-    <div class="o-sub2">Sent ${ago(new Date(p.at).toISOString())}${mins > 10 ? ' · still waiting: check More → Engine status' : ' · waiting for the engine'}</div></div>
-    <div class="o-r"><span class="st queued">Sent</span></div></div>`;
+function why(o) {
+  if (!o) return '';
+  if (o.side === 'BUY' && o.rule) return `${esc(o.rule)} ${esc(RULE_NAME[o.rule] || '')} signal`;
+  return o.note ? pretty(o.note) : '';
 }
-function orderRow(o) {
-  const pc = pending.some(p => p.action === 'cancel' && p.target === o.id);
+function queuedRow(o) {
   const qty = o.qty ? `Qty ${o.qty}` : o.amount ? `${rs(o.amount, 0)} worth` : '';
   return `<div class="orow"><div class="o-l"><span class="side ${o.side === 'BUY' ? 'b' : 's'}">${o.side}</span> <a class="sym" href="#/stock/${enc(o.symbol)}">${esc(o.symbol)}</a>
-      <div class="o-sub">${qty} · ${o.type === 'LIMIT' ? 'Limit ' + rs(o.limit) : 'Market'}${o.stop ? ' · SL ' + rs(o.stop) : ''} · ${esc(srcText(o.source))}${o.rule ? ' · ' + esc(o.rule) : ''}</div>
-      <div class="o-sub2">${o.fill_time ? 'Executed ' + when(o.fill_time) : 'Placed ' + when(o.created)}${o.note ? ' · ' + pretty(o.note) : ''}${o.reason ? ' · ' + pretty(o.reason) : ''}</div></div>
-    <div class="o-r"><span class="st ${esc(o.status)}">${esc(statusText(o))}</span>${o.fill_price ? `<div class="o-px">${rs(o.fill_price)}</div>` : ''}
-      ${UI.acct === 'mine' && o.status === 'open' ? (pc ? '<div class="small muted" style="margin-top:6px">Cancel sent</div>' : `<button class="btn tiny" data-act="cancel" data-id="${esc(o.id)}">Cancel</button>`) : ''}</div></div>`;
+      <div class="o-sub">${qty}${why(o) ? ' · ' + why(o) : ''}${srcText(o.source) ? ' · ' + esc(srcText(o.source)) : ''}</div>
+      <div class="o-sub2">Called ${when(o.created)}${o.reason ? ' · ' + pretty(o.reason) : ''}</div></div>
+    <div class="o-r"><span class="st ${esc(o.status)}">${o.status === 'open' ? 'At next open' : esc(statusText(o))}</span></div></div>`;
+}
+function callRow(A, t) {
+  const o = (A.orders || []).find(x => x.id === t.order);
+  let res = '';
+  if (t.side === 'SELL') {
+    res = `<div class="${tone(t.pnl)}"><b>${srs(t.pnl)}</b></div><div class="small ${tone(t.pnl_pct)}">${pct(t.pnl_pct)}</div>`;
+  } else {
+    const p = A.positions?.[t.symbol];
+    const sold = (A.trades || []).find(x => x.side === 'SELL' && x.symbol === t.symbol && x.time > t.time);
+    if (p && !sold) res = `<div class="${tone(p.pnl_pct)}"><b>${pct(p.pnl_pct)}</b></div><div class="small muted">held now</div>`;
+    else if (sold) res = `<div class="${tone(sold.pnl)}"><b>${pct(sold.pnl_pct)}</b></div><div class="small muted">sold</div>`;
+  }
+  const reason = t.side === 'BUY' ? why(o) || (t.rule ? esc(t.rule) : '') : pretty(t.reason || o?.note || '');
+  return `<div class="trow"><div><span class="side ${t.side === 'BUY' ? 'b' : 's'}">${t.side}</span> <a class="sym" href="#/stock/${enc(t.symbol)}">${esc(t.symbol)}</a>
+    <div class="o-sub">${t.qty} @ ${rs(t.price)} · ${rs(t.value, 0)}${reason ? ' · ' + reason : ''}</div>
+    <div class="o-sub2">${when(t.time)}${t.side === 'SELL' && t.held_days != null ? ` · held ${t.held_days} session(s)` : ''}</div></div>
+    <div class="r">${res}</div></div>`;
 }
 
 V.portfolio = {
-  title: 'Portfolio',
+  title: 'Profiles',
   html() {
     if (!D.meta) return notReadyHTML();
-    const A = D.acc[UI.acct];
-    if (!A) return acctSeg() + '<div class="card empty">No account data yet.</div>';
+    const k = UI.acct, A = liveAcct(D.acc[k]);
+    if (!A) return failBanner() + compareCard() + acctSeg() + `<div class="card empty">${esc(PNAME(k))} has no data yet. It starts after its first close.</div>`;
     const pos = Object.entries(A.positions || {}).sort((a, b) => (b[1].value || 0) - (a[1].value || 0));
     const dayPL = pos.reduce((s, [, p]) => s + (p.day_change_pct != null ? p.value - p.value / (1 + p.day_change_pct / 100) : 0), 0);
     const st = statsOf(A);
     const closed = A.trades.filter(t => t.side === 'SELL').slice().reverse();
-    const avail = A.cash - reservedCash(A), U = !!A.unlimited;
-    const per = D.meta?.settings?.every_trade_amount || 20000;
+    const U = !!A.unlimited, P = PROFILES[k], set = { ...(D.meta?.settings || {}), start_capital: A.start_capital };
+    const buys = A.trades.filter(t => t.side === 'BUY').length, queued = A.orders.filter(o => o.status === 'open').length;
     return failBanner() + compareCard() + acctSeg() + `<section class="card summary">
-        <div class="note">${U ? `${esc(A.name)} · takes every buy signal at ${rs(per, 0)} a buy, with no limit on money or stocks` : `${esc(A.name)} · started ${when(A.created)} with ${rs(A.start_capital, 0)}`}</div>
+        <div class="note"><b>${esc(P.name)}</b> · ${esc(P.tag)} · ${P.desc(set)}</div>
         <div class="big">${U ? srs(A.pnl) : rs(A.value)}</div>
-        <div class="pl ${tone(A.pnl)}">${U ? `${pct(A.pnl_pct)} on the money it used` : `${srs(A.pnl)} (${pct(A.pnl_pct)}) overall`}</div>
+        <div class="pl ${tone(A.pnl)}">${U ? `${pct(A.pnl_pct)} on the money it used` : `${srs(A.pnl)} (${pct(A.pnl_pct)}) since ${when(A.created)}`}</div>
         <div class="grid3" style="margin-top:12px">
           <div class="kv"><div class="k">${U ? 'Capital used' : 'Cash'}</div><div class="v">${rs(U ? A.capital_used || 0 : A.cash, 0)}</div></div>
           <div class="kv"><div class="k">Invested (now)</div><div class="v">${rs(A.invested, 0)}</div></div>
           <div class="kv"><div class="k">Today</div><div class="v ${tone(dayPL)}">${srs(dayPL, 0)}</div></div></div>
-        ${U ? `<div class="note" style="margin-top:8px">Capital used is the most money it has had in shares at one time. Its return is profit divided by that, so it can be compared with the Signal bot.</div>` : ''}
-        ${!U && avail < A.cash - 1 ? `<div class="note" style="margin-top:8px">${rs(A.cash - avail, 0)} of the cash is set aside for open buy orders.</div>` : ''}
+        <div class="note" style="margin-top:8px">${esc(liveNote())}</div>
+        ${U ? '<div class="note" style="margin-top:8px">Capital used is the most money Ultron has had in shares at one time. Its return is profit divided by that, so it compares fairly with Jarvis.</div>' : ''}
+        <div class="note" style="margin-top:8px"><a class="lnk" href="#/orders">${buys} buy and ${closed.length} sell call(s) made${queued ? `, ${queued} waiting for the next open` : ''}. See all calls</a></div>
       </section>
       <section class="card flush"><h3>Holdings (${pos.length})</h3>${pos.length ? pos.map(([s, p]) => holdingRow(s, p)).join('') : '<div class="empty">No holdings.</div>'}</section>
       <section class="card"><h3>Results so far</h3><table class="stats">
@@ -857,9 +954,9 @@ V.portfolio = {
         <tr><td>Unrealised P&amp;L</td><td class="n ${tone(st.unrealised)}">${srs(st.unrealised)}</td></tr>
         <tr><td>Charges paid</td><td class="n">${rs(st.charges)}</td></tr>
         <tr><td>Deepest fall from a high</td><td class="n dn">${st.dd != null ? pct(-st.dd, 1) : '–'}</td></tr></table></section>
-      <section class="card flush"><h3>Closed trades (${closed.length})</h3>${closed.length ? closed.map(t => tradeRow({ ...t, who: UI.acct })).join('') : '<div class="empty">No sells yet.</div>'}</section>`;
+      <section class="card flush"><h3>Closed trades (${closed.length})</h3>${closed.length ? closed.map(t => tradeRow({ ...t, who: k })).join('') : '<div class="empty">No sells yet.</div>'}</section>`;
   },
-  mount() { drawCompare(); },
+  mount() { drawCompare(); startLive(); },
 };
 function holdingRow(sym, p) {
   return `<a class="hrow" href="#/stock/${enc(sym)}"><div><span class="sym">${esc(sym)}</span> <span class="muted small">${p.qty} × ${rs(p.avg)}</span>
@@ -884,18 +981,17 @@ function statsOf(A) {
     dd: (A.equity || []).length ? dd : null,
   };
 }
-const SERIES = [['mine', 'You', '--accent'], ['bot', 'Signal bot', '--e20'], ['every', 'Every signal', '--e50'], ['nifty', 'NIFTY 50', '--muted']];
+const SERIES = [['bot', 'Jarvis', '--accent'], ['every', 'Ultron', '--e50'], ['nifty', 'NIFTY 50', '--muted']];
 function compareData() {
-  const dates = [...new Set(['mine', 'bot', 'every'].flatMap(k => (D.acc[k]?.equity || []).map(e => e.date)))].sort();
+  const dates = [...new Set(['bot', 'every'].flatMap(k => (D.acc[k]?.equity || []).map(e => e.date)))].sort();
   if (!dates.length) return null;
   const map = k => new Map((D.acc[k]?.equity || []).map(e => [e.date, e]));
-  const m = map('mine'), b = map('bot'), ev = map('every');
+  const b = map('bot'), ev = map('every');
   const ret = (A, e) => (!e ? null : A?.unlimited ? (e.capital_used ? (e.value / e.capital_used - 1) * 100 : null) : (e.value / A.start_capital - 1) * 100);
-  const benchOf = d => m.get(d)?.bench ?? b.get(d)?.bench ?? null;
+  const benchOf = d => b.get(d)?.bench ?? ev.get(d)?.bench ?? null;
   const b0 = dates.map(benchOf).find(v => v != null);
   return {
     dates,
-    mine: dates.map(d => ret(D.acc.mine, m.get(d))),
     bot: dates.map(d => ret(D.acc.bot, b.get(d))),
     every: dates.map(d => ret(D.acc.every, ev.get(d))),
     nifty: dates.map(d => (benchOf(d) != null && b0 ? (benchOf(d) / b0 - 1) * 100 : null)),
@@ -905,11 +1001,13 @@ function compareCard() {
   const c = compareData();
   if (!c) return '';
   const last = a => [...a].reverse().find(v => v != null);
-  const now = { mine: D.acc.mine?.pnl_pct, bot: D.acc.bot?.pnl_pct, every: D.acc.every?.capital_used ? D.acc.every.pnl_pct : null, nifty: last(c.nifty) };
-  return `<section class="card"><h3>You vs bots vs NIFTY · since ${dayLabel(c.dates[0])}</h3>
-    <div class="cmp">${SERIES.map(([k, t, v]) => `<div><div class="n"><i style="background:var(${v})"></i>${t}</div><div class="v ${tone(now[k])}">${pct(now[k], 1)}</div></div>`).join('')}</div>
+  const lb = liveAcct(D.acc.bot), le = liveAcct(D.acc.every), ln = LIVE.at && marketOpenNow() ? LIVE.q['NIFTY 50'] : null;
+  const b0 = D.acc.bot?.equity?.find(e => e.bench)?.bench;
+  const now = { bot: lb?.pnl_pct, every: le?.capital_used ? le.pnl_pct : null, nifty: ln?.p && b0 ? (ln.p / b0 - 1) * 100 : last(c.nifty) };
+  return `<section class="card"><h3>Jarvis vs Ultron vs NIFTY · since ${dayLabel(c.dates[0])}</h3>
+    <div class="cmp">${SERIES.map(([k, t, v]) => `<div><div class="n"><i style="background:var(${v})"></i>${t}</div><div class="v ${tone(now[k])}">${now[k] == null ? '–' : pct(now[k], 1)}</div></div>`).join('')}</div>
     ${c.dates.length > 1 ? '<div><canvas id="cmp"></canvas></div>' : '<div class="note">The comparison chart starts after the second trading day.</div>'}
-    <div class="note" style="margin-top:6px">Day ${c.dates.length} of the trial (target: about 40 trading days, two months).</div></section>`;
+    <div class="note" style="margin-top:6px">Day ${c.dates.length} of the trial (target: about 40 trading days, two months). Ultron's line starts on its first trading day.</div></section>`;
 }
 function drawCompare() {
   const c = compareData(), cv = $('#cmp');
@@ -947,8 +1045,8 @@ V.more = {
     return updateBanner() + installCard() + `<section class="card flush menu">
       ${item('#/news', '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>', 'Market news', D.news ? `${(D.news.top || []).length} top stories · ${when(D.news.generated)}` : 'After the 7:37 am scan')}
       ${rep ? item(reportHref(rep), '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>', 'Today’s Word report', 'The morning news report as a .docx file', true) : ''}
-      ${item('#/guide', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>', 'Guide', 'How signals, fills and the bot work')}
-      ${item('#/settings', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 'Settings', S.token ? 'Order sending is set up' : 'Set up order sending (GitHub token)')}
+      ${item('#/guide', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>', 'Guide', 'How signals, Jarvis and Ultron work')}
+      ${item('#/settings', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 'Settings', 'Theme, refresh and the optional GitHub token')}
       ${item('#/status', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'Engine status', D.meta ? 'Last run ' + when(D.meta.updated) : 'Not run yet')}
       ${item(`https://github.com/${S.owner}/${S.repo}/tree/${S.branch}`, '<path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.4 5.8 2.7 5.8 2.7a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>', 'Code and data on GitHub', `${esc(S.owner)}/${esc(S.repo)} · ${esc(S.branch)} branch`, true)}
     </section><div class="note" style="text-align:center">Paper Trader ${APP_VERSION} · paper money only · not investment advice</div>`;
@@ -993,19 +1091,22 @@ V.guide = {
   html() {
     const st = D.meta?.settings || {};
     return `<section class="card prose"><h2>How it works</h2>
-      <p>Two dummy accounts start with ₹1,00,000 each: <b>My trades</b> (orders you place here) and the <b>Signal bot</b> (trades the signals by itself). No real money, no broker link.</p>
+      <p>Two bots trade the same signals with paper money, no broker link: <b>Jarvis</b> has limited cash (₹1,00,000, up to ${st.bot_max_positions || 10} stocks, ${rs(st.bot_trade_amount || 10000, 0)} a buy). <b>Ultron</b> has unlimited cash and takes every buy signal at ${rs(st.every_trade_amount || 20000, 0)} a buy; its return is measured on the most money it has had invested.</p>
       <ul><li>The engine runs on GitHub: news at 7:37 am, prices and fills every 30 minutes in market hours, signals after the close.</li>
       <li>Prices come from Yahoo Finance (NSE). They refresh every 30 minutes, not tick by tick.</li>
-      <li>After about two months we compare you, the bot and NIFTY, see which rules made money, and improve the rules.</li></ul></section>
-    <section class="card prose"><h2>How orders fill</h2><ul>
+      <li>On the Profiles page, prices update about once a minute while the app is open in market hours. That is for viewing only; the bots act in the engine runs.</li>
+      <li>After about two months we compare Jarvis, Ultron and NIFTY, see which rules made money, and improve the rules. If Ultron does well, the calls are good; Jarvis shows how they work with limited money.</li></ul></section>
+    <section class="card prose"><h2>How the bots' orders fill</h2><ul>
       <li><b>Market, during market hours:</b> fills at the latest price when the engine picks it up (usually 1–3 minutes).</li>
       <li><b>Outside market hours:</b> becomes an after-market order (AMO) and fills at the next session’s opening price.</li>
       <li><b>Limit:</b> buys only at or below your price (sells at or above). A day order: it expires at the close if not reached.</li>
       <li><b>Stop-loss (optional):</b> if the price trades at or below it, the holding is sold at the stop, or at the open if it gaps below.</li>
       <li><b>Charges:</b> ${num((st.cost_pct || 0.0012) * 100, 2)}% of the value on every buy and sell, roughly STT, exchange fees, GST and stamp duty on delivery trades.</li>
       <li>Delivery only: no short selling, no leverage.</li></ul></section>
-    <section class="card prose"><h2>What the bot does</h2><ul>
-      <li>Buys ${rs(st.bot_trade_amount || 10000, 0)} of each new buy signal at the next open, up to ${st.bot_max_positions || 10} holdings. Priority: R1, then R2, then R3. Each pick has to pass the news check first.</li>
+    <section class="card prose"><h2>What the bots do</h2><ul>
+      <li><b>Jarvis</b> buys ${rs(st.bot_trade_amount || 10000, 0)} of each new buy signal at the next open, up to ${st.bot_max_positions || 10} holdings. Priority: R1, then R2, then R3. Each pick has to pass the news check first.</li>
+      <li><b>Ultron</b> buys ${rs(st.every_trade_amount || 20000, 0)} of every buy signal that passes the news check, with no limit on money or holdings.</li>
+      <li>Both use the same stop-loss and sell rules:</li>
       <li>Stop-loss: ${st.stop_atr_mult || 2} × ATR below its buy price.</li>
       <li>Sells at the next open when the close drops below the 20-day EMA (after at least 3 sessions), or after ${st.max_hold_days || 20} sessions.</li></ul></section>
     <section class="card prose"><h2>The news check</h2>
@@ -1029,7 +1130,7 @@ V.guide = {
     <section class="card prose"><h2>Keep in mind</h2><ul>
       <li>Signals are rules, not advice. They fail often; the trial is how we find out how often.</li>
       <li>Never trade on non-public information.</li>
-      <li>The GitHub repo is public: your watchlist and paper trades can be seen by anyone who finds it. Your token stays on this phone.</li></ul></section>`;
+      <li>The GitHub repo is public: your watchlist and the bots' paper trades can be seen by anyone who finds it. Your token stays on this phone.</li></ul></section>`;
   },
 };
 
@@ -1037,8 +1138,8 @@ V.settings = {
   title: 'Settings',
   detail: true,
   html() {
-    return `<section class="card prose"><h2>Order sending</h2>
-      <p>Orders travel to the engine as small files in your GitHub repo. For that the app needs a GitHub token that can write to <b>${esc(S.repo)}</b> only. It is stored on this phone and nowhere else.</p>
+    return `<section class="card prose"><h2>GitHub token (optional)</h2>
+      <p>Trading is now done only by Jarvis and Ultron. A token is only used to nudge the engine when a scheduled run is late. It can write to <b>${esc(S.repo)}</b> only and is stored on this phone and nowhere else.</p>
       <ol><li>Open <a class="lnk" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener"><b>GitHub → new fine-grained token</b></a> (sign in if asked).</li>
       <li>Token name: <code>Paper Trader</code>. Expiration: 90 days (covers the trial).</li>
       <li>Repository access: <b>Only select repositories</b> → <code>${esc(S.repo)}</code>.</li>
@@ -1046,7 +1147,7 @@ V.settings = {
       <li>Generate token, copy it, paste it below and tap Save.</li></ol>
       <label class="field"><span>GitHub token</span><input id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${S.token ? 'Saved (hidden). Paste a new one to replace it.' : 'github_pat_…'}"></label>
       <div class="btnrow"><button class="btn small" data-act="savetok">Save</button><button class="btn small ghost" data-act="testtok">Test</button>${S.token ? '<button class="btn small ghost" data-act="deltok">Remove</button>' : ''}</div>
-      <div class="note" id="tokmsg" style="margin-top:8px">${S.token ? 'A token is saved.' : 'No token saved: you can look around, but not place orders.'}</div></section>
+      <div class="note" id="tokmsg" style="margin-top:8px">${S.token ? 'A token is saved.' : 'No token saved. Everything still works; the engine runs on its own clock.'}</div></section>
     <section class="card"><h2>App</h2>
       <label class="field"><span>Theme</span><select id="theme">${[['system', 'Same as phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => `<option value="${k}" ${S.theme === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       <label class="field"><span>Auto-refresh</span><select id="auto"><option value="1" ${S.autoRefresh ? 'selected' : ''}>On (every minute in market hours)</option><option value="0" ${S.autoRefresh ? '' : 'selected'}>Off</option></select></label>
@@ -1206,7 +1307,7 @@ const ACTIONS = {
   acct: el => { UI.acct = el.dataset.v; LS.set('acct', UI.acct); render(); },
   otab: el => { UI.otab = el.dataset.v; render(); },
   range: el => { UI.range = el.dataset.v; LS.set('range', UI.range); $$('[data-act="range"]').forEach(b => b.classList.toggle('on', b === el)); drawPriceChart(route().arg); },
-  ticket: el => openTicket(el.dataset.sym, el.dataset.side),
+  ticket: () => {},   // manual trading was removed in 2.0
   cancel: el => cancelOrder(el.dataset.id),
   'close-sheet': () => closeSheet(),
   gosettings: () => leaveSheetTo('#/settings'),
@@ -1294,7 +1395,7 @@ function render(soft) {
   $('#mkt span').textContent = open ? 'Market open' : 'Closed';
   const nb = (D.signals?.buy || []).length;
   $('#sigdot').textContent = nb; $('#sigdot').classList.toggle('hide', !nb);
-  const np = pending.filter(p => p.action === 'place').length + (D.acc.mine?.orders || []).filter(o => o.status === 'open').length;
+  const np = ['bot', 'every'].reduce((n, k) => n + (D.acc[k]?.orders || []).filter(o => o.status === 'open').length, 0);
   $('#orddot').textContent = np; $('#orddot').classList.toggle('hide', !np);
   if (soft && v.soft && location.hash === lastHash && v.soft()) return;
   const keepY = soft && location.hash === lastHash ? scrollY : null;

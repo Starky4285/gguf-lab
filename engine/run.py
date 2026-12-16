@@ -242,7 +242,7 @@ def ensure_news_check():
     quotes = load(DATA / "quotes.json", {}).get("symbols", {})
     for key in BOTS:
         bot = Book(key)
-        who = "" if key == "bot" else bot.a["name"] + ": "
+        who = bot.a["name"] + ": "
         buys = [o for o in bot.open_orders() if o["side"] == "BUY"]
         syms = sorted({o["symbol"] for o in buys} | set(bot.a["positions"]))
         for sym in syms:
@@ -331,7 +331,7 @@ def run_eod(init=False):
     # the next close instead of buying old signals at a mid-session price.
     first = init or not prev
     if first and market_hours():
-        notes.append("First run during market hours: the Signal bot starts trading after today's close.")
+        notes.append("First run during market hours: the bots start trading after today's close.")
     if new_session and sig_date and not (first and market_hours()):
         for book in books:
             # day orders that did not fill expire at the close
@@ -381,7 +381,7 @@ def run_eod(init=False):
             slots -= 1
             free_cash -= BOT_TRADE_AMOUNT * (1 + COST_PCT)
 
-    # Every-signal bot: buys every signal (same news check), no limit on stocks or money. It keeps its
+    # Ultron (every-signal bot): buys every signal (same news check), no limit on stocks or money. It keeps its
     # own record of which session's signals it has acted on, so it starts with the latest signals.
     if sig_date and sig_date > (every.a.get("signals_done") or "") and not (first and market_hours()):
         cands = sorted(((sym, b) for sym, a in analyses.items() for b in a["buy"]),
@@ -405,7 +405,7 @@ def run_eod(init=False):
                             note=f"{b['rule']} signal on {a['date']}")
             placed += 1
         every.a["signals_done"] = sig_date
-        log(f"Every-signal bot: {placed} buy order(s) for the next open")
+        log(f"Ultron: {placed} buy order(s) for the next open")
 
     bench_close = bench_bars[-1][4] if bench_bars else None
     # The equity row for sig_date is only written while the latest prices still belong to that session.
@@ -446,7 +446,7 @@ def run_eod(init=False):
                                  "cautions": [{"symbol": s, "text": c} for s, a in analyses.items() for c in a["cautions"]],
                                  "status": status, "history": history[-300:]})
     write_meta("init" if init else "eod", notes)
-    log(f"EOD done: {len(analyses)} analysed, bot cash Rs {bot.a['cash']:,.0f}, positions {len(bot.a['positions'])}")
+    log(f"EOD done: {len(analyses)} analysed, Jarvis cash Rs {bot.a['cash']:,.0f}, positions {len(bot.a['positions'])}; Ultron positions {len(every.a['positions'])}")
 
 
 def run_intraday():

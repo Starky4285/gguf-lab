@@ -23,10 +23,17 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+
+import org.json.JSONObject;
 import java.util.concurrent.Executors;
 
 /**
@@ -37,13 +44,16 @@ import java.util.concurrent.Executors;
  * cached copy is used, and the copy bundled inside the APK is the last fallback for the app's own files.
  */
 public class MainActivity extends Activity {
-    static final int SHELL_VERSION = 1;
+    static final int SHELL_VERSION = 2;
     static final String HOST = "appassets.androidplatform.net";
     static final String START = "https://" + HOST + "/app/index.html";
     static final String REMOTE = "https://raw.githubusercontent.com/Starky4285/gguf-lab/paper-trader/docs/";
 
     private WebView web;
     private final ExecutorService background = Executors.newSingleThreadExecutor();
+    private final ExecutorService livePool = Executors.newFixedThreadPool(6);
+    static final Pattern TICKER = Pattern.compile("[A-Za-z0-9.^&_-]{1,24}");
+    static final String UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -68,6 +78,9 @@ public class MainActivity extends Activity {
                     return null;                                  // GitHub API calls etc. go out normally
                 }
                 String path = u.getPath() == null ? "" : u.getPath();
+                if (path.equals("/app/live/quote")) {
+                    return liveQuotes(u.getQueryParameter("t"));  // live prices for the Profiles page
+                }
                 if (!path.startsWith("/app/")) {
                     return status(404, "Not Found");
                 }
@@ -141,6 +154,86 @@ public class MainActivity extends Activity {
         } catch (IOException e) {
             return status(404, "Not Found");
         }
+    }
+
+    // ---------------------------------------------------------------------------------- live prices
+
+    /**
+     * Latest prices from Yahoo Finance's public chart data, fetched here because the page itself may not
+     * read Yahoo directly. Display only: nothing is saved. Answers {"TICKER": {"p": price, "pc": previous
+     * close, "ts": unix time}, ...}; tickers that fail are left out.
+     */
+    private WebResourceResponse liveQuotes(String list) {
+        JSONObject out = new JSONObject();
+        if (list != null) {
+            List<String> tickers = new ArrayList<>();
+            for (String t : list.split(",")) {
+                if (TICKER.matcher(t).matches() && !tickers.contains(t) && tickers.size() < 80) {
+                    tickers.add(t);
+                }
+            }
+            List<Future<JSONObject>> jobs = new ArrayList<>();
+            for (String t : tickers) {
+                jobs.add(livePool.submit(() -> oneQuote(t)));
+            }
+            long deadline = System.currentTimeMillis() + 15000;
+            for (int i = 0; i < jobs.size(); i++) {
+                try {
+                    long wait = Math.max(1, deadline - System.currentTimeMillis());
+                    JSONObject q = jobs.get(i).get(wait, TimeUnit.MILLISECONDS);
+                    if (q != null) {
+                        out.put(tickers.get(i), q);
+                    }
+                } catch (Exception e) {
+                    jobs.get(i).cancel(true);
+                }
+            }
+        }
+        return ok("live.json", out.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    private static JSONObject oneQuote(String ticker) {
+        for (String host : new String[]{"query1", "query2"}) {
+            HttpURLConnection c = null;
+            try {
+                String url = "https://" + host + ".finance.yahoo.com/v8/finance/chart/"
+                        + Uri.encode(ticker) + "?range=1d&interval=5m&includePrePost=false";
+                c = (HttpURLConnection) new URL(url).openConnection();
+                c.setConnectTimeout(6000);
+                c.setReadTimeout(6000);
+                c.setUseCaches(false);
+                c.setRequestProperty("User-Agent", UA);
+                c.setRequestProperty("Accept", "application/json");
+                if (c.getResponseCode() != 200) {
+                    continue;
+                }
+                String body;
+                try (InputStream in = c.getInputStream()) {
+                    body = new String(readAll(in), java.nio.charset.StandardCharsets.UTF_8);
+                }
+                JSONObject meta = new JSONObject(body).getJSONObject("chart").getJSONArray("result")
+                        .getJSONObject(0).getJSONObject("meta");
+                double p = meta.optDouble("regularMarketPrice", Double.NaN);
+                if (Double.isNaN(p)) {
+                    continue;
+                }
+                JSONObject q = new JSONObject();
+                q.put("p", p);
+                double pc = meta.optDouble("chartPreviousClose", meta.optDouble("previousClose", Double.NaN));
+                if (!Double.isNaN(pc)) {
+                    q.put("pc", pc);
+                }
+                q.put("ts", meta.optLong("regularMarketTime", 0));
+                return q;
+            } catch (Exception e) {
+                // try the other host
+            } finally {
+                if (c != null) {
+                    c.disconnect();
+                }
+            }
+        }
+        return null;
     }
 
     private File cacheFile(String rel) {
@@ -285,6 +378,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         background.shutdownNow();
+        livePool.shutdownNow();
         web.destroy();
         super.onDestroy();
     }

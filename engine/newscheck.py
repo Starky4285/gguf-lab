@@ -1,4 +1,4 @@
-"""News check for the Signal bot: looks for red-flag headlines about a company.
+"""News check for the bots (Jarvis and Ultron): looks for red-flag headlines about a company.
 
 A headline only counts if it names the company and is not a market round-up. Two kinds of flags:
   serious    - fraud or probes, regulator bans/curbs/USFDA action, default/insolvency, auditor quitting,
