@@ -1,0 +1,45 @@
+name: EDITH v4 test
+
+# Step 1 (feed test, market hours) and step 2 (backtest of entries A, B, C on all liquid NSE stocks).
+# Lives only on the edith-backtest branch; it does not touch main, paper-trader or the running bots.
+on:
+  push:
+    branches: [edith-backtest]
+    paths: [engine/edith4.py, .github/workflows/edith4.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [feedtest, backtest-5m, backtest-1m]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run
+        run: |
+          case "${{ matrix.job }}" in
+            feedtest) python -m engine.edith4 --mode feedtest ;;
+            backtest-5m) python -m engine.edith4 --mode backtest --interval 5m ;;
+            backtest-1m) python -m engine.edith4 --mode backtest --interval 1m ;;
+          esac
+      - name: Save the report
+        if: always()
+        run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/edith_backtest
+          git diff --cached --quiet && exit 0
+          git commit -q -m "EDITH v4 ${{ matrix.job }} $(TZ=Asia/Kolkata date '+%d %b %H:%M') IST [skip ci]"
+          for i in 1 2 3 4 5; do
+            git push -q origin HEAD:edith-backtest && exit 0
+            sleep $((i * 3)); git pull -q --rebase origin edith-backtest
+          done
+          exit 1
