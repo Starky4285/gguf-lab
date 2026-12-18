@@ -1,0 +1,37 @@
+name: EDITH backtest
+
+# Replays EDITH's rules on NIFTY 100 stocks with Yahoo's 1-minute (last ~29 days) and 5-minute
+# (last ~59 days) candles, and saves the report to docs/data/edith_backtest/ on this branch.
+# Lives only on the edith-backtest branch: it does not touch main, paper-trader or the running bots.
+on:
+  push:
+    branches: [edith-backtest]
+    paths: [engine/edith_backtest.py, .github/workflows/edith-backtest.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 1-minute candles
+        run: python -m engine.edith_backtest --interval 1m
+      - name: 5-minute candles
+        if: always()
+        run: python -m engine.edith_backtest --interval 5m
+      - name: Save the report
+        if: always()
+        run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/edith_backtest
+          git diff --cached --quiet && exit 0
+          git commit -q -m "EDITH backtest report $(TZ=Asia/Kolkata date '+%d %b %H:%M') IST [skip ci]"
+          git push -q origin HEAD:edith-backtest
