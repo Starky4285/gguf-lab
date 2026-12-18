@@ -1,0 +1,57 @@
+{
+ "run_at": "18 Dec 2026 13:19 IST",
+ "list": "NSE equity list (2447 stocks)",
+ "lists_tried": [],
+ "daily": "2447 stocks with daily data (0 failed); 612 liquid today",
+ "rounds": [
+  {
+   "at": "13:20:34",
+   "stocks": 612,
+   "ok": 612,
+   "seconds": 13.7,
+   "median_lag_min": 0.0,
+   "fresh_within_3min": 99,
+   "errors": {}
+  },
+  {
+   "at": "13:21:34",
+   "stocks": 612,
+   "ok": 612,
+   "seconds": 13.7,
+   "median_lag_min": 0.0,
+   "fresh_within_3min": 99,
+   "errors": {}
+  },
+  {
+   "at": "13:22:34",
+   "stocks": 612,
+   "ok": 612,
+   "seconds": 13.7,
+   "median_lag_min": -0.0,
+   "fresh_within_3min": 99,
+   "errors": {}
+  },
+  {
+   "at": "13:23:34",
+   "stocks": 612,
+   "ok": 612,
+   "seconds": 13.7,
+   "median_lag_min": -0.0,
+   "fresh_within_3min": 99,
+   "errors": {}
+  },
+  {
+   "at": "13:24:34",
+   "stocks": 612,
+   "ok": 612,
+   "seconds": 13.6,
+   "median_lag_min": -0.0,
+   "fresh_within_3min": 99,
+   "errors": {}
+  }
+ ],
+ "other_sources": {
+  "NSE live gainers": "not reachable: HTTP Error 403: Forbidden",
+  "Yahoo spark (batch)": "reachable; keys ['TCS.NS', 'RELIANCE.NS', 'INFY.NS']"
+ }
+}
