@@ -16,6 +16,7 @@ import traceback
 
 from . import news_finder as nf
 from . import friday as fri
+from . import daily
 from . import newscheck
 from . import universe
 from .config import (ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
@@ -494,6 +495,11 @@ def run_eod(init=False):
         if sig_date and live_day <= sig_date and started:
             book.snapshot(sig_date, bench_close)
         book.save()
+    if sig_date and live_day <= sig_date:
+        try:
+            daily.build(books, sig_date, bench_bars)    # the day's assessment of every bot, for the app
+        except Exception as e:                          # noqa: BLE001 - a report must never stop the engine
+            notes.append(f"Daily report failed: {str(e)[:150]}")
 
     # signals.json for the app
     def num(x, nd=2):
