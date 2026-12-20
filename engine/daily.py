@@ -97,7 +97,7 @@ def bot_report(book, day, bench_bars):
                 "worst": {"symbol": movers[-1][1], "pct": r2(movers[-1][0])} if len(movers) > 1 else None})
 
     P = out["points"]
-    if nifty_pct is not None:
+    if nifty_pct is not None and a["trades"]:
         gap = total_pct - nifty_pct
         P.append(f"{'Ahead of' if gap >= 0 else 'Behind'} NIFTY by {abs(gap):.1f} points since {first}: "
                  f"{name} {_pct(total_pct)}, NIFTY {_pct(nifty_pct)}.")
@@ -128,7 +128,7 @@ def bot_report(book, day, bench_bars):
     q = out["queued"]
     if q:
         P.append("Next session: " + ", ".join(f"{'buy' if x['side'] == 'BUY' else 'sell'} {x['symbol']}" for x in q) + ".")
-    out["verdict"] = ("ahead" if (out["vs_nifty"] or 0) >= 0 else "behind") if nifty_pct is not None else "new"
+    out["verdict"] = "idle" if not a["trades"] else ("ahead" if (out["vs_nifty"] or 0) >= 0 else "behind") if nifty_pct is not None else "new"
     return out
 
 
@@ -147,8 +147,9 @@ def build(books, day, bench_bars):
         lead = max(live, key=lambda b: b["total_pct"])
         head.append(f"Best today: {best['name']} ({_pct(best['day_pct'])}).")
         head.append(f"Leader so far: {lead['name']} ({_pct(lead['total_pct'])}).")
-        beat = [b["name"] for b in live if (b.get("vs_nifty") or 0) >= 0 and b.get("vs_nifty") is not None]
-        head.append(f"{len(beat)} of {len(live)} bots are ahead of NIFTY" + (": " + ", ".join(beat) + "." if beat else "."))
+        traded = [b for b in live if b.get("verdict") in ("ahead", "behind")]
+        beat = [b["name"] for b in traded if b["verdict"] == "ahead"]
+        head.append(f"{len(beat)} of {len(traded)} bots that have traded are ahead of NIFTY" + (": " + ", ".join(beat) + "." if beat else "."))
     old = [d for d in load(FILE, {}).get("days", []) if d.get("date") != day]
     days = sorted(old + [{"date": day, "generated": stamp(), "nifty": nifty, "headline": " ".join(head), "bots": bots}],
                   key=lambda d: d["date"], reverse=True)[:DAILY_KEEP]
