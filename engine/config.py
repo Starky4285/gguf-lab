@@ -19,6 +19,7 @@ BARS_FINAL_AFTER = dt.time(15, 45)        # a day's candle counts as complete af
 # Dummy money
 START_CAPITAL = 100_000.0
 COST_PCT = 0.0012                         # per side: STT, exchange, SEBI, stamp duty, GST (approx.)
+HISTORY_RANGE = "2y"                      # daily candles downloaded by the end-of-day run (the 200-day EMA needs more than 1y)
 
 # Signal bot
 BOT_TRADE_AMOUNT = 10_000.0               # rupees per new position
@@ -33,6 +34,9 @@ MIN_HOLD_FOR_EMA_EXIT = 3                 # sell when close < 20-day EMA after t
 # Friday: Rs 1 lakh, one trade a day with all its cash (compounding), in and out the same day.
 # See engine/friday.py. Target and stop are starting values.
 FRIDAY_CAPITAL = 100_000.0
+# Same-day trades cost far less than delivery: STT is 0.025% on the sell side only (delivery: 0.1% both
+# sides). About 0.05% per side covers STT, exchange, stamp duty, GST and a Rs 20 brokerage on Rs 1 lakh.
+FRIDAY_COST_PCT = 0.0005
 FRIDAY_TARGET = 0.02                      # sell at +2%
 FRIDAY_STOP = 0.01                        # stop-loss at -1%
 FRIDAY_BREAKEVEN_AT = 0.01                # once up 1%, the stop moves to the buy price

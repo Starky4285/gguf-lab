@@ -18,7 +18,7 @@ from . import news_finder as nf
 from . import friday as fri
 from . import newscheck
 from .config import (ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
-                     COST_PCT, EVERY_TRADE_AMOUNT, DATA, INBOX, INDICES, IST, MARKET_CLOSE, MARKET_OPEN, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
+                     COST_PCT, EVERY_TRADE_AMOUNT, DATA, HISTORY_RANGE, INBOX, INDICES, IST, MARKET_CLOSE, MARKET_OPEN, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
                      NEWS_CHECK, STOP_ATR_MULT, WATCHLIST_CSV)
 from .paper import Book, due_at_open
 from .prices import many
@@ -295,7 +295,7 @@ def run_eod(init=False):
     stocks = load_watchlist()
     stock_by = {s.symbol: s for s in stocks}
     write_watchlist(stocks)
-    tickers, data, errors = fetch(stocks, "1y")
+    tickers, data, errors = fetch(stocks, HISTORY_RANGE)
     if errors:
         notes.append(f"No price data for {len(errors)}: " + ", ".join(sorted(errors))[:300])
     BARS.mkdir(parents=True, exist_ok=True)
@@ -356,15 +356,27 @@ def run_eod(init=False):
                     book.add_order(sym, "SELL", qty=pos["qty"], source="bot", note=a["exit_hint"])
         # bot entries
         pending = [o for o in bot.open_orders() if o["side"] == "BUY"]
-        slots = BOT_MAX_POSITIONS - len(bot.a["positions"]) - len(pending)
+        # A holding with a sale queued leaves at the same open the new buys fill at (sales are older
+        # orders, so they fill first): its slot is free, and most of its value counts as cash.
+        leaving = {o["symbol"] for o in bot.open_orders() if o["side"] == "SELL" and o["symbol"] in bot.a["positions"]
+                   and (o["qty"] or 0) >= bot.a["positions"][o["symbol"]]["qty"]}
+        slots = BOT_MAX_POSITIONS - len(bot.a["positions"]) + len(leaving) - len(pending)
         free_cash = bot.a["cash"] - sum(o["amount"] or 0 for o in pending) * (1 + COST_PCT)
+        for sym in leaving:
+            a = analyses.get(sym)
+            if a:
+                free_cash += 0.95 * a["close"] * bot.a["positions"][sym]["qty"]
         cands = sorted(((sym, b) for sym, a in analyses.items() for b in a["buy"]),
                        key=lambda x: (RULE_ORDER[x[1]["rule"]], -(analyses[x[0]]["vol_x"] or 0)))
-        taken = set()
+        taken, pricey = set(), []
         for sym, b in cands:
             if slots <= 0 or free_cash < BOT_TRADE_AMOUNT * (1 + COST_PCT):
                 break
             if sym in taken or sym in blocked or sym in bot.a["positions"] or any(o["symbol"] == sym for o in bot.open_orders()):
+                continue
+            if analyses[sym]["close"] * (1 + COST_PCT) > BOT_TRADE_AMOUNT:
+                if sym not in pricey:                   # one share costs more than a whole buy: the slot goes to the next signal
+                    pricey.append(sym)
                 continue
             if NEWS_CHECK and stock_by.get(sym):
                 flags = news_flags(stock_by[sym])
@@ -381,6 +393,9 @@ def run_eod(init=False):
             taken.add(sym)
             slots -= 1
             free_cash -= BOT_TRADE_AMOUNT * (1 + COST_PCT)
+
+        if pricey:
+            notes.append(f"Jarvis skipped {', '.join(pricey)}: one share costs more than Rs {BOT_TRADE_AMOUNT:,.0f}.")
 
     # Ultron (every-signal bot): buys every signal (same news check), no limit on stocks or money. It keeps its
     # own record of which session's signals it has acted on, so it starts with the latest signals.

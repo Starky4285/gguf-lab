@@ -32,7 +32,7 @@ import time
 import urllib.parse
 
 from . import news_finder as nf
-from .config import (COST_PCT, DATA, FRIDAY_BREAKEVEN_AT, FRIDAY_ENTRY_UNTIL, FRIDAY_EXIT, FRIDAY_LOSS_STREAK,
+from .config import (DATA, FRIDAY_BREAKEVEN_AT, FRIDAY_ENTRY_UNTIL, FRIDAY_EXIT, FRIDAY_LOSS_STREAK,
                      FRIDAY_MIN_SCORE, FRIDAY_MIN_TURNOVER, FRIDAY_NIFTY_GAP, FRIDAY_OR_END, FRIDAY_STOP,
                      FRIDAY_TARGET, FRIDAY_VIX_JUMP, FRIDAY_VIX_MAX, FRIDAY_WEEK_LOSS, IST, MARKET_OPEN)
 from .paper import Book
@@ -256,7 +256,8 @@ def _sell(book, sym, price, when, note):
     tr = book.a["trades"][-1]
     tr["score"] = pos.get("score")
     st = state(book)
-    st["streak"] = st.get("streak", 0) + 1 if price < buy - 1e-9 else 0
+    # a loss is a trade that lost money after charges (a stop at the buy price still costs the charges)
+    st["streak"] = st.get("streak", 0) + 1 if (tr.get("pnl") or 0) < 0 else 0
     return tr
 
 
@@ -361,7 +362,7 @@ def step(book, t_now=None, fetch=None, final=False):
             if b[2] > plan["or_high"]:
                 price = max(b[1], plan["or_high"] + 0.05)
                 o = book.find(plan["order"])
-                qty = math.floor(book.a["cash"] / (price * (1 + COST_PCT)))
+                qty = math.floor(book.a["cash"] / (price * (1 + book.cost)))
                 if qty < 1:
                     _skip_order(book, plan, "Not enough cash for one share")
                     return True
@@ -374,6 +375,18 @@ def step(book, t_now=None, fetch=None, final=False):
                     plan["status"], plan["note"] = "bought", f"Bought {qty} at Rs {price:,.2f}"
                     journal(book, plan["day"], "bought", f"{plan['symbol']}: bought {qty} at Rs {price:,.2f} at {b[0]:%H:%M}")
                     log(f"bought {qty} {plan['symbol']} at {price:.2f} ({b[0]:%H:%M})")
+                    # The rest of the buy minute. The candle's low may have come before the buy, so the
+                    # stop only counts when it is certain: bought at the candle's open, or closed below it.
+                    sold = None
+                    if b[4] <= pos["stop"] or (price == b[1] and b[3] <= pos["stop"]):
+                        sold = _sell(book, plan["symbol"], pos["stop"], b[0], f"Stop-loss {100 * FRIDAY_STOP:.0f}%")
+                    elif b[2] >= pos["target"]:
+                        sold = _sell(book, plan["symbol"], pos["target"], b[0], f"Target +{100 * FRIDAY_TARGET:.0f}%")
+                    if sold:
+                        plan["status"] = "done"
+                        plan["note"] = f"{sold['reason']}: sold at Rs {sold['price']:,.2f} ({sold['pnl_pct']:+.2f}% after charges)"
+                        journal(book, plan["day"], "sold", f"{plan['symbol']}: {plan['note']}")
+                        log(f"sold {plan['symbol']}: {sold['reason']} at {sold['price']:.2f}")
                 book.a["last_bar"] = stamp(b[0])
                 done_until = b[0]
                 changed = True

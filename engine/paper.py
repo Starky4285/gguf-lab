@@ -3,12 +3,13 @@ import datetime as dt
 import math
 import uuid
 
-from .config import ACCOUNTS, COST_PCT, START_CAPITAL
+from .config import ACCOUNTS, COST_PCT, FRIDAY_COST_PCT, START_CAPITAL
 from .util import load, now, parse, r2, save, session_open, stamp, today
 
 NAMES = {"bot": "Jarvis", "mine": "My trades", "every": "Ultron", "friday": "Friday"}
 # Jarvis: limited cash; Ultron: unlimited; Friday: one compounding trade a day (engine/friday.py)
 UNLIMITED = {"every"}                     # accounts with no cash limit: they borrow what they need
+COSTS = {"friday": FRIDAY_COST_PCT}       # per-side charges; every other account pays COST_PCT (delivery)
 
 
 def new_account(key: str) -> dict:
@@ -27,6 +28,8 @@ class Book:
         self.path = ACCOUNTS / f"{key}.json"
         self.a = load(self.path, None) or new_account(key)
         self.a["name"] = NAMES.get(key, self.a.get("name", key))
+        self.cost = COSTS.get(key, COST_PCT)
+        self.a["cost_pct"] = self.cost
 
     # -- persistence ---------------------------------------------------------------------------
     def save(self, quotes: dict = None) -> None:
@@ -75,7 +78,7 @@ class Book:
                 self.reject(o, "Amount too small for one share")
                 return False
             value = qty * price
-            charges = value * COST_PCT
+            charges = value * self.cost
             if not self.a.get("unlimited") and value + charges > self.a["cash"] + 1e-6:
                 self.reject(o, f"Not enough cash (need Rs {value + charges:,.0f}, have Rs {self.a['cash']:,.0f})")
                 return False
@@ -108,7 +111,7 @@ class Book:
                 self.reject(o, f"You hold only {pos['qty']} shares")
                 return False
             value = qty * price
-            charges = value * COST_PCT
+            charges = value * self.cost
             pnl = value - charges - pos["avg"] * qty
             self.a["cash"] += value - charges
             self.a["trades"].append({"time": stamp(when), "symbol": sym, "side": "SELL", "qty": qty,
