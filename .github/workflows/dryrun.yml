@@ -1,0 +1,38 @@
+name: Paper trader dry run
+
+# Runs the end-of-day engine of the upgrade branch against the real price and news sources and shows what
+# it would write, without saving anything. It does not touch the running bots.
+on:
+  push:
+    branches: [paper-trader-upgrade]
+    paths: [.github/workflows/dryrun.yml, engine/run.py, engine/universe.py, engine/daily.py]
+
+permissions:
+  contents: read
+
+jobs:
+  dryrun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: End-of-day run (nothing is saved)
+        run: |
+          time python -m engine.run --mode eod
+          git status --short | grep -v "docs/data/bars/" | head -40
+          echo "bars files changed: $(git status --short | grep -c 'docs/data/bars/')"
+          python - <<'PY'
+          import json
+          m = json.load(open("docs/data/meta.json")); print("notes:", m["notes"])
+          s = json.load(open("docs/data/signals.json")); print("scanned:", s.get("scanned"), "buys:", [(b["symbol"], b["rule"]) for b in s["buy"]])
+          u = json.load(open("docs/data/universe.json")); print("universe:", len(u["stocks"]), u["stocks"][:3])
+          w = json.load(open("docs/data/watchlist.json")); print("shown:", len(w["stocks"]), [x["symbol"] for x in w["stocks"] if x.get("universe")])
+          d = json.load(open("docs/data/daily.json"))["days"][0]; print(d["date"], d["headline"])
+          for k in ("bot", "every", "friday"):
+              a = json.load(open(f"docs/data/accounts/{k}.json"))
+              print(k, a.get("value"), [(o["symbol"], o["side"]) for o in a["orders"] if o["status"] == "open"])
+          PY
