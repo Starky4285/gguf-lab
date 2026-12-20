@@ -6,7 +6,7 @@ import uuid
 from .config import ACCOUNTS, COST_PCT, FRIDAY_COST_PCT, START_CAPITAL
 from .util import load, now, parse, r2, save, session_open, stamp, today
 
-NAMES = {"bot": "Jarvis", "mine": "My trades", "every": "Ultron", "friday": "Friday"}
+NAMES = {"bot": "Jarvis", "mine": "My trades", "every": "Ultron", "friday": "Friday", "vision": "Vision"}
 # Jarvis: limited cash; Ultron: unlimited; Friday: one compounding trade a day (engine/friday.py)
 UNLIMITED = {"every"}                     # accounts with no cash limit: they borrow what they need
 COSTS = {"friday": FRIDAY_COST_PCT}       # per-side charges; every other account pays COST_PCT (delivery)

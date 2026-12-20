@@ -5,7 +5,7 @@ name: Paper trader dry run
 on:
   push:
     branches: [paper-trader-upgrade]
-    paths: [.github/workflows/dryrun.yml, engine/run.py, engine/universe.py, engine/daily.py]
+    paths: [.github/workflows/dryrun.yml, engine/run.py, engine/universe.py, engine/daily.py, engine/vision.py, docs/data/universe.json]
 
 permissions:
   contents: read
@@ -29,10 +29,10 @@ jobs:
           import json
           m = json.load(open("docs/data/meta.json")); print("notes:", m["notes"])
           s = json.load(open("docs/data/signals.json")); print("scanned:", s.get("scanned"), "buys:", [(b["symbol"], b["rule"]) for b in s["buy"]])
-          u = json.load(open("docs/data/universe.json")); print("universe:", len(u["stocks"]), u["stocks"][:3])
+          import os; u = json.load(open("docs/data/universe.json")) if os.path.exists("docs/data/universe.json") else {"stocks": []}; print("universe:", len(u["stocks"]), u["stocks"][:3])
           w = json.load(open("docs/data/watchlist.json")); print("shown:", len(w["stocks"]), [x["symbol"] for x in w["stocks"] if x.get("universe")])
           d = json.load(open("docs/data/daily.json"))["days"][0]; print(d["date"], d["headline"])
-          for k in ("bot", "every", "friday"):
+          for k in ("bot", "every", "friday", "vision"):
               a = json.load(open(f"docs/data/accounts/{k}.json"))
               print(k, a.get("value"), [(o["symbol"], o["side"]) for o in a["orders"] if o["status"] == "open"])
           PY

@@ -31,6 +31,15 @@ STOP_ATR_MULT = 2.0                       # stop-loss = entry - 2 x ATR(14)
 MAX_HOLD_DAYS = 20                        # sell after this many sessions
 MIN_HOLD_FOR_EMA_EXIT = 3                 # sell when close < 20-day EMA after this many sessions
 
+# Market filter: Jarvis and Ultron place no new buys while NIFTY closes below this EMA (exits go on as usual).
+# In the 4-year backtest this turned the rules from a loss into a gain on both stock lists. 0 = off.
+MARKET_FILTER_EMA = 50
+
+# Vision (engine/vision.py): monthly momentum rotation, Rs 1 lakh
+VISION_TOP = 10                           # stocks held, in equal amounts
+VISION_KEEP = 20                          # a holding stays while it ranks in the top 20
+VISION_SHORT, VISION_LONG = 126, 252      # sessions: about 6 and 12 months
+
 # Wider stock list (engine/universe.py): besides the watchlist, the bots scan every NIFTY 500 stock that is
 # liquid enough on the day. The app's watchlist and the morning news stay on the watchlist.
 UNIVERSE = True

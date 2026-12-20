@@ -19,17 +19,19 @@ from . import friday as fri
 from . import daily
 from . import newscheck
 from . import universe
-from .config import (ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
+from . import vision as vis_bot
+from .config import (MARKET_FILTER_EMA, ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
                      COST_PCT, EVERY_TRADE_AMOUNT, DATA, HISTORY_RANGE, INBOX, INDICES, IST, MARKET_CLOSE, MARKET_OPEN, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
                      NEWS_CHECK, STOP_ATR_MULT, WATCHLIST_CSV)
 from .paper import Book, due_at_open
 from .prices import many
 from .signals import RULES, analyse
+from .indicators import ema
 from .util import load, market_hours, now, parse, r2, save, session_open, stamp, today
 
 RULE_ORDER = {"R1": 0, "R2": 1, "R3": 2}
 BOTS = ("bot", "every")                   # accounts that trade the signals by themselves
-ALL_BOOKS = ("bot", "mine", "every")
+ALL_BOOKS = ("bot", "mine", "every", "vision")
 NEWSCHECK_FILE = DATA / "newscheck.json"
 
 
@@ -69,7 +71,7 @@ def active_symbols() -> set:
     """Stocks some bot holds, has an order in, or plans to trade: their prices and candles are kept
     up to date even when they are not on the watchlist."""
     out = set()
-    for key in ("bot", "mine", "every", "friday"):
+    for key in ("bot", "mine", "every", "friday", "vision"):
         a = load(ACCOUNTS / f"{key}.json", {})
         out |= set(a.get("positions") or {})
         out |= {o["symbol"] for o in a.get("orders") or [] if o.get("status") == "open"}
@@ -363,8 +365,17 @@ def run_eod(init=False):
     blocked, news_entries, news_failed = {}, [], []
     log(f"Signals for {sig_date}: {sum(len(a['buy']) for a in analyses.values())} buy, new session={new_session}")
 
-    bot, mine, every = Book("bot"), Book("mine"), Book("every")
-    books = (bot, mine, every)
+    bot, mine, every, vision = Book("bot"), Book("mine"), Book("every"), Book("vision")
+    books = (bot, mine, every, vision)
+    # Market filter: no new buys for Jarvis and Ultron while NIFTY is below its 50-day EMA
+    market_ok, market_note = True, None
+    if MARKET_FILTER_EMA and len(bench_bars) > MARKET_FILTER_EMA:
+        level = ema([b[4] for b in bench_bars], MARKET_FILTER_EMA)[-1]
+        market_ok = bench_bars[-1][4] > level
+        market_note = (f"NIFTY closed at {bench_bars[-1][4]:,.0f}, {'above' if market_ok else 'below'} its "
+                       f"{MARKET_FILTER_EMA}-day EMA ({level:,.0f}): " + ("new buys allowed." if market_ok else "Jarvis and Ultron place no new buys."))
+        if not market_ok:
+            notes.append(market_note)
     trading_days = [b[0] for b in bench_bars]
     if sig_date:                                        # settle the session from its candles, in case the
         q_sd = quotes_at(tickers, data, sig_date)       # 30-minute runs missed anything (fills, stop-losses)
@@ -411,7 +422,7 @@ def run_eod(init=False):
             if a:
                 free_cash += 0.95 * a["close"] * bot.a["positions"][sym]["qty"]
         cands = sorted(((sym, b) for sym, a in analyses.items() for b in a["buy"]),
-                       key=lambda x: (RULE_ORDER[x[1]["rule"]], -(analyses[x[0]]["vol_x"] or 0)))
+                       key=lambda x: (RULE_ORDER[x[1]["rule"]], -(analyses[x[0]]["vol_x"] or 0))) if market_ok else []
         taken, pricey = set(), []
         for sym, b in cands:
             if slots <= 0 or free_cash < BOT_TRADE_AMOUNT * (1 + COST_PCT):
@@ -445,7 +456,7 @@ def run_eod(init=False):
     # own record of which session's signals it has acted on, so it starts with the latest signals.
     if sig_date and sig_date > (every.a.get("signals_done") or "") and not (first and market_hours()):
         cands = sorted(((sym, b) for sym, a in analyses.items() for b in a["buy"]),
-                       key=lambda x: (RULE_ORDER[x[1]["rule"]], -(analyses[x[0]]["vol_x"] or 0)))
+                       key=lambda x: (RULE_ORDER[x[1]["rule"]], -(analyses[x[0]]["vol_x"] or 0))) if market_ok else []
         placed = 0
         for sym, b in cands:
             if sym in blocked or sym in every.a["positions"] or any(o["symbol"] == sym for o in every.open_orders()):
@@ -467,6 +478,14 @@ def run_eod(init=False):
         every.a["signals_done"] = sig_date
         log(f"Ultron: {placed} buy order(s) for the next open")
 
+    # Vision: once a month, rotate into the strongest stocks
+    if sig_date and not (first and market_hours()):
+        try:
+            vis_bot.rebalance(vision, sig_date, {sym: complete(data[tk]["bars"]) for sym, tk in tickers.items() if tk in data},
+                              analyses, bench_bars, log)
+        except Exception as e:                          # noqa: BLE001 - never stop the other bots
+            notes.append(f"Vision could not rebalance: {str(e)[:150]}")
+
     # Friday: finish the session from its 1-minute candles (in case the watcher stopped), then pick tomorrow's stock
     friday = Book("friday")
     if sig_date and not (first and market_hours()):
@@ -482,7 +501,7 @@ def run_eod(init=False):
                 if friday.a.get("plan") and friday.a["plan"].get("order") == o["id"]:
                     friday.a["plan"]["status"] = "skipped"
             fri.plan_next(friday, sig_date, analyses, data, tickers, stock_by, news_flags, quotes)
-    books = (bot, mine, every, friday)
+    books = (bot, mine, every, vision, friday)
 
     bench_close = bench_bars[-1][4] if bench_bars else None
     # The equity row for sig_date is only written while the latest prices still belong to that session.
@@ -495,9 +514,18 @@ def run_eod(init=False):
         if sig_date and live_day <= sig_date and started:
             book.snapshot(sig_date, bench_close)
         book.save()
+    # Stocks from the wider list that a bot only picked in this run (Vision's monthly choice): show them too
+    late = [s for s in stocks if universe.is_extra(s) and s.symbol not in vis and s.symbol in active_symbols()]
+    if late:
+        write_watchlist(visible + late)
+        for s in late:
+            if s.yahoo in data:
+                save(bars_file(s.symbol, s.yahoo), {"symbol": s.symbol, "updated": stamp(), "bars": data[s.yahoo]["bars"]})
+        more, _ = build_quotes({s.symbol: s.yahoo for s in late}, data)
+        quotes = write_quotes(more, idx, market_hours() and traded_today(data))
     if sig_date and live_day <= sig_date:
         try:
-            daily.build(books, sig_date, bench_bars)    # the day's assessment of every bot, for the app
+            daily.build(books, sig_date, bench_bars, None if market_ok else market_note)    # the day's assessment of every bot, for the app
         except Exception as e:                          # noqa: BLE001 - a report must never stop the engine
             notes.append(f"Daily report failed: {str(e)[:150]}")
 
@@ -528,7 +556,8 @@ def run_eod(init=False):
                                  "cautions": [{"symbol": s, "text": c} for s, a in analyses.items() if s in vis for c in a["cautions"]],
                                  "status": status, "history": history[-300:],
                                  "scanned": {"stocks": scanned, "watchlist": sum(1 for s in stocks if not universe.is_extra(s) and s.type == "stock"),
-                                             "wider_list": len(uni.get("stocks") or []), "source": uni.get("source")}})
+                                             "wider_list": len(uni.get("stocks") or []), "source": uni.get("source")},
+                                 "market": {"ok": market_ok, "note": market_note}})
     write_meta("init" if init else "eod", notes)
     log(f"EOD done: {len(analyses)} analysed, Jarvis cash Rs {bot.a['cash']:,.0f}, positions {len(bot.a['positions'])}; "
         f"Ultron positions {len(every.a['positions'])}; Friday value Rs {friday.a.get('value', friday.a['cash']):,.0f}, "

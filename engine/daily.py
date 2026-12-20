@@ -132,7 +132,7 @@ def bot_report(book, day, bench_bars):
     return out
 
 
-def build(books, day, bench_bars):
+def build(books, day, bench_bars, market_note=None):
     """Write the report for session `day`. `books` are the accounts after the end-of-day run."""
     bots = sorted((bot_report(b, day, bench_bars) for b in books if b.key != "mine"),
                   key=lambda x: ORDER.index(x["key"]) if x["key"] in ORDER else 99)
@@ -150,6 +150,8 @@ def build(books, day, bench_bars):
         traded = [b for b in live if b.get("verdict") in ("ahead", "behind")]
         beat = [b["name"] for b in traded if b["verdict"] == "ahead"]
         head.append(f"{len(beat)} of {len(traded)} bots that have traded are ahead of NIFTY" + (": " + ", ".join(beat) + "." if beat else "."))
+    if market_note:
+        head.append(market_note)
     old = [d for d in load(FILE, {}).get("days", []) if d.get("date") != day]
     days = sorted(old + [{"date": day, "generated": stamp(), "nifty": nifty, "headline": " ".join(head), "bots": bots}],
                   key=lambda d: d["date"], reverse=True)[:DAILY_KEEP]

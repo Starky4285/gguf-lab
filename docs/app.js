@@ -84,8 +84,8 @@ function marketOpenNow() {
 }
 
 /* ---------------------------------------------------------------- data */
-const D = { meta: null, daily: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null }, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
-const UI = { acct: ['bot', 'every', 'friday'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', day: 0, range: LS.get('range', '3M'), loading: false, scroll: {} };
+const D = { meta: null, daily: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null }, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
+const UI = { acct: ['bot', 'every', 'friday', 'vision'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', day: 0, range: LS.get('range', '3M'), loading: false, scroll: {} };
 let pending = LS.get('pending', []);
 const savePending = () => LS.set('pending', pending);
 let STOCK = new Map();
@@ -124,7 +124,7 @@ async function loadAll(force) {
     D.meta = meta;
     D.error = null;
     if (changed) {
-      const files = { daily: 'daily.json', quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json', every: 'accounts/every.json', friday: 'accounts/friday.json' };
+      const files = { daily: 'daily.json', quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json', every: 'accounts/every.json', friday: 'accounts/friday.json', vision: 'accounts/vision.json' };
       if (!D.watchlist || force) files.watchlist = 'watchlist.json';
       const keys = Object.keys(files);
       const res = await Promise.all(keys.map(k => getJSON(files[k]).catch(e => { console.warn(e); return undefined; })));
@@ -591,9 +591,10 @@ const RULE_NAME = { R1: 'Reversal', R2: 'Breakout', R3: 'Trend (MACD)' };
 const PROFILES = {
   bot: { name: 'Jarvis', tag: 'Limited cash', desc: st => `${rs(st.start_capital || 100000, 0)}, up to ${st.bot_max_positions || 10} stocks, ${rs(st.bot_trade_amount || 10000, 0)} a buy` },
   every: { name: 'Ultron', tag: 'Unlimited cash', desc: st => `every buy signal, ${rs(st.every_trade_amount || 20000, 0)} a buy, no limit on money or stocks` },
+  vision: { name: 'Vision', tag: 'Monthly momentum', desc: () => `${rs(100000, 0)}, holds the 10 strongest stocks by 6- and 12-month return, re-ranked once a month; cash while NIFTY is below its 200-day EMA` },
   friday: { name: 'Friday', tag: 'One trade a day, compounding', desc: () => `${rs(100000, 0)} start, the best-scoring signal with all its cash, sold the same day at +2%, -1% or 3:15 pm` },
 };
-const PKEYS = ['bot', 'every', 'friday'];
+const PKEYS = ['bot', 'every', 'friday', 'vision'];
 const PNAME = k => PROFILES[k]?.name || (k === 'mine' ? 'You' : k);
 const srcText = s => ({ app: 'You', stop: 'Stop-loss' }[s] || '');
 function isAMO(o) { return !inSession(new Date(o.created)); }
@@ -614,10 +615,11 @@ function chipsFor(sym) {
   if (POS('bot', sym)) out.push('<span class="chip me">JARVIS</span>');
   if (POS('every', sym)) out.push('<span class="chip bot">ULTRON</span>');
   if (POS('friday', sym)) out.push('<span class="chip info">FRIDAY</span>');
+  if (POS('vision', sym)) out.push('<span class="chip warn">VISION</span>');
   return out.join('');
 }
 function acctSeg() {
-  return `<div class="seg" style="margin-bottom:10px">${[['bot', 'Jarvis'], ['every', 'Ultron'], ['friday', 'Friday']].map(([k, t]) =>
+  return `<div class="seg" style="margin-bottom:10px">${[['bot', 'Jarvis'], ['every', 'Ultron'], ['friday', 'Friday'], ['vision', 'Vision']].map(([k, t]) =>
     `<button class="${UI.acct === k ? 'on' : ''}" data-act="acct" data-v="${k}">${t}</button>`).join('')}</div>`;
 }
 function reservedCash(A) {
@@ -1069,12 +1071,12 @@ function statsOf(A) {
     dd: (A.equity || []).length ? dd : null,
   };
 }
-const SERIES = [['bot', 'Jarvis', '--accent'], ['every', 'Ultron', '--e50'], ['friday', 'Friday', '--e200'], ['nifty', 'NIFTY 50', '--muted']];
+const SERIES = [['bot', 'Jarvis', '--accent'], ['every', 'Ultron', '--e50'], ['friday', 'Friday', '--e200'], ['vision', 'Vision', '--e20'], ['nifty', 'NIFTY 50', '--muted']];
 function compareData() {
   const dates = [...new Set(PKEYS.flatMap(k => (D.acc[k]?.equity || []).map(e => e.date)))].sort();
   if (!dates.length) return null;
   const map = k => new Map((D.acc[k]?.equity || []).map(e => [e.date, e]));
-  const b = map('bot'), ev = map('every'), fr = map('friday');
+  const b = map('bot'), ev = map('every'), fr = map('friday'), vi = map('vision');
   const ret = (A, e) => (!e ? null : A?.unlimited ? (e.capital_used ? (e.value / e.capital_used - 1) * 100 : null) : (e.value / A.start_capital - 1) * 100);
   const benchOf = d => b.get(d)?.bench ?? ev.get(d)?.bench ?? fr.get(d)?.bench ?? null;
   const b0 = dates.map(benchOf).find(v => v != null);
@@ -1083,6 +1085,7 @@ function compareData() {
     bot: dates.map(d => ret(D.acc.bot, b.get(d))),
     every: dates.map(d => ret(D.acc.every, ev.get(d))),
     friday: dates.map(d => ret(D.acc.friday, fr.get(d))),
+    vision: dates.map(d => ret(D.acc.vision, vi.get(d))),
     nifty: dates.map(d => (benchOf(d) != null && b0 ? (benchOf(d) / b0 - 1) * 100 : null)),
   };
 }
@@ -1090,13 +1093,13 @@ function compareCard() {
   const c = compareData();
   if (!c) return '';
   const last = a => [...a].reverse().find(v => v != null);
-  const lb = liveAcct(D.acc.bot), le = liveAcct(D.acc.every), lf = liveAcct(D.acc.friday), ln = LIVE.at && marketOpenNow() ? LIVE.q['NIFTY 50'] : null;
+  const lb = liveAcct(D.acc.bot), le = liveAcct(D.acc.every), lf = liveAcct(D.acc.friday), lv = liveAcct(D.acc.vision), ln = LIVE.at && marketOpenNow() ? LIVE.q['NIFTY 50'] : null;
   const b0 = D.acc.bot?.equity?.find(e => e.bench)?.bench;
-  const now = { bot: lb?.pnl_pct, every: le?.capital_used ? le.pnl_pct : null, friday: lf?.pnl_pct, nifty: ln?.p && b0 ? (ln.p / b0 - 1) * 100 : last(c.nifty) };
-  return `<section class="card"><h3>Jarvis, Ultron, Friday and NIFTY · since ${dayLabel(c.dates[0])}</h3>
+  const now = { bot: lb?.pnl_pct, every: le?.capital_used ? le.pnl_pct : null, friday: lf?.pnl_pct, vision: lv?.pnl_pct, nifty: ln?.p && b0 ? (ln.p / b0 - 1) * 100 : last(c.nifty) };
+  return `<section class="card"><h3>The bots and NIFTY · since ${dayLabel(c.dates[0])}</h3>
     <div class="cmp">${SERIES.map(([k, t, v]) => `<div><div class="n"><i style="background:var(${v})"></i>${t}</div><div class="v ${tone(now[k])}">${now[k] == null ? '–' : pct(now[k], 1)}</div></div>`).join('')}</div>
     ${c.dates.length > 1 ? '<div><canvas id="cmp"></canvas></div>' : '<div class="note">The comparison chart starts after the second trading day.</div>'}
-    <div class="note" style="margin-top:6px">Day ${c.dates.length} of the trial (target: about 40 trading days, two months). Ultron's and Friday's lines start on their first trading day.</div></section>`;
+    <div class="note" style="margin-top:6px">Day ${c.dates.length} of the trial. Each bot's line starts on its first trading day.</div></section>`;
 }
 function drawCompare() {
   const c = compareData(), cv = $('#cmp');
@@ -1195,6 +1198,9 @@ V.guide = {
     <section class="card prose"><h2>What the bots do</h2><ul>
       <li><b>Jarvis</b> buys ${rs(st.bot_trade_amount || 10000, 0)} of each new buy signal at the next open, up to ${st.bot_max_positions || 10} holdings. Priority: R1, then R2, then R3. Each pick has to pass the news check first.</li>
       <li><b>Ultron</b> buys ${rs(st.every_trade_amount || 20000, 0)} of every buy signal that passes the news check, with no limit on money or holdings.</li>
+      <li><b>Market filter:</b> Jarvis and Ultron place no new buys while NIFTY closes below its 50-day EMA. Their sells and stop-losses go on as usual.${D.signals?.market?.note ? ' ' + pretty(D.signals.market.note) : ''}</li>
+      <li><b>Where they look:</b> the watchlist, plus every NIFTY 500 stock that trades ₹25 crore or more a day and costs ₹50 or more.</li>
+      <li><b>Vision</b> works differently: once a month it holds the 10 strongest stocks (average of the 6- and 12-month return, above the 200-day EMA) in equal amounts, keeps a holding while it stays in the top 20, and moves to cash while NIFTY is below its 200-day EMA. No stop-losses.</li>
       <li>Both use the same stop-loss and sell rules:</li>
       <li>Stop-loss: ${st.stop_atr_mult || 2} × ATR below its buy price.</li>
       <li>Sells at the next open when the close drops below the 20-day EMA (after at least 3 sessions), or after ${st.max_hold_days || 20} sessions.</li></ul></section>

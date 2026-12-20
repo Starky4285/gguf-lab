@@ -17,6 +17,8 @@ from .util import load, now, parse, save, stamp
 
 FILE = DATA / "universe.json"
 SOURCES = [("NIFTY 500", "https://niftyindices.com/IndexConstituent/ind_nifty500list.csv"),
+           ("NIFTY 500", "https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv"),
+           ("NIFTY 500", "https://archives.nseindia.com/content/indices/ind_nifty500list.csv"),
            ("NIFTY 500", "https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv")]
 TAG = "N500"                                    # the `lists` value of a stock that is not on the watchlist
 

@@ -21,8 +21,6 @@ missing, which flatters every result), and Yahoo's candles have gaps. A past res
 Reports: docs/data/backtest/report.md and report.json
 """
 import argparse
-import csv
-import io
 import json
 import statistics
 import sys
@@ -38,8 +36,6 @@ from .util import load, save, stamp
 OUT = DATA / "backtest"
 CAPITAL, SLOTS = 100_000.0, 10
 MIN_TURNOVER, MIN_PRICE = 25e7, 50.0      # "qualified": Rs 25 crore a day over 20 sessions, price Rs 50+
-LISTS = [("NIFTY 500", "https://niftyindices.com/IndexConstituent/ind_nifty500list.csv"),
-         ("NIFTY 500", "https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv")]
 RULE_ORDER = {"R1": 0, "R2": 1, "R3": 2}
 
 
@@ -51,20 +47,9 @@ def log(msg):
 # Data
 # ------------------------------------------------------------------------------------------------
 def nifty500():
-    """[(symbol, company name, industry)] or [] if the list cannot be read."""
-    for name, url in LISTS:
-        try:
-            rows = list(csv.DictReader(io.StringIO(nf.http_get(url, tries=2).decode("utf-8-sig"))))
-            out = []
-            for r in rows:
-                r = {(k or "").strip().lower(): (v or "").strip() for k, v in r.items()}
-                if r.get("symbol") and r.get("series", "EQ") in ("EQ", ""):
-                    out.append((r["symbol"].upper(), r.get("company name") or r["symbol"], r.get("industry") or ""))
-            if len(out) >= 300:
-                return out
-        except Exception as e:                         # noqa: BLE001
-            log(f"list not reachable: {url}: {e}")
-    return []
+    """[(symbol, company name, industry)] from engine/universe.py (re-read now; the saved list if that fails)."""
+    from . import universe
+    return [(r["symbol"], r["name"], r.get("industry") or "") for r in universe.refresh(max_age_days=0).get("stocks") or []]
 
 
 def download(tickers, rng, workers=6):
