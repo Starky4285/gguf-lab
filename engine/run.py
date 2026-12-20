@@ -17,6 +17,7 @@ import traceback
 from . import news_finder as nf
 from . import friday as fri
 from . import newscheck
+from . import universe
 from .config import (ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
                      COST_PCT, EVERY_TRADE_AMOUNT, DATA, HISTORY_RANGE, INBOX, INDICES, IST, MARKET_CLOSE, MARKET_OPEN, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
                      NEWS_CHECK, STOP_ATR_MULT, WATCHLIST_CSV)
@@ -53,10 +54,40 @@ def load_watchlist():
     return nf.load_watchlist(WATCHLIST_CSV, set(), include_inactive=False)
 
 
+def all_stocks():
+    """The watchlist plus the wider list the bots scan (engine/universe.py)."""
+    watch = load_watchlist()
+    stocks = watch + universe.extra_stocks(watch)
+    known = {s.symbol for s in stocks}
+    for sym in sorted(active_symbols() - known):        # still held after it left the wider list
+        stocks.append(nf.Stock(sym, "NSE", [universe.TAG], "stock", "", sym + ".NS", "No longer in the NIFTY 500"))
+    return stocks
+
+
+def active_symbols() -> set:
+    """Stocks some bot holds, has an order in, or plans to trade: their prices and candles are kept
+    up to date even when they are not on the watchlist."""
+    out = set()
+    for key in ("bot", "mine", "every", "friday"):
+        a = load(ACCOUNTS / f"{key}.json", {})
+        out |= set(a.get("positions") or {})
+        out |= {o["symbol"] for o in a.get("orders") or [] if o.get("status") == "open"}
+        if (a.get("plan") or {}).get("symbol"):
+            out.add(a["plan"]["symbol"])
+    return out
+
+
+def shown(stocks, extra_syms=()):
+    """Watchlist stocks, and those from the wider list that the bots are in (or that gave a signal)."""
+    keep = active_symbols() | set(extra_syms)
+    return [s for s in stocks if not universe.is_extra(s) or s.symbol in keep]
+
+
 def write_watchlist(stocks):
     save(DATA / "watchlist.json", {"updated": stamp(), "stocks": [
         {"symbol": s.symbol, "name": display_name(s), "exchange": s.exchange, "lists": s.lists,
-         "type": s.type, "yahoo": s.yahoo, "note": s.note, "file": file_key(s.symbol)} for s in stocks]})
+         "type": s.type, "yahoo": s.yahoo, "note": s.note, "file": file_key(s.symbol),
+         **({"universe": True} if universe.is_extra(s) else {})} for s in stocks]})
 
 
 def bars_file(sym: str, ticker: str):
@@ -237,7 +268,7 @@ def ensure_news_check():
     meta = load(DATA / "meta.json", {})
     if (meta.get("news_check") or {}).get("date") == t.date().isoformat():
         return
-    stocks = {s.symbol: s for s in load_watchlist()}
+    stocks = {s.symbol: s for s in all_stocks()}
     opening = session_open(t.date())
     entries, failed, checked = [], [], set()
     quotes = load(DATA / "quotes.json", {}).get("symbols", {})
@@ -292,25 +323,37 @@ def run_eod(init=False):
     ingest_inbox()
     ensure_news_check()
     notes = []
-    stocks = load_watchlist()
+    uni = universe.refresh()
+    stocks = all_stocks()
     stock_by = {s.symbol: s for s in stocks}
-    write_watchlist(stocks)
     tickers, data, errors = fetch(stocks, HISTORY_RANGE)
     if errors:
         notes.append(f"No price data for {len(errors)}: " + ", ".join(sorted(errors))[:300])
-    BARS.mkdir(parents=True, exist_ok=True)
-    for sym, tk in list(tickers.items()) + list(INDICES.items()):
-        if tk in data:
-            save(bars_file(sym, tk), {"symbol": sym, "updated": stamp(), "bars": data[tk]["bars"]})
-    syms, idx = build_quotes(tickers, data)
-    quotes = write_quotes(syms, idx, market_hours() and traded_today(data))
 
-    analyses = {}
+    # Signals: every watchlist stock, and every stock of the wider list that is liquid enough today
+    analyses, scanned = {}, 0
+    held_before = active_symbols()
     for s in stocks:
         if s.type == "stock" and s.yahoo in data:
-            a = analyse(s.symbol, complete(data[s.yahoo]["bars"]))
+            bars = complete(data[s.yahoo]["bars"])
+            if universe.is_extra(s) and s.symbol not in held_before and not universe.qualified(bars):
+                continue
+            scanned += 1
+            a = analyse(s.symbol, bars)
             if a:
                 analyses[s.symbol] = a
+    # Kept for the app: the watchlist, plus wider-list stocks a bot is in or that gave a signal today.
+    # (Saving 500 more candle files every day would only bloat the repository.)
+    signalled = {sym for sym, a in analyses.items() if a["buy"]}
+    visible = [s for s in stocks if not universe.is_extra(s) or s.symbol in held_before or s.symbol in signalled]
+    vis = {s.symbol for s in visible}
+    write_watchlist(visible)
+    BARS.mkdir(parents=True, exist_ok=True)
+    for sym, tk in list(tickers.items()) + list(INDICES.items()):
+        if tk in data and (sym in vis or tk in INDICES.values()):
+            save(bars_file(sym, tk), {"symbol": sym, "updated": stamp(), "bars": data[tk]["bars"]})
+    syms, idx = build_quotes({k: v for k, v in tickers.items() if k in vis}, data)
+    quotes = write_quotes(syms, idx, market_hours() and traded_today(data))
     bench_bars = complete(data[BENCHMARK]["bars"]) if BENCHMARK in data else []
     sig_date = bench_bars[-1][0] if bench_bars else (max(a["date"] for a in analyses.values()) if analyses else None)
     prev = load(DATA / "signals.json", {})
@@ -460,7 +503,7 @@ def run_eod(init=False):
                     "macd": num(a["macd"], 3), "signal": num(a["signal"], 3), "atr": num(a["atr"]), "vol_x": num(a["vol_x"]),
                     "high52": a["high52"], "low52": a["low52"], "ret1y": num(a["ret1y"], 4), "close": a["close"],
                     "buy": [b["rule"] for b in a["buy"]], "cautions": a["cautions"], "watch": a["watch"],
-                    "exit_hint": a["exit_hint"]} for sym, a in analyses.items()}
+                    "exit_hint": a["exit_hint"]} for sym, a in analyses.items() if sym in vis}
     old_news = {x["symbol"]: x.get("news") for x in prev.get("buy", []) if x.get("news")} if not new_session else {}
     buys = [{"symbol": sym, "rule": b["rule"], "why": b["why"], "close": a["close"], "date": a["date"],
              "stop": r2(a["close"] - STOP_ATR_MULT * a["atr"]) if a["atr"] else None,
@@ -475,9 +518,11 @@ def run_eod(init=False):
             {"date": x["date"], "symbol": x["symbol"], "rule": x["rule"], "close": x["close"],
              **({"news_block": f"{x['news']['flag']}: {x['news']['title']}"} if x.get("news") else {})} for x in buys]
     save(DATA / "signals.json", {"date": sig_date, "generated": stamp(), "rules": RULES, "buy": buys,
-                                 "watch": [{"symbol": s, "text": w} for s, a in analyses.items() for w in a["watch"]],
-                                 "cautions": [{"symbol": s, "text": c} for s, a in analyses.items() for c in a["cautions"]],
-                                 "status": status, "history": history[-300:]})
+                                 "watch": [{"symbol": s, "text": w} for s, a in analyses.items() if s in vis for w in a["watch"]],
+                                 "cautions": [{"symbol": s, "text": c} for s, a in analyses.items() if s in vis for c in a["cautions"]],
+                                 "status": status, "history": history[-300:],
+                                 "scanned": {"stocks": scanned, "watchlist": sum(1 for s in stocks if not universe.is_extra(s) and s.type == "stock"),
+                                             "wider_list": len(uni.get("stocks") or []), "source": uni.get("source")}})
     write_meta("init" if init else "eod", notes)
     log(f"EOD done: {len(analyses)} analysed, Jarvis cash Rs {bot.a['cash']:,.0f}, positions {len(bot.a['positions'])}; "
         f"Ultron positions {len(every.a['positions'])}; Friday value Rs {friday.a.get('value', friday.a['cash']):,.0f}, "
@@ -488,7 +533,7 @@ def run_intraday():
     ingest_inbox()
     ensure_news_check()
     notes = []
-    stocks = load_watchlist()
+    stocks = shown(all_stocks())                        # the watchlist and whatever else the bots are in
     tickers, data, errors = fetch(stocks, "5d")
     if errors:
         notes.append(f"No price for {len(errors)}: " + ", ".join(sorted(errors))[:300])
@@ -521,7 +566,7 @@ def ingest_inbox() -> int:
     files = sorted(INBOX.glob("*.json"))
     if not files:
         return 0
-    stocks = {s.symbol: s for s in load_watchlist()}
+    stocks = {s.symbol: s for s in all_stocks()}
     mine = Book("mine")
     placed = 0
     for f in files:

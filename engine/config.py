@@ -31,6 +31,12 @@ STOP_ATR_MULT = 2.0                       # stop-loss = entry - 2 x ATR(14)
 MAX_HOLD_DAYS = 20                        # sell after this many sessions
 MIN_HOLD_FOR_EMA_EXIT = 3                 # sell when close < 20-day EMA after this many sessions
 
+# Wider stock list (engine/universe.py): besides the watchlist, the bots scan every NIFTY 500 stock that is
+# liquid enough on the day. The app's watchlist and the morning news stay on the watchlist.
+UNIVERSE = True
+UNIVERSE_MIN_TURNOVER = 25e7              # Rs 25 crore a day, 20-session average
+UNIVERSE_MIN_PRICE = 50.0                 # last close
+
 # Friday: Rs 1 lakh, one trade a day with all its cash (compounding), in and out the same day.
 # See engine/friday.py. Target and stop are starting values.
 FRIDAY_CAPITAL = 100_000.0
