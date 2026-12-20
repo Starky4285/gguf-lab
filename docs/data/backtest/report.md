@@ -1,6 +1,6 @@
 # Paper Trader backtest
 
-Run 2026-12-20 21:14 IST. 5y of Yahoo daily candles; the first year only warms up the averages. NIFTY 500 stocks count only on days when they traded Rs 25 crore or more a day (20-session average) and closed at Rs 50 or more.
+Run 2026-12-20 21:28 IST. 5y of Yahoo daily candles; the first year only warms up the averages. NIFTY 500 stocks count only on days when they traded Rs 25 crore or more a day (20-session average) and closed at Rs 50 or more.
 
 Each strategy runs as a Rs 1 lakh account with 10 equal slots, buying at the next open after a signal, with 0.12% charges a side. "Every signal" is the average result if every signal were taken (like Ultron). The stock lists are today's lists, which flatters all results; compare rows with each other and with NIFTY rather than reading any number as a forecast.
 
