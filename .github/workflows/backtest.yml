@@ -1,0 +1,42 @@
+name: Paper trader backtest
+
+# Replays the bots' rules and new strategy ideas on 5 years of daily candles (engine/backtest.py) and saves
+# the report to docs/data/backtest. Runs when the backtest changes on the upgrade branch; it does not
+# touch the running bots or their accounts.
+on:
+  push:
+    branches: [paper-trader-upgrade]
+    paths: [engine/backtest.py, .github/workflows/backtest.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trader-backtest
+  cancel-in-progress: true
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Run
+        run: python -m engine.backtest
+      - name: Save the report
+        if: always()
+        run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/backtest
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Backtest report $(TZ=Asia/Kolkata date '+%d %b %H:%M') IST [skip ci]"
+          for i in 1 2 3 4 5; do
+            git push -q origin HEAD:${GITHUB_REF_NAME} && exit 0
+            sleep $((i * 3)); git pull -q --rebase origin ${GITHUB_REF_NAME}
+          done
+          exit 1
