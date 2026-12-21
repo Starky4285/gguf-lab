@@ -107,7 +107,7 @@ def bot_report(book, day, bench_bars):
         P.append("Bought " + ", ".join(t["symbol"] for t in buys) + ".")
     for t in sells:
         P.append(f"Sold {t['symbol']} for a {'profit' if (t.get('pnl') or 0) > 0 else 'loss'} of {_money(abs(t.get('pnl') or 0))} "
-                 f"({_pct(t.get('pnl_pct') or 0, 1)}){': ' + t['reason'] if t.get('reason') else ''}.")
+                 f"({_pct(t.get('pnl_pct') or 0, 1)}){': ' + t['reason'].rstrip('.') if t.get('reason') else ''}.")
     if not todays:
         j = next((x for x in reversed(a.get("journal") or []) if x["date"] == day), None)
         P.append(f"No trade: {j['text']}" if j and book.key == "friday" else "No trades today.")
