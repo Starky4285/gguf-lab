@@ -33,6 +33,7 @@ TAGS = {
     "gaveback": "Was in profit, then gave it all back",
     "fast": "Stopped out within 2 sessions",
     "tight": "Stop too tight: the stock recovered after the sale",
+    "rebound": "Rose after the losing sale",
     "saved": "The exit was right: the stock kept falling",
     "early": "Sold too early: the stock kept rising",
     "good_exit": "Good exit: the stock fell after the sale",
@@ -46,6 +47,8 @@ ADVICE = {
     "gaveback": "Several trades gave back a good gain. Test moving the stop to the buy price once a trade is well in profit.",
     "fast": "Several trades were stopped out within 2 sessions. Test a wider stop or a smaller position.",
     "tight": "Stopped-out stocks often recovered afterwards. Test a wider stop (for example 2.5 or 3 x ATR).",
+    "rebound": "Stocks sold at a loss often rose afterwards. Read the reasons on those trades: if most were quick shake-outs "
+               "or market dips, test a wider stop or waiting for a close below the stop before selling.",
     "early": "Winners often kept rising after the sale. Test a longer holding limit or a slower exit than the 20-day EMA.",
     "market": "Most losses came while NIFTY was falling. The market filter matters: test a stricter one.",
 }
@@ -117,6 +120,9 @@ def trade_review(key, sell, buy, bars, bench):
             ah, al, ac = max(b[2] for b in after), min(b[3] for b in after), after[-1][4]
             out["after"] = {"sessions": len(after), "now_pct": r2(100 * (ac / exit_ - 1)),
                             "high_pct": r2(100 * (ah / exit_ - 1)), "low_pct": r2(100 * (al / exit_ - 1))}
+            if not won and (ah / exit_ - 1 >= 0.03 or ah >= entry):
+                tags.append("rebound")
+                out["rebound"] = _why_rebound(bars, bench, e, x, entry, exit_, after)
             if not won and ah >= entry and "stop" in (sell.get("reason") or "").lower():
                 tags.append("tight")
             elif not won and ac / exit_ - 1 <= -0.03:
@@ -136,10 +142,47 @@ def trade_review(key, sell, buy, bars, bench):
         extra.append(f"best point {out['best_pct']:+.1f}%, worst {out['worst_pct']:+.1f}%")
     if out.get("nifty_pct") is not None:
         extra.append(f"NIFTY {out['nifty_pct']:+.1f}% meanwhile")
+    if out.get("rebound"):
+        bits.append("Why it rose: " + " ".join(out["rebound"]))
     if out.get("after"):
         extra.append(f"{out['after']['now_pct']:+.1f}% in the {out['after']['sessions']} session(s) since the sale")
-    out["verdict"] = ". ".join(bits) + "." + (" (" + "; ".join(extra) + ")" if extra else "")
+    out["verdict"] = ". ".join(b.rstrip(".") for b in bits) + "." + (" (" + "; ".join(extra) + ")" if extra else "")
     return out
+
+
+def _why_rebound(bars, bench, e, x, entry, exit_, after):
+    """Reasons a stock rose after it was sold at a loss, from the candles (most telling first)."""
+    why = []
+    c = [b[4] for b in bars]
+    day = bars[x]
+    peak_i = max(range(len(after)), key=lambda i: after[i][2])
+    back = next((i + 1 for i, b in enumerate(after) if b[2] >= entry), None)
+    if day[4] >= exit_ * 1.01:
+        why.append(f"The dip lasted only part of the day: it closed {100 * (day[4] / exit_ - 1):.1f}% above the sale price the same day.")
+    if x >= 1 and day[1] <= c[x - 1] * 0.98 and exit_ <= day[1] * 1.005:
+        why.append(f"It was sold into a gap-down open ({100 * (day[1] / c[x - 1] - 1):.1f}%), where prices are often at their worst.")
+    if back and back <= 3:
+        why.append(f"A quick shake-out: it was back above the buy price within {back} session(s).")
+    bd = [b[0] for b in bench]
+    b0, b1 = _find(bd, day[0]), _find(bd, after[peak_i][0])
+    if b0 is not None and b1 is not None and b1 > b0:
+        nf = 100 * (bench[b1][4] / bench[b0][4] - 1)
+        if nf >= 1:
+            why.append(f"The whole market rose: NIFTY gained {nf:.1f}% over the same sessions.")
+        elif nf <= -0.5:
+            why.append(f"It rose against the market (NIFTY {nf:+.1f}%), so the strength was the stock's own.")
+    e50 = ema(c[:x + 1], 50)[-1] if x >= 50 else None
+    if e50 and exit_ > e50:
+        why.append("The bigger trend was never broken: the sale price was still above the 50-day EMA.")
+    lo = min(b[3] for b in bars[e:x + 1])
+    if lo and exit_ <= lo * 1.01:
+        why.append("The sale was within 1% of the lowest price of the whole trade.")
+    vavg = sum(b[5] for b in bars[max(0, x - 20):x]) / max(1, min(20, x))
+    if vavg and day[5] < vavg:
+        why.append("The fall came on below-average volume, a sign of weak selling.")
+    if not why:
+        why.append("No clear reason in the price data; check the news for the days after the sale.")
+    return why[:4]
 
 
 def _pair(a):
