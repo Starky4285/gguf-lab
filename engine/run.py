@@ -18,6 +18,7 @@ from . import news_finder as nf
 from . import friday as fri
 from . import daily
 from . import newscheck
+from . import review
 from . import universe
 from . import vision as vis_bot
 from .config import (MARKET_FILTER_EMA, ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
@@ -528,6 +529,10 @@ def run_eod(init=False):
             daily.build(books, sig_date, bench_bars, None if market_ok else market_note)    # the day's assessment of every bot, for the app
         except Exception as e:                          # noqa: BLE001 - a report must never stop the engine
             notes.append(f"Daily report failed: {str(e)[:150]}")
+        try:                                            # post-mortems and the day/week/month review
+            review.build(books, sig_date, {sym: complete(data[tk]["bars"]) for sym, tk in tickers.items() if tk in data}, bench_bars)
+        except Exception as e:                          # noqa: BLE001
+            notes.append(f"Review failed: {str(e)[:150]}")
 
     # signals.json for the app
     def num(x, nd=2):

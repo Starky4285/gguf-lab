@@ -294,3 +294,14 @@ body { font-size: 15px; letter-spacing: -.005em; }
 .td-pts li { position: relative; padding: 3px 0 3px 16px; }
 .td-pts li::before { content: ""; position: absolute; left: 3px; top: 11px; width: 5px; height: 5px; border-radius: 50%; background: var(--bc); opacity: .7; }
 .td-pts li.warn { color: var(--warn); font-weight: 600; } .td-pts li.warn::before { background: var(--warn); opacity: 1; }
+
+/* review */
+.rv-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.rv-link span { font-size: 24px; color: var(--muted); }
+.rv-h { margin-top: 12px; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.rv-h.well { color: var(--up); } .rv-h.wrong { color: var(--dn); } .rv-h.imp { color: var(--accent); }
+.rv-well li::before { background: var(--up); } .rv-wrong li::before { background: var(--dn); } .rv-imp li::before { background: var(--accent); }
+.td-pts.rv-well, .td-pts.rv-wrong, .td-pts.rv-imp { margin-top: 4px; }
+.rv-tr { display: block; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.rv-tr:last-child { border-bottom: 0; }
+.rv-tags { margin: 2px 0 4px; }

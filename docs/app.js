@@ -2,7 +2,7 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -84,8 +84,8 @@ function marketOpenNow() {
 }
 
 /* ---------------------------------------------------------------- data */
-const D = { meta: null, daily: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null }, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
-const UI = { acct: ['bot', 'every', 'friday', 'vision'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', day: 0, range: LS.get('range', '3M'), loading: false, scroll: {} };
+const D = { meta: null, daily: null, review: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null }, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
+const UI = { acct: ['bot', 'every', 'friday', 'vision'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', day: 0, rv: 'day', rvi: 0, range: LS.get('range', '3M'), loading: false, scroll: {} };
 let pending = LS.get('pending', []);
 const savePending = () => LS.set('pending', pending);
 let STOCK = new Map();
@@ -124,7 +124,7 @@ async function loadAll(force) {
     D.meta = meta;
     D.error = null;
     if (changed) {
-      const files = { daily: 'daily.json', quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json', every: 'accounts/every.json', friday: 'accounts/friday.json', vision: 'accounts/vision.json' };
+      const files = { daily: 'daily.json', review: 'review.json', quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json', every: 'accounts/every.json', friday: 'accounts/friday.json', vision: 'accounts/vision.json' };
       if (!D.watchlist || force) files.watchlist = 'watchlist.json';
       const keys = Object.keys(files);
       const res = await Promise.all(keys.map(k => getJSON(files[k]).catch(e => { console.warn(e); return undefined; })));
@@ -686,10 +686,51 @@ V.today = {
         <div class="h-line">${pretty(d.headline || '')}</div>
         <div class="h-sub">Report written ${when(d.generated)}${sc && UI.day === 0 ? ` · ${sc.stocks} stocks scanned for signals` : ''}</div></section>
       ${(d.bots || []).map(botCard).join('')}
+      <a class="card rv-link" href="#/review"><div><b>Review</b><div class="note">What went wrong, why, and what to improve: day, week and month</div></div><span>›</span></a>
       ${UI.day === 0 ? compareCard() : ''}
       <div class="note" style="text-align:center;margin:4px 0 10px">Paper money only. A few weeks of results say little about a strategy.</div>`;
   },
   mount() { drawCompare(); },
+};
+
+/* ---------------------------------------------------------------- review: what went wrong, what to improve */
+function rvList(title, cls, items) {
+  return items?.length ? `<div class="rv-h ${cls}">${title}</div><ul class="td-pts rv-${cls}">${items.map(x => `<li>${pretty(x)}</li>`).join('')}</ul>` : '';
+}
+function rvBot(b) {
+  const col = `var(${BOT_COLOR[b.key] || '--accent'})`;
+  return `<section class="card td-bot" style="--bc:${col}"><div class="td-head"><div class="td-name"><i></i>${esc(b.name)}</div>
+      <span class="pill ${b.ret_pct == null || b.nifty_pct == null ? '' : b.ret_pct >= b.nifty_pct ? 'good' : 'bad'}">${b.ret_pct == null ? 'No figures' : pct(b.ret_pct) + ' · NIFTY ' + pct(b.nifty_pct)}</span></div>
+    <div class="td-mini"><span>Closed <b>${b.closed}</b></span><span>Won <b>${b.wins}</b></span><span>Booked <b class="${tone(b.net)}">${srs(b.net, 0)}</b></span></div>
+    ${b.note ? `<div class="note" style="margin-top:8px">${esc(b.note)}</div>` : ''}${rvList('What went well', 'well', b.well)}${rvList('What went wrong', 'wrong', b.wrong)}${rvList('What to improve', 'imp', b.improve)}</section>`;
+}
+function rvTrade(t) {
+  const ab = t.at_buy;
+  return `<a class="rv-tr" href="#/stock/${enc(t.symbol)}"><div class="row2"><div><b>${esc(t.symbol)}</b> <span class="muted small">${esc(PNAME(t.account))}${t.rule ? ' · ' + esc(t.rule) : ''} · ${dayLabel(t.in)} → ${dayLabel(t.out)}</span></div>
+      <b class="${tone(t.pnl)}">${pct(t.pnl_pct, 1)}</b></div>
+    <div class="rv-tags">${(t.tags || []).map(g => `<span class="chip ${['tight', 'early', 'never', 'gaveback', 'fast', 'overheated', 'extended', 'gap', 'market'].includes(g) ? 'warn' : 'buy'}">${esc(D.review?.tags?.[g] || g)}</span>`).join('')}</div>
+    <div class="o-sub">${pretty(t.verdict || '')}</div>
+    ${ab ? `<div class="o-sub2">At the buy: RSI ${num(ab.rsi, 0)} · ${pct(ab.above_ema20_pct, 1)} vs 20-day EMA · volume ${num(ab.vol_x, 1)}× · open ${pct(ab.gap_pct, 1)} vs signal close${t.reason ? ' · sold: ' + pretty(t.reason) : ''}</div>` : ''}</a>`;
+}
+V.review = {
+  title: 'Review',
+  detail: true,
+  html() {
+    const R = D.review;
+    if (!R) return `<div class="card empty">The first review is written after the next market close (about 4:20 pm).</div>`;
+    const kinds = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'Whole trial']];
+    const list = UI.rv === 'all' ? [R.all] : (R[UI.rv] || []);
+    UI.rvi = Math.max(0, Math.min(list.length - 1, UI.rvi));
+    const P = list[UI.rvi];
+    const label = P ? (UI.rv === 'day' ? dayLabel(P.to) : UI.rv === 'week' ? `Week of ${dayLabel(P.from)}` : UI.rv === 'all' ? `${dayLabel(P.from)} to ${dayLabel(P.to)}` : esc(P.label)) : '';
+    const shown = (R.trades || []).filter(t => !P || (t.out >= P.from && t.out <= P.to)).slice(0, 60);
+    return `<div class="seg" style="margin-bottom:10px">${kinds.map(([k, t]) => `<button class="${UI.rv === k ? 'on' : ''}" data-act="rv" data-v="${k}">${t}</button>`).join('')}</div>
+      ${P ? `<section class="card hero"><div class="row2"><button class="h-nav" data-act="rvi" data-v="1" ${UI.rvi >= list.length - 1 ? 'disabled' : ''} aria-label="Earlier">‹</button>
+          <div class="h-date">${label}</div><button class="h-nav" data-act="rvi" data-v="-1" ${UI.rvi <= 0 ? 'disabled' : ''} aria-label="Later">›</button></div>
+        <div class="h-line">NIFTY ${pct(P.nifty_pct)} in this period. ${UI.rv === 'day' ? 'Suggestions appear in the week and month reviews, once a mistake has repeated at least 3 times.' : 'A suggestion appears only when the same mistake has shown up at least 3 times. Nothing changes by itself: test a suggestion before changing a rule.'}</div></section>
+        ${P.bots.map(rvBot).join('')}` : '<div class="card empty">No review for this period yet.</div>'}
+      <section class="card flush"><h3>Trade post-mortems (${shown.length})</h3>${shown.length ? shown.map(rvTrade).join('') : '<div class="empty">No closed trades in this period.</div>'}</section>`;
+  },
 };
 
 V.watchlist = {
@@ -1137,6 +1178,7 @@ V.more = {
     return updateBanner() + installCard() + `<section class="card flush menu">
       ${item('#/news', '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>', 'Market news', D.news ? `${(D.news.top || []).length} top stories · ${when(D.news.generated)}` : 'After the 7:37 am scan')}
       ${rep ? item(reportHref(rep), '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>', 'Today’s Word report', 'The morning news report as a .docx file', true) : ''}
+      ${item('#/review', '<path d="M4 4h16v16H4z"/><path d="M8 15l3-3 2 2 3-4"/>', 'Review', 'What went wrong, why, and what to improve')}
       ${item('#/guide', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>', 'Guide', 'How signals, Jarvis, Ultron and Friday work')}
       ${item('#/settings', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 'Settings', 'Theme, refresh and the optional GitHub token')}
       ${item('#/status', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'Engine status', D.meta ? 'Last run ' + when(D.meta.updated) : 'Not run yet')}
@@ -1398,6 +1440,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 const ACTIONS = {
   refresh: () => loadAll(true),
   back: () => { if (history.length > 1) history.back(); else location.hash = '#/today'; },
+  rv: el => { UI.rv = el.dataset.v; UI.rvi = 0; render(); },
+  rvi: el => { UI.rvi = Math.max(0, UI.rvi + +el.dataset.v); render(); },
   day: el => { const n = (D.daily?.days || []).length; UI.day = Math.max(0, Math.min(n - 1, UI.day + +el.dataset.v)); render(); },
   wl: el => { UI.wl = el.dataset.v; LS.set('wl', UI.wl); render(); },
   acct: el => { UI.acct = el.dataset.v; LS.set('acct', UI.acct); if (el.dataset.go) location.hash = '#/portfolio'; else render(); },
