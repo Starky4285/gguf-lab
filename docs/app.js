@@ -2,7 +2,7 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -84,8 +84,8 @@ function marketOpenNow() {
 }
 
 /* ---------------------------------------------------------------- data */
-const D = { meta: null, daily: null, review: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null, karen: null }, calls: null, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
-const UI = { acct: ['bot', 'every', 'friday', 'vision', 'karen'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', day: 0, rv: 'day', rvi: 0, range: LS.get('range', '3M'), loading: false, scroll: {} };
+const D = { meta: null, daily: null, review: null, study: null, past: null, studyFor: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null, karen: null }, calls: null, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
+const UI = { acct: ['bot', 'every', 'friday', 'vision', 'karen'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', day: 0, rv: 'day', rvi: 0, rvm: 'bots', mv: { g: 'all', p: 'day', l: 'gain', open: null }, range: LS.get('range', '3M'), loading: false, scroll: {} };
 let pending = LS.get('pending', []);
 const savePending = () => LS.set('pending', pending);
 let STOCK = new Map();
@@ -148,6 +148,17 @@ async function loadAll(force) {
     render(true);
     schedulePoll();
   }
+}
+
+/* The market study is only fetched when its screen is open, and again after each new engine run. */
+async function loadStudy() {
+  const v = D.version || 'x';
+  if (D.studyFor === v) return;
+  D.studyFor = v;
+  const [st, past] = await Promise.all([getJSON('study.json').catch(() => undefined), D.past ? D.past : getJSON('study_past.json').catch(() => null)]);
+  if (st === undefined) { D.studyFor = null; return; }
+  D.study = st || false; D.past = past;
+  if (route().name === 'review' && UI.rvm === 'market') render(true);
 }
 
 async function loadBars(sym) {
@@ -690,7 +701,7 @@ V.today = {
         <div class="h-line">${pretty(d.headline || '')}</div>
         <div class="h-sub">Report written ${when(d.generated)}${sc && UI.day === 0 ? ` · ${sc.stocks} stocks scanned for signals` : ''}</div></section>
       ${(d.bots || []).map(botCard).join('')}
-      <a class="card rv-link" href="#/review"><div><b>Review</b><div class="note">What went wrong, why, and what to improve: day, week and month</div></div><span>›</span></a>
+      <a class="card rv-link" href="#/review"><div><b>Review</b><div class="note">Our trades: what went wrong and why. The market: what moved, why, and what we missed</div></div><span>›</span></a>
       ${UI.day === 0 ? compareCard() : ''}
       <div class="note" style="text-align:center;margin:4px 0 10px">Paper money only. A few weeks of results say little about a strategy.</div>`;
   },
@@ -716,25 +727,96 @@ function rvTrade(t) {
     <div class="o-sub">${pretty(t.verdict || '')}</div>
     ${ab ? `<div class="o-sub2">At the buy: RSI ${num(ab.rsi, 0)} · ${pct(ab.above_ema20_pct, 1)} vs 20-day EMA · volume ${num(ab.vol_x, 1)}× · open ${pct(ab.gap_pct, 1)} vs signal close${t.reason ? ' · sold: ' + pretty(t.reason) : ''}</div>` : ''}</a>`;
 }
+/* ---------------------------------------------------------------- market study: what moved, why, and what usually comes next */
+const MV_PERIODS = [['day', 'Today'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']];
+const MV_LISTS = [['gain', 'Gainers', 'up'], ['lose', 'Losers', 'down'], ['high', '52-week highs', 'highs'], ['low', '52-week lows', 'lows']];
+function mvRow(r, st) {
+  const { p, l, open } = UI.mv, key = `${p}:${r.s}`, w = l === 'gain' || l === 'lose' ? st.why?.[key] : null;
+  const name = st.names?.[r.s], on = open === key && w, L = st.labels || {};
+  const right = `<div class="r"><b>${num(r.c)}</b><span class="${tone(r.p)}">${pct(r.p)}</span></div>`;
+  const sub = r.at ? `${l === 'high' ? 'High' : 'Low'} ${num(r.lvl)} on ${pretty(r.at)} · now ${pct(r.off, 1)} from it`
+    : w?.had ? `Held by ${esc(w.had.map(h => h.split(' (')[0]).join(', '))}` : w?.news ? esc(w.news.cause || 'In the news') : w ? esc(L.blocks?.[w.tag] || 'Tap to see why') : '';
+  const head = `<div class="mv-l"><b>${esc(r.s)}</b>${name && name !== r.s ? `<span class="muted small"> ${esc(name)}</span>` : ''}<div class="o-sub">${sub}</div></div>${right}`;
+  if (!w) return STOCK.has(r.s) ? `<a class="mv" href="#/stock/${enc(r.s)}">${head}</a>` : `<div class="mv">${head}</div>`;
+  return `<button class="mv" data-act="mvopen" data-v="${esc(key)}" aria-expanded="${!!on}">${head}</button>${on ? `<div class="mv-why">
+    ${w.news ? `<div class="rv-h">Likely reason</div><a class="lnk" href="${esc(safeUrl(w.news.url))}" target="_blank" rel="noopener">${esc(w.news.title)}</a><div class="o-sub2">${esc(w.news.source || '')} · ${when(w.news.time)}</div>`
+      : p === 'month' ? '' : '<div class="rv-h">Likely reason</div><div class="o-sub">No clear headline found for these days.</div>'}
+    ${w.during?.length ? `<div class="rv-h">During the move</div><ul class="td-pts">${w.during.map(x => `<li>${pretty(x)}</li>`).join('')}</ul>` : ''}
+    <div class="rv-h">Just before it</div><div class="rv-tags">${w.before?.length ? w.before.map(t => `<span class="chip info">${esc(L.setups?.[t] || t)}</span>`).join(' ') : '<span class="o-sub">None of the setups we track was there.</span>'}</div>
+    ${w.had ? `<div class="rv-h well">A bot had it</div><div class="o-sub">${pretty(w.had.join(', '))}</div>` : w.missed ? `<div class="rv-h wrong">Why no bot had it</div><div class="o-sub">${pretty(w.missed)}</div>` : ''}
+    ${STOCK.has(r.s) ? `<a class="linkbtn" href="#/stock/${enc(r.s)}">Open ${esc(r.s)}</a>` : ''}</div>` : ''}`;
+}
+/* One plain sentence per kind of event, from the 5-year numbers. "vs" is against the average stock over the same sessions. */
+function pastCards() {
+  const P = D.past;
+  if (!P?.events) return '';
+  const verdict = d => (!d || d.t == null || Math.abs(d.t) < 2 ? ['No clear edge', ''] : d.ex > 0 ? ['Did better after', 'good'] : ['Did worse after', 'bad']);
+  const then = { high52: t => `${t.higher20?.pct}% made a higher high within 20 sessions, ${t.higher60?.pct}% within 60. But ${t.minus5_20?.pct}% also closed or dipped 5% lower at some point in those 20 sessions.`,
+    low52: t => `${t.lower20?.pct}% fell to a lower low within 20 sessions, ${t.lower60?.pct}% within 60. ${t.plus5_20?.pct}% also bounced 5% or more at some point in those 20 sessions.` };
+  const undone = (k, t) => (k.startsWith('lose') ? `${t.undone20?.pct}% were back at the price they fell from within 20 sessions, ${t.undone60?.pct}% within 60.`
+    : `${t.undone20?.pct}% gave the whole gain back within 20 sessions, ${t.undone60?.pct}% within 60.`);
+  const row = k => {
+    const e = P.events[k];
+    if (!e?.d20) return '';
+    const [t, c] = verdict(e.d20);
+    return `<div class="ev"><div class="row2"><b>${esc(P.labels.events[k])}</b><span class="pill ${c}">${t}</span></div>
+      <div class="ev-n"><span>Next 5 <b class="${tone(e.d5?.ex)}">${signed(e.d5?.ex, 1)}</b></span><span>20 <b class="${tone(e.d20.ex)}">${signed(e.d20.ex, 1)}</b></span><span>60 <b class="${tone(e.d60?.ex)}">${signed(e.d60?.ex, 1)}</b></span><span class="muted">${num(e.n, 0)} cases</span></div>
+      <div class="o-sub">${(then[k] || (x => undone(k, x)))(e.then || {})}</div></div>`;
+  };
+  return `<section class="card"><h3>Highs, lows and what came next</h3><div class="note">${dayLabel(P.from)} ${P.from.slice(0, 4)} to ${dayLabel(P.to)} ${P.to.slice(0, 4)}, ${num(P.stocks, 0)} stocks. The numbers are points ahead of or behind the average stock over the next 5, 20 and 60 sessions.</div>
+      ${['high52', 'gain_day', 'gain_week', 'gain_month', 'gain_year'].map(row).join('')}<div class="rv-h">And the ones that fell</div>${['low52', 'lose_day', 'lose_week', 'lose_month', 'lose_year'].map(row).join('')}
+      <div class="note" style="margin-top:10px">Uses today's stock list. Companies that fell and dropped out of the NIFTY 500 are missing, so fallen stocks look safer here than they were.</div></section>`;
+}
+function studyHTML() {
+  const st = D.study;
+  if (st == null) return '<div class="card"><div class="skel"></div><div class="skel"></div></div>';
+  if (!st) return '<div class="card empty">The first market study is written after the next market close (about 4:20 pm).</div>' + pastCards();
+  const m = UI.mv, G = st.lists[m.g] || st.lists.all;
+  if (m.p === 'year' && (m.l === 'high' || m.l === 'low')) m.l = 'gain';
+  const P = G[m.p], rows = P[m.l] || [], pat = st.patterns || {}, L = st.labels || {};
+  const past = r => (r.past ? `<b class="${tone(r.past.ex)}">${signed(r.past.ex, 1)}</b>` : '–');
+  return `<section class="card hero"><div class="h-date">${dayLabel(st.date)}</div>
+      <div class="h-line">${st.lists.all.day.up} stocks rose and ${st.lists.all.day.down} fell. ${st.lists.all.day.highs} made a new 52-week high, ${st.lists.all.day.lows} a new 52-week low.</div>
+      <div class="h-sub">${st.stocks} stocks that trade ₹5 crore or more a day · written ${when(st.updated)}</div></section>
+    <section class="card"><h3>What we learned so far</h3><ul class="td-pts rv-imp">${(st.lessons || []).map(x => `<li>${x.k === 'test' ? '<b>To test:</b> ' : ''}${pretty(x.t)}</li>`).join('')}</ul>
+      <div class="note" style="margin-top:8px">Nothing changes by itself. You decide what gets tested and what goes live.</div></section>
+    ${st.lists.n50 ? `<div class="seg" style="margin-bottom:8px">${[['all', 'All stocks'], ['n50', 'NIFTY 50']].map(([k, t]) => `<button class="${m.g === k ? 'on' : ''}" data-act="mv" data-k="g" data-v="${k}">${t}</button>`).join('')}</div>` : ''}
+    <div class="seg" style="margin-bottom:8px">${MV_PERIODS.map(([k, t]) => `<button class="${m.p === k ? 'on' : ''}" data-act="mv" data-k="p" data-v="${k}">${t}</button>`).join('')}</div>
+    <div class="tabs scroll-x">${MV_LISTS.filter(([k]) => P[k]).map(([k, t, n]) => `<button class="${m.l === k ? 'on' : ''}" data-act="mv" data-k="l" data-v="${k}">${t} ${P[n]}</button>`).join('')}</div>
+    <section class="card flush">${rows.length ? rows.map(r => mvRow(r, st)).join('') : '<div class="empty">None in this period.</div>'}</section>
+    <div class="note" style="margin:-4px 4px 12px">${m.l === 'gain' || m.l === 'lose' ? (m.p === 'year' ? 'Change since a year ago.' : 'Tap a stock to see why it moved. The headline is a likely reason, not a proof.') : `Made a new 52-week ${m.l} in this period. The % is the change over the period.`}</div>
+    ${pastCards()}
+    <section class="card"><h3>Setups before big weekly gains</h3><div class="note">Since the trial began: ${pat.weeks || 0} week(s), the top 10 gainers of each. "Appeared" counts every stock that had the setup at the start of a week, and what share of them rose or fell 5% or more. Any stock: ${pat.stocks ? Math.round(100 * pat.rose / pat.stocks) : '–'}% rose 5%.</div>
+      <div class="tw"><table class="st"><thead><tr><th>Setup</th><th>Before top gainers</th><th>Appeared</th><th>Rose 5%</th><th>Fell 5%</th><th>Past, 20 sessions</th></tr></thead><tbody>
+      ${(pat.setups || []).map(r => `<tr><td>${esc(L.setups?.[r.key] || r.key)}</td><td>${r.top} of ${pat.gainers}</td><td>${r.n}</td><td>${Math.round(100 * r.rose / r.n)}%</td><td>${Math.round(100 * r.fell / r.n)}%</td><td>${past(r)}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="card"><h3>What kept the bots out</h3><div class="note">Big weekly gainers no bot had, by the rule that said no. "Past" is what happened when stocks were bought against that rule, in points against the average stock over 20 sessions.</div>
+      <div class="tw"><table class="st"><thead><tr><th>Reason</th><th>Gainers</th><th>Past</th></tr></thead><tbody>${(pat.blocks || []).map(r => `<tr><td>${esc(L.blocks?.[r.key] || r.key)}</td><td>${r.n}</td><td>${past(r)}</td></tr>`).join('')}</tbody></table></div></section>
+    ${(st.days || []).length > 1 ? `<section class="card"><h3>Earlier days</h3>${st.days.slice(1).map(d => `<div class="ev"><div class="row2"><b>${dayLabel(d.date)}</b><span class="muted small">${d.up} up · ${d.down} down</span></div>
+      ${[...d.gain, ...d.lose].map(x => `<div class="o-sub"><b class="${tone(x.p)}">${esc(x.s)} ${pct(x.p, 1)}</b> ${x.had ? 'A bot had it. ' : ''}${esc(x.news || L.blocks?.[x.tag] || '')}</div>`).join('')}</div>`).join('')}</section>` : ''}`;
+}
+
 V.review = {
   title: 'Review',
   detail: true,
   html() {
+    const top = `<div class="seg" style="margin-bottom:10px">${[['bots', 'Our trades'], ['market', 'Market study']].map(([k, t]) => `<button class="${UI.rvm === k ? 'on' : ''}" data-act="rvm" data-v="${k}">${t}</button>`).join('')}</div>`;
+    if (UI.rvm === 'market') return top + studyHTML();
     const R = D.review;
-    if (!R) return `<div class="card empty">The first review is written after the next market close (about 4:20 pm).</div>`;
+    if (!R) return top + `<div class="card empty">The first review is written after the next market close (about 4:20 pm).</div>`;
     const kinds = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'Whole trial']];
     const list = UI.rv === 'all' ? [R.all] : (R[UI.rv] || []);
     UI.rvi = Math.max(0, Math.min(list.length - 1, UI.rvi));
     const P = list[UI.rvi];
     const label = P ? (UI.rv === 'day' ? dayLabel(P.to) : UI.rv === 'week' ? `Week of ${dayLabel(P.from)}` : UI.rv === 'all' ? `${dayLabel(P.from)} to ${dayLabel(P.to)}` : esc(P.label)) : '';
     const shown = (R.trades || []).filter(t => !P || (t.out >= P.from && t.out <= P.to)).slice(0, 60);
-    return `<div class="seg" style="margin-bottom:10px">${kinds.map(([k, t]) => `<button class="${UI.rv === k ? 'on' : ''}" data-act="rv" data-v="${k}">${t}</button>`).join('')}</div>
+    return top + `<div class="seg small" style="margin-bottom:10px">${kinds.map(([k, t]) => `<button class="${UI.rv === k ? 'on' : ''}" data-act="rv" data-v="${k}">${t}</button>`).join('')}</div>
       ${P ? `<section class="card hero"><div class="row2"><button class="h-nav" data-act="rvi" data-v="1" ${UI.rvi >= list.length - 1 ? 'disabled' : ''} aria-label="Earlier">‹</button>
           <div class="h-date">${label}</div><button class="h-nav" data-act="rvi" data-v="-1" ${UI.rvi <= 0 ? 'disabled' : ''} aria-label="Later">›</button></div>
         <div class="h-line">NIFTY ${pct(P.nifty_pct)} in this period. ${UI.rv === 'day' ? 'Suggestions appear in the week and month reviews, once a mistake has repeated at least 3 times.' : 'A suggestion appears only when the same mistake has shown up at least 3 times. Nothing changes by itself: test a suggestion before changing a rule.'}</div></section>
         ${P.bots.map(rvBot).join('')}` : '<div class="card empty">No review for this period yet.</div>'}
       <section class="card flush"><h3>Trade post-mortems (${shown.length})</h3>${shown.length ? shown.map(rvTrade).join('') : '<div class="empty">No closed trades in this period.</div>'}</section>`;
   },
+  mount() { if (UI.rvm === 'market') loadStudy(); },
 };
 
 V.watchlist = {
@@ -1294,6 +1376,9 @@ V.guide = {
       <li>Jarvis and Ultron use the same stop-loss and sell rules:</li>
       <li>Stop-loss: ${st.stop_atr_mult || 2} × ATR below its buy price.</li>
       <li>Sells at the next open when the close drops below the 20-day EMA (after at least 3 sessions), or after ${st.max_hold_days || 20} sessions.</li></ul></section>
+    <section class="card prose"><h2>The market study</h2>
+      <p>Review → Market study looks past our own trades: the biggest gainers and losers over a day, a week, a month and a year, and new 52-week highs and lows. For each top mover it shows what was true just before, what happened during the move, whether a bot had it, and which rule kept the bots out.</p>
+      <p>It also counts how often the same setup appeared and led nowhere, and compares with 5 years of past prices. It only suggests things to test; it never changes a rule.</p></section>
     <section class="card prose"><h2>The news check</h2>
       <p>Before buying, and again each morning before the open, the bot searches Google News for its picks and holdings. Only headlines that name the company count; market round-ups are ignored.</p>
       <ul><li><b>Serious</b> (last 7 days): fraud probes, raids or arrests, regulator bans or curbs, USFDA warning letters, default or insolvency, pledge invoked, the auditor quitting, credit-rating cuts. The bot skips the buy, and sells a holding if this news comes after it bought.</li>
@@ -1489,6 +1574,9 @@ const ACTIONS = {
   refresh: () => loadAll(true),
   back: () => { if (history.length > 1) history.back(); else location.hash = '#/today'; },
   rv: el => { UI.rv = el.dataset.v; UI.rvi = 0; render(); },
+  rvm: el => { UI.rvm = el.dataset.v; render(true); },
+  mv: el => { UI.mv[el.dataset.k] = el.dataset.v; UI.mv.open = null; render(true); },
+  mvopen: el => { UI.mv.open = UI.mv.open === el.dataset.v ? null : el.dataset.v; render(true); },
   rvi: el => { UI.rvi = Math.max(0, UI.rvi + +el.dataset.v); render(); },
   day: el => { const n = (D.daily?.days || []).length; UI.day = Math.max(0, Math.min(n - 1, UI.day + +el.dataset.v)); render(); },
   wl: el => { UI.wl = el.dataset.v; LS.set('wl', UI.wl); render(); },
