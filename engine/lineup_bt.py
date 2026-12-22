@@ -1,7 +1,7 @@
 """Past-data test of the redesigned bot line-up (22 Dec 2026). Test only: no bot reads this file.
 
     python -m engine.lineup_data candles.json.gz 10y      (needs Yahoo: GitHub Actions)
-    python -m engine.lineup_bt candles.json.gz out.json.gz watchlist|nifty500
+    python -m engine.lineup_bt candles.json.gz out.json.gz watchlist|nifty500|live
 
 One account is replayed day by day with the live engine's fills: a signal on a finished candle buys at the next
 open; a stop sells at the stop, or at the open when the day opens below it; other exits sell at the next open;
@@ -77,9 +77,10 @@ def init(path, universe):
         doc = json.load(f)
     W["N"] = N = Series("NIFTY", doc["nifty"])
     wl = set(doc["watchlist"])
-    names = [x for x in doc["bars"] if (x in wl if universe == "watchlist" else x in doc["sector"])]
+    names = [x for x in doc["bars"] if universe == "live" or (x in wl if universe == "watchlist" else x in doc["sector"])]
     W["S"] = {x: prepare((x, clean(x, doc["bars"][x]))) for x in names}
     W["sector"], W["liq"] = doc["sector"], universe != "watchlist"
+    W["always"] = wl if universe == "live" else set()    # the live bots trade watchlist stocks whatever their turnover
     W["by_day"] = by = {}
     for x, s in W["S"].items():
         for d, (rs, i) in s.sig.items():
@@ -95,7 +96,7 @@ def candidates(d, cfg, rnd):
     for x, rs, i in W["by_day"].get(d, ()):
         rs = [r for r in rs if r in cfg["rules"]]
         s = W["S"][x]
-        if not rs or (W["liq"] and not s.liquid(i)) or (cfg.get("miss") and rnd.random() < cfg["miss"]):
+        if not rs or (W["liq"] and x not in W["always"] and not s.liquid(i)) or (cfg.get("miss") and rnd.random() < cfg["miss"]):
             continue
         if cfg["chase"] and (s.rsi[i] > cfg.get("max_rsi", 70) or s.c[i] > (1 + cfg.get("max_gap", 0.06)) * s.e20[i]):
             continue

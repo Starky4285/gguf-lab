@@ -31,12 +31,13 @@ jobs:
           name: candles
           run-id: 51045223925
           github-token: ${{ github.token }}
-      - name: Run both stock lists side by side
+      - name: Run each stock list, then the live mix of the two
         run: |
           mkdir -p lineup-test
           python -m engine.lineup_bt candles.json.gz lineup-test/watchlist.json.gz watchlist 30 2 & a=$!
           python -m engine.lineup_bt candles.json.gz lineup-test/nifty500.json.gz nifty500 30 2 & b=$!
           wait $a; wait $b
+          python -m engine.lineup_bt candles.json.gz lineup-test/live.json.gz live 30 4
       - name: Save the numbers
         run: |
           git config user.name "paper-trader-bot"
