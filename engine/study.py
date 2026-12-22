@@ -92,10 +92,10 @@ class Candles(Series):
         return not any(a < k <= b for k in self.jumps)
 
     def at_high(self, i):
-        return i >= 200 and self.h[i] >= max(self.h[max(0, i - YEAR):i]) and self.clean(max(0, i - YEAR), i)
+        return i >= YEAR and self.h[i] >= max(self.h[max(0, i - YEAR):i]) and self.clean(max(0, i - YEAR), i)
 
     def at_low(self, i):
-        return i >= 200 and self.l[i] <= min(self.l[max(0, i - YEAR):i]) and self.clean(max(0, i - YEAR), i)
+        return i >= YEAR and self.l[i] <= min(self.l[max(0, i - YEAR):i]) and self.clean(max(0, i - YEAR), i)
 
     def breakout_fails(self, i):
         """Which parts of the breakout rule (R2) fail on candle i. None when there are too few candles."""
@@ -126,7 +126,7 @@ class Candles(Series):
         c, e50, e200, r, vx = self.c, self.e50[i], self.e200[i], self.rsi[i], self.volx[i]
         if self.at_high(i):
             out.append("high52")
-        elif i >= 200 and c[i] >= 0.97 * max(self.h[max(0, i - YEAR):i + 1]):
+        elif i >= YEAR and c[i] >= 0.97 * max(self.h[max(0, i - YEAR):i + 1]):
             out.append("near_high")
         if self.at_low(i):
             out.append("low52")
@@ -519,6 +519,8 @@ def headline(stock, after, until, up, cache):
             continue                                        # it explains a move the other way
         if not sure and not (cause and MONEY.search(title)):
             continue
+        if not sure and t.isoformat()[:16] > f"{until}T15:30":
+            continue                                        # after the close only a report of the move itself can count
         points = (4 if sure else 0) + (2 if cause else 0) + bool(re.search(r"\b(after|as|on|amid|over|following|why|because|due)\b", title, re.I))
         if best is None or points > best[0]:
             best = (points, {"title": title, "url": it.url, "source": it.source, "time": stamp(t), "cause": cause, "sure": sure})
