@@ -1,0 +1,40 @@
+name: Paper trader self-correction (past data)
+
+# Runs the self-correction code (engine/correct.py) over 5 years of candles whenever it changes on its work branch,
+# and saves docs/data/backtest/correction.md. It does not touch the bots or their accounts.
+on:
+  push:
+    branches: [claude/project-thread-6guoad]
+    paths: [engine/correct.py, engine/correct_study.py, .github/workflows/correction-study.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trader-correction-study
+  cancel-in-progress: true
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: time python -m engine.correct_study
+      - name: Save the report
+        run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/backtest/correction.md docs/data/backtest/correction.json
+          git checkout -q -- docs/data
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Self-correction test on past data $(TZ=Asia/Kolkata date '+%d %b %H:%M') IST [skip ci]"
+          for i in 1 2 3; do
+            git push -q origin HEAD:${GITHUB_REF_NAME} && exit 0
+            sleep $((i * 3)); git pull -q --rebase origin ${GITHUB_REF_NAME}
+          done
+          exit 1
