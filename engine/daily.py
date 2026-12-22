@@ -84,7 +84,7 @@ def bot_report(book, day, bench_bars):
     pos = a["positions"]
     todays = [t for t in a["trades"] if t["time"][:10] == day]
     for t in todays:
-        out["trades"].append({"symbol": t["symbol"], "side": t["side"], "qty": t["qty"], "price": t["price"],
+        out["trades"].append({"time": t["time"], "symbol": t["symbol"], "side": t["side"], "qty": t["qty"], "price": t["price"],
                               "pnl": t.get("pnl"), "pnl_pct": t.get("pnl_pct"), "reason": t.get("reason"), "rule": t.get("rule")})
     st = _stats(a)
     movers = sorted(((p.get("pnl_pct") or 0, s) for s, p in pos.items()), reverse=True)

@@ -657,7 +657,7 @@ function botCard(b) {
   const st = b.stats || {}, v = b.verdict;
   const pill = v === 'ahead' ? `<span class="pill good">Ahead of NIFTY ${pct(b.vs_nifty, 1)}</span>` : v === 'behind' ? `<span class="pill bad">Behind NIFTY ${pct(b.vs_nifty, 1)}</span>` : `<span class="pill">${v === 'idle' ? 'No trades yet' : 'New'}</span>`;
   const tr = (b.trades || []).map(t => `<a class="td-tr" href="#/stock/${enc(t.symbol)}"><span class="chip ${t.side === 'BUY' ? 'buy' : 'sell'}">${t.side}</span><b>${esc(t.symbol)}</b>
-      <span class="muted">${t.qty} × ${rs(t.price)}</span>${t.pnl != null ? `<span class="r ${tone(t.pnl)}">${srs(t.pnl, 0)} (${pct(t.pnl_pct, 1)})</span>` : ''}</a>`).join('');
+      <span class="muted">${t.qty} × ${rs(t.price)}${t.time ? ' · ' + fmtHM.format(new Date(t.time)) : ''}</span>${t.pnl != null ? `<span class="r ${tone(t.pnl)}">${srs(t.pnl, 0)} (${pct(t.pnl_pct, 1)})</span>` : ''}</a>`).join('');
   return `<section class="card td-bot" style="--bc:${col}">
     <div class="td-head"><a class="td-name" href="#/portfolio" data-act="acct" data-v="${esc(b.key)}" data-go="1"><i></i>${esc(b.name)}</a>${pill}</div>
     <div class="td-nums"><div><div class="k">Today</div><div class="v ${tone(b.day_pnl)}">${srs(b.day_pnl, 0)}</div><div class="s ${tone(b.day_pct)}">${pct(b.day_pct)}</div></div>
@@ -679,6 +679,8 @@ V.today = {
     }
     UI.day = Math.max(0, Math.min(days.length - 1, UI.day));
     const d = days[UI.day], n = d.nifty || {};
+    for (const b of d.bots || []) for (const t of b.trades || [])       // reports written before 22 Dec have no times: take them from the account
+      t.time ||= (D.acc[b.key]?.trades || []).find(x => x.symbol === t.symbol && x.side === t.side && x.price === t.price && istDate(new Date(x.time)) === d.date)?.time;
     const sc = D.signals?.scanned;
     return top + `<section class="card hero">
         <div class="row2"><button class="h-nav" data-act="day" data-v="1" ${UI.day >= days.length - 1 ? 'disabled' : ''} aria-label="Earlier day">‹</button>
@@ -881,10 +883,16 @@ function newsItem(n) {
     <div class="m">${n.symbol ? `<b>${esc(n.symbol)}</b> · ` : ''}${esc(n.source || '')}${n.time ? ' · ' + when(n.time) : ''}${n.filing ? ' · NSE filing' : ''}</div><div>${tags}</div></a>`;
 }
 const WHO = { mine: 'You', bot: 'Jarvis', every: 'Ultron', friday: 'Friday', vision: 'Vision', karen: 'Karen' };
+/* the buy that a sale closed: the last one of that stock before it */
+function buyOf(k, t) {
+  return t.side === 'SELL' ? (D.acc[k]?.trades || []).filter(x => x.side === 'BUY' && x.symbol === t.symbol && x.time <= t.time).pop() : null;
+}
 function tradeRow(t) {
+  const b = buyOf(t.who, t);
   return `<div class="trow"><div><span class="side ${t.side === 'BUY' ? 'b' : 's'}">${t.side}</span> <a class="sym" href="#/stock/${enc(t.symbol)}">${esc(t.symbol)}</a>
     <div class="o-sub">${t.qty} @ ${rs(t.price)} · ${WHO[t.who] || 'You'}${t.rule ? ' · ' + esc(t.rule) : ''}</div>
-    <div class="o-sub2">${when(t.time)}${t.reason ? ' · ' + pretty(t.reason) : ''}</div></div>
+    ${b ? `<div class="o-sub2">Bought ${when(b.time)} @ ${rs(b.price)}</div>` : ''}
+    <div class="o-sub2">${t.side === 'SELL' ? 'Sold' : 'Bought'} ${when(t.time)}${t.reason ? ' · ' + pretty(t.reason) : ''}</div></div>
     <div class="r">${t.pnl != null ? `<div class="${tone(t.pnl)}"><b>${srs(t.pnl)}</b></div><div class="small ${tone(t.pnl_pct)}">${pct(t.pnl_pct)}</div>` : `<div class="muted small">${rs(t.value)}</div>`}</div></div>`;
 }
 
@@ -1018,7 +1026,7 @@ function callRow(A, t) {
   const reason = t.side === 'BUY' ? why(o) || (t.rule ? esc(t.rule) : '') : pretty(t.reason || o?.note || '');
   return `<div class="trow"><div><span class="side ${t.side === 'BUY' ? 'b' : 's'}">${t.side}</span> <a class="sym" href="#/stock/${enc(t.symbol)}">${esc(t.symbol)}</a>
     <div class="o-sub">${t.qty} @ ${rs(t.price)} · ${rs(t.value, 0)}${reason ? ' · ' + reason : ''}</div>
-    <div class="o-sub2">${when(t.time)}${t.side === 'SELL' && t.held_days != null ? ` · held ${t.held_days} session(s)` : ''}</div></div>
+    <div class="o-sub2">${t.side === 'SELL' ? 'Sold' : 'Bought'} ${when(t.time)}${t.side === 'SELL' && t.held_days != null ? ` · held ${t.held_days} session(s)` : ''}</div></div>
     <div class="r">${res}</div></div>`;
 }
 
@@ -1129,6 +1137,7 @@ function karenRulesCard() {
 function holdingRow(sym, p) {
   return `<a class="hrow" href="#/stock/${enc(sym)}"><div><span class="sym">${esc(sym)}</span> <span class="muted small">${p.qty} × ${rs(p.avg)}</span>
       <div class="o-sub">LTP ${rs(p.ltp)}${p.day_change_pct != null ? ` <span class="${tone(p.day_change_pct)}">(${pct(p.day_change_pct)})</span>` : ''} · value ${rs(p.value, 0)}</div>
+      <div class="o-sub2">Bought ${when(p.opened)}</div>
       <div class="o-sub2">${p.days || 0} session(s)${p.stop ? ' · SL ' + rs(p.stop) : ''}${p.target ? ' · target ' + rs(p.target) : ''}${p.rule ? ' · ' + esc(p.rule) : ''}${SIG(sym)?.exit_hint ? ' · <span class="dn">below 20-day EMA</span>' : ''}</div></div>
     <div class="r"><div class="${tone(p.pnl)}"><b>${srs(p.pnl)}</b></div><div class="small ${tone(p.pnl_pct)}">${pct(p.pnl_pct)}</div></div></a>`;
 }
