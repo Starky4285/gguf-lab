@@ -1,8 +1,16 @@
 {
  "shell": 2,
  "apk": "https://github.com/Starky4285/gguf-lab/releases/download/paper-trader-app/PaperTrader.apk",
- "app": "3.3.0",
+ "app": "3.3.1",
  "log": [
+  {
+   "v": "3.3.1",
+   "date": "2026-12-22",
+   "notes": [
+    "Market study: two lists instead of four, Movers and 52-week highs and lows",
+    "Watchlist: two lists instead of ten, My stocks and Bots' stocks"
+   ]
+  },
   {
    "v": "3.3.0",
    "date": "2026-12-22",

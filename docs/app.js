@@ -2,7 +2,7 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '3.3.0';                       // set by .github/scripts/app_version.py, together with version.json
+const APP_VERSION = '3.3.1';                       // set by .github/scripts/app_version.py, together with version.json
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -88,7 +88,7 @@ function marketOpenNow() {
 
 /* ---------------------------------------------------------------- data */
 const D = { meta: null, daily: null, review: null, study: null, past: null, studyFor: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null, karen: null }, calls: null, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
-const UI = { acct: ['bot', 'every', 'friday', 'vision', 'karen'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: null, day: 0, rv: 'day', rvi: 0, rvm: 'bots', mv: { g: 'all', p: 'day', l: 'gain', open: null }, range: LS.get('range', '3M'), loading: false, scroll: {} };
+const UI = { acct: ['bot', 'every', 'friday', 'vision', 'karen'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'mine'), sort: LS.get('sort', 'list'), q: '', otab: null, day: 0, rv: 'day', rvi: 0, rvm: 'bots', mv: { g: 'all', p: 'day', l: 'moves', open: null }, range: LS.get('range', '3M'), loading: false, scroll: {} };
 let pending = LS.get('pending', []);
 const savePending = () => LS.set('pending', pending);
 let STOCK = new Map();
@@ -736,12 +736,13 @@ function rvTrade(t) {
 }
 /* ---------------------------------------------------------------- market study: what moved, why, and what usually comes next */
 const MV_PERIODS = [['day', 'Today'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']];
-const MV_LISTS = [['gain', 'Gainers', 'up'], ['lose', 'Losers', 'down'], ['high', '52-week highs', 'highs'], ['low', '52-week lows', 'lows']];
-function mvRow(r, st) {
-  const { p, l, open } = UI.mv, key = `${p}:${r.s}`, w = l === 'gain' || l === 'lose' ? st.why?.[key] : null;
+const MV_LISTS = [['moves', 'Movers', [['gain', 'Went up', 'up'], ['lose', 'Went down', 'down']]],
+  ['hl', '52-week highs and lows', [['high', 'New highs', 'highs'], ['low', 'New lows', 'lows']]]];
+function mvRow(r, st, l) {
+  const { p, open } = UI.mv, key = `${p}:${r.s}`, w = l === 'gain' || l === 'lose' ? st.why?.[key] : null;
   const name = st.names?.[r.s], on = open === key && w, L = st.labels || {};
   const right = `<div class="r"><b>${num(r.c)}</b><span class="${tone(r.p)}">${pct(r.p)}</span></div>`;
-  const sub = r.at ? `${l === 'high' ? 'High' : 'Low'} ${num(r.lvl)} on ${pretty(r.at)} · now ${pct(r.off, 1)} from it`
+  const sub = r.at ? `${l === 'high' ? 'High' : 'Low'} ${num(r.lvl)} on ${pretty(r.at)} · now ${pct(r.off, 1)}`
     : w?.had ? `Held by ${esc(w.had.map(h => h.split(' (')[0]).join(', '))}` : w?.news?.sure ? esc(w.news.title) : w ? esc(L.blocks?.[w.tag] || 'Tap to see why') : '';
   const head = `<div class="mv-l"><b>${esc(r.s)}</b>${name && name !== r.s ? `<span class="muted small"> ${esc(name)}</span>` : ''}<div class="o-sub">${sub}</div></div>${right}`;
   if (!w) return STOCK.has(r.s) ? `<a class="mv" href="#/stock/${enc(r.s)}">${head}</a>` : `<div class="mv">${head}</div>`;
@@ -781,8 +782,8 @@ function studyHTML() {
   if (st == null) return '<div class="card"><div class="skel"></div><div class="skel"></div></div>';
   if (!st) return '<div class="card empty">The first market study is written after the next market close (about 4:20 pm).</div>' + pastCards();
   const m = UI.mv, G = st.lists[m.g] || st.lists.all;
-  if (m.p === 'year' && (m.l === 'high' || m.l === 'low')) m.l = 'gain';
-  const P = G[m.p], rows = P[m.l] || [], pat = st.patterns || {}, L = st.labels || {};
+  if (m.p === 'year') m.l = 'moves';
+  const P = G[m.p], parts = MV_LISTS.find(([k]) => k === m.l)[2], pat = st.patterns || {}, L = st.labels || {};
   const past = r => (r.past ? `<b class="${tone(r.past.ex)}">${signed(r.past.ex, 1)}</b>` : '–');
   return `<section class="card hero"><div class="h-date">${dayLabel(st.date)}</div>
       <div class="h-line">${st.lists.all.day.up} stocks rose and ${st.lists.all.day.down} fell. ${st.lists.all.day.highs} made a new 52-week high, ${st.lists.all.day.lows} a new 52-week low.</div>
@@ -791,9 +792,9 @@ function studyHTML() {
       <div class="note" style="margin-top:8px">Nothing changes by itself. You decide what gets tested and what goes live.</div></section>
     ${st.lists.n50 ? `<div class="seg" style="margin-bottom:8px">${[['all', 'All stocks'], ['n50', 'NIFTY 50']].map(([k, t]) => `<button class="${m.g === k ? 'on' : ''}" data-act="mv" data-k="g" data-v="${k}">${t}</button>`).join('')}</div>` : ''}
     <div class="seg" style="margin-bottom:8px">${MV_PERIODS.map(([k, t]) => `<button class="${m.p === k ? 'on' : ''}" data-act="mv" data-k="p" data-v="${k}">${t}</button>`).join('')}</div>
-    <div class="tabs scroll-x">${MV_LISTS.filter(([k]) => P[k]).map(([k, t, n]) => `<button class="${m.l === k ? 'on' : ''}" data-act="mv" data-k="l" data-v="${k}">${t} ${P[n]}</button>`).join('')}</div>
-    <section class="card flush">${rows.length ? rows.map(r => mvRow(r, st)).join('') : '<div class="empty">None in this period.</div>'}</section>
-    <div class="note" style="margin:-4px 4px 12px">${m.l === 'gain' || m.l === 'lose' ? (m.p === 'year' ? 'Change since a year ago.' : 'Tap a stock to see why it moved. The headline is a likely reason, not a proof.') : `Made a new 52-week ${m.l} in this period. The % is the change over the period.`}</div>
+    ${m.p === 'year' ? '' : `<div class="seg" style="margin-bottom:8px">${MV_LISTS.map(([k, t]) => `<button class="${m.l === k ? 'on' : ''}" data-act="mv" data-k="l" data-v="${k}">${t}</button>`).join('')}</div>`}
+    ${parts.map(([k, t, n]) => `<section class="card flush"><h3>${t} <span class="muted">${P[n]}</span></h3>${P[k]?.length ? P[k].slice(0, 10).map(r => mvRow(r, st, k)).join('') : '<div class="empty">None in this period.</div>'}</section>`).join('')}
+    <div class="note" style="margin:-4px 4px 12px">Up to 10 of each. ${m.l === 'moves' ? (m.p === 'year' ? 'Change since a year ago.' : 'Tap a stock to see why it moved. The headline is a likely reason, not a proof.') : 'The % is the change over the period.'}</div>
     ${pastCards()}
     <section class="card"><h3>Setups before big weekly gains</h3><div class="note">Weeks since the trial began: ${pat.weeks || 0}. "Top 10": how many of the ${pat.gainers || 0} biggest weekly gainers had the setup just before. "Times": every stock that had it, and what share of those rose or fell 5% in the week (any stock: ${pat.stocks ? Math.round(100 * pat.rose / pat.stocks) : '–'}% rose). "Past": points against the average stock over 20 sessions, from the 4-year numbers.</div>
       <div class="mtw"><table class="mst"><thead><tr><th>Setup</th><th>Top 10</th><th>Times</th><th>Rose 5%</th><th>Fell 5%</th><th>Past</th></tr></thead><tbody>
@@ -832,17 +833,11 @@ V.watchlist = {
   title: 'Watchlist',
   html() {
     if (!D.meta) return notReadyHTML();
-    const tabs = (() => {
-      const set = new Set();
-      stocks().forEach(s => (s.lists || []).forEach(l => set.add(l)));
-      const lists = [...set].sort((a, b) => (a === 'S') - (b === 'S') || a.localeCompare(b, 'en', { numeric: true }));
-      return ['All', ...lists, 'Held', 'Signals'];
-    })();
-    if (!tabs.includes(UI.wl)) UI.wl = 'All';
-    const label = t => (t === 'S' ? 'Suggested' : t === 'N500' ? 'Bots’ picks' : /^\d+$/.test(t) ? 'List ' + t : t);
+    const tabs = [['mine', 'My stocks'], ['bots', 'Bots’ stocks']];
+    if (!tabs.some(([k]) => k === UI.wl)) UI.wl = 'mine';       // older versions had one tab for every list
     const sorts = [['list', 'List order'], ['signals', 'Signals first'], ['chg-desc', 'Top gainers'], ['chg-asc', 'Top losers'], ['price-asc', 'Price: low → high'], ['price-desc', 'Price: high → low'], ['name', 'Name A–Z']];
     return failBanner() + updateBanner() + installCard() + `<div class="indices scroll-x" id="ix">${indicesHTML()}</div>
-      <div class="tabs scroll-x">${tabs.map(t => `<button class="${UI.wl === t ? 'on' : ''}" data-act="wl" data-v="${esc(t)}">${esc(label(t))}</button>`).join('')}</div>
+      <div class="seg" style="margin-bottom:10px">${tabs.map(([k, t]) => `<button class="${UI.wl === k ? 'on' : ''}" data-act="wl" data-v="${k}">${t} <span class="muted">${stocks().filter(s => inList(s, k)).length}</span></button>`).join('')}</div>
       <div class="tools"><input id="wl-q" type="search" placeholder="Search symbol or name" value="${esc(UI.q)}" autocomplete="off">
       <select id="wl-sort">${sorts.map(([k, t]) => `<option value="${k}" ${UI.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <div id="wl-list">${wlListHTML()}</div>`;
@@ -857,12 +852,10 @@ function indicesHTML() {
   return Object.entries(D.quotes?.indices || {}).map(([n, q]) =>
     `<div class="ix"><div class="ix-n">${esc(n)}</div><div class="ix-v">${num(q.ltp)}</div><div class="ix-c ${tone(q.chg)}">${signed(q.chg)} (${pct(q.pct)})</div></div>`).join('');
 }
+/* Two lists: the stocks you chose, and the ones the bots hold or found by themselves in the NIFTY 500. */
+const inList = (s, k) => (k === 'mine' ? !(s.lists || []).includes('N500') : (s.lists || []).includes('N500') || PKEYS.some(b => POS(b, s.symbol)));
 function wlItems() {
-  let arr = stocks();
-  const t = UI.wl;
-  if (t === 'Held') arr = arr.filter(s => PKEYS.some(k => POS(k, s.symbol)));
-  else if (t === 'Signals') arr = arr.filter(s => { const g = SIG(s.symbol); return g && (g.buy.length || g.watch.length); });
-  else if (t !== 'All') arr = arr.filter(s => (s.lists || []).includes(t));
+  let arr = stocks().filter(s => inList(s, UI.wl));
   const q = UI.q.trim().toLowerCase();
   if (q) arr = arr.filter(s => s.symbol.toLowerCase().includes(q) || (s.name || '').toLowerCase().includes(q));
   const lp = s => Q(s.symbol)?.ltp, cp = s => Q(s.symbol)?.pct;
@@ -879,7 +872,7 @@ function wlItems() {
 }
 function wlListHTML() {
   const arr = wlItems();
-  if (!arr.length) return `<div class="list"><div class="empty">${UI.wl === 'Held' ? 'Nothing held yet.' : UI.wl === 'Signals' ? 'No buy or watch signals at the last close.' : 'No matches.'}</div></div>`;
+  if (!arr.length) return `<div class="list"><div class="empty">No matches.</div></div>`;
   return `<div class="count">${arr.length} symbol${arr.length === 1 ? '' : 's'}</div><div class="list">${arr.map(s => {
     const q = Q(s.symbol);
     return `<a class="wrow" href="#/stock/${enc(s.symbol)}"><div class="l"><div class="sym">${esc(s.symbol)}<small>${esc(s.exchange)}${s.type !== 'stock' ? ' · ' + esc(s.type.toUpperCase()) : ''}</small></div>
@@ -902,7 +895,7 @@ V.stock = {
     const trades = PKEYS.flatMap(k => (D.acc[k]?.trades || []).filter(t => t.symbol === sym).map(t => ({ ...t, who: k })))
       .sort((a, b) => (a.time < b.time ? 1 : -1));
     return `<section class="card">
-      <div class="sh-top"><div><div class="sym-big">${esc(sym)}</div><div class="note">${esc(s.name)} · ${esc(s.exchange)}${(s.lists || []).length ? ' · lists ' + s.lists.map(esc).join(' ') : ''}</div></div>
+      <div class="sh-top"><div><div class="sym-big">${esc(sym)}</div><div class="note">${esc(s.name)} · ${esc(s.exchange)}</div></div>
         <div><div class="ltp-big">${q ? num(q.ltp) : '–'}</div><div class="chg ${tone(q?.chg)}">${q ? `${signed(q.chg)} (${pct(q.pct)})` : ''}</div></div></div>
       ${q ? `<div class="ohlc grid4"><div class="kv"><div class="k">Open</div><div class="v">${num(q.open)}</div></div><div class="kv"><div class="k">High</div><div class="v">${num(q.high)}</div></div>
         <div class="kv"><div class="k">Low</div><div class="v">${num(q.low)}</div></div><div class="kv"><div class="k">Prev close</div><div class="v">${num(q.prev)}</div></div></div>
