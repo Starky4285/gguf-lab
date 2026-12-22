@@ -155,7 +155,7 @@ def step(st, days, closed, value, replay=None, fixes=True, brake=False):
     """One bot after one close. days: sessions up to today; closed: its closed trades, oldest first, each with out, ret,
     rule, rsi, ext, why; value: its account value. Changes `st` and returns the events of the day."""
     day, ev = days[-1], []
-    st["session"] += 1
+    st["session"] += max(1, sum(d > st["last"] for d in days)) if st.get("last") else 1     # a missed run's sessions count too
     now = st["session"]
     st["high"] = value if st["high"] is None else max(st["high"], value)
     recent = [t for t in closed if t["out"] > st["since"]]
