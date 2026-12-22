@@ -2,7 +2,7 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';                       // set by .github/scripts/app_version.py, together with version.json
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -11,7 +11,8 @@ const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : '#');
 const enc = encodeURIComponent;
 const APK = +((navigator.userAgent.match(/PaperTraderApp\/(\d+)/) || [])[1] || 0);   // app shell version inside the APK, 0 in a browser
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const pretty = s => esc(s).replace(/\bRs\.? ?(?=\d)/g, '₹').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, y, mo, d) => `${+d} ${MON[+mo - 1]}`);
+const pretty = s => esc(s).replace(/\bRs\.? ?(?=\d)/g, '₹').replace(/₹(\d{4,})(?=\D|$)/g, (m, n) => '₹' + nf(0).format(+n))
+  .replace(/(^|[\s(])-(?=[₹\d])/g, '$1−').replace(/(\d)x\b/g, '$1×').replace(/\.{2}(?!\.)/g, '.').replace(/\.:/g, ':').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, y, mo, d) => `${+d} ${MON[+mo - 1]}`);
 
 const LS = {
   get(k, d) { try { const v = localStorage.getItem('pt_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -57,6 +58,7 @@ const fmtDM = new Intl.DateTimeFormat('en-IN', { timeZone: IST, day: 'numeric', 
 const fmtMY = new Intl.DateTimeFormat('en-IN', { timeZone: IST, month: 'short', year: '2-digit' });
 const istDate = d => new Intl.DateTimeFormat('en-CA', { timeZone: IST }).format(d);
 const ymd = s => new Date(s + 'T12:00:00+05:30');
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const dayLabel = s => (s ? fmtDay.format(ymd(s)) : '–');
 function when(iso) {
   if (!iso) return '–';
@@ -64,6 +66,7 @@ function when(iso) {
   if (Number.isNaN(+d)) return esc(iso);
   return istDate(d) === istDate(new Date()) ? 'Today ' + fmtHM.format(d) : fmtDT.format(d);
 }
+const whenIn = iso => when(iso).replace(/^Today/, 'today');      // inside a sentence
 function ago(iso) {
   const s = (Date.now() - new Date(iso)) / 1000;
   if (s < 90) return 'just now';
@@ -85,7 +88,7 @@ function marketOpenNow() {
 
 /* ---------------------------------------------------------------- data */
 const D = { meta: null, daily: null, review: null, study: null, past: null, studyFor: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null, karen: null }, calls: null, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
-const UI = { acct: ['bot', 'every', 'friday', 'vision', 'karen'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', day: 0, rv: 'day', rvi: 0, rvm: 'bots', mv: { g: 'all', p: 'day', l: 'gain', open: null }, range: LS.get('range', '3M'), loading: false, scroll: {} };
+const UI = { acct: ['bot', 'every', 'friday', 'vision', 'karen'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: null, day: 0, rv: 'day', rvi: 0, rvm: 'bots', mv: { g: 'all', p: 'day', l: 'gain', open: null }, range: LS.get('range', '3M'), loading: false, scroll: {} };
 let pending = LS.get('pending', []);
 const savePending = () => LS.set('pending', pending);
 let STOCK = new Map();
@@ -667,42 +670,46 @@ function botCard(b) {
   }
   const st = b.stats || {}, v = b.verdict;
   const pill = v === 'ahead' ? `<span class="pill good">Ahead of NIFTY ${pct(b.vs_nifty, 1)}</span>` : v === 'behind' ? `<span class="pill bad">Behind NIFTY ${pct(b.vs_nifty, 1)}</span>` : `<span class="pill">${v === 'idle' ? 'No trades yet' : 'New'}</span>`;
-  const tr = (b.trades || []).map(t => `<a class="td-tr" href="#/stock/${enc(t.symbol)}"><span class="chip ${t.side === 'BUY' ? 'buy' : 'sell'}">${t.side}</span><b>${esc(t.symbol)}</b>
-      <span class="muted">${t.qty} × ${rs(t.price)}${t.time ? ' · ' + fmtHM.format(new Date(t.time)) : ''}</span>${t.pnl != null ? `<span class="r ${tone(t.pnl)}">${srs(t.pnl, 0)} (${pct(t.pnl_pct, 1)})</span>` : ''}</a>`).join('');
+  const pts = b.points || [], isWarn = p => /^Warning|only .* above its stop/.test(p), next = pts.find(p => p.startsWith('Next session: '));
+  const warns = pts.filter(isWarn), rest = pts.filter(p => !isWarn(p) && p !== next);
+  const tr = (b.trades || []).map(t => `<a class="td-tr" href="#/stock/${enc(t.symbol)}"><span class="chip ${t.side === 'BUY' ? 'buy' : 'sell'}">${t.side}</span><span class="m"><b>${esc(t.symbol)}</b>
+      <span class="muted small">${t.qty} × ${rs(t.price)}${t.time ? ' · ' + fmtHM.format(new Date(t.time)) : ''}</span></span>${t.pnl != null ? `<span class="r ${tone(t.pnl)}">${srs(t.pnl, 0)}<small>${pct(t.pnl_pct, 1)}</small></span>` : ''}</a>`).join('');
   return `<section class="card td-bot" style="--bc:${col}">
     <div class="td-head"><a class="td-name" href="#/portfolio" data-act="acct" data-v="${esc(b.key)}" data-go="1"><i></i>${esc(b.name)}</a>${pill}</div>
     <div class="td-nums"><div><div class="k">Today</div><div class="v ${tone(b.day_pnl)}">${srs(b.day_pnl, 0)}</div><div class="s ${tone(b.day_pct)}">${pct(b.day_pct)}</div></div>
       <div><div class="k">Since start</div><div class="v ${tone(b.total_pct)}">${pct(b.total_pct)}</div><div class="s muted">NIFTY ${pct(b.nifty_pct)}</div></div>
       <div><div class="k">Holdings</div><div class="v">${b.holdings}</div><div class="s muted">${b.cash != null ? 'cash ' + rs(b.cash, 0) : 'in use ' + rs(b.invested, 0)}</div></div></div>
-    <div class="td-mini"><span>Closed <b>${st.closed ?? 0}</b></span><span>Won <b>${st.closed ? st.win_pct + '%' : '–'}</b></span>
-      <span>Profit factor <b>${st.profit_factor != null && st.closed ? num(st.profit_factor) : '–'}</b></span><span>Deepest fall <b>${st.max_drop_pct ? pct(-st.max_drop_pct, 1) : '–'}</b></span></div>
     ${tr ? `<div class="td-trades">${tr}</div>` : ''}
-    <ul class="td-pts">${(b.points || []).map(p => `<li class="${/^Warning|only .* above its stop/.test(p) ? 'warn' : ''}">${pretty(p)}</li>`).join('')}</ul></section>`;
+    ${warns.length ? `<ul class="td-pts">${warns.map(p => `<li class="warn">${pretty(p)}</li>`).join('')}</ul>` : ''}
+    ${next ? `<div class="td-next"><b>Next session</b> ${pretty(next.replace(/^Next session: (.)/, (m, c) => c.toUpperCase()))}</div>` : ''}
+    <details class="fold"><summary>Details</summary><div class="td-mini"><span>Closed <b>${st.closed ?? 0}</b></span><span>Won <b>${st.closed ? st.win_pct + '%' : '–'}</b></span>
+      <span>Profit factor <b>${st.profit_factor != null && st.closed ? num(st.profit_factor) : '–'}</b></span><span>Deepest fall <b>${st.max_drop_pct ? pct(-st.max_drop_pct, 1) : '–'}</b></span></div>
+      <ul class="td-pts">${rest.map(p => `<li>${pretty(p)}</li>`).join('')}</ul></details></section>`;
 }
 V.today = {
   title: 'Today',
   html() {
     if (!D.meta) return notReadyHTML();
     const days = D.daily?.days || [];
-    const top = failBanner() + updateBanner() + installCard();
+    const top = failBanner() + newVersionBanner() + updateBanner() + installCard() + compareCard();
     if (!days.length) {
-      return top + `<section class="card hero"><div class="h-date">Daily report</div><div class="h-line">The first report arrives after the next market close (about 4:20 pm).</div></section>` + compareCard();
+      return top + '<section class="card"><h3>Daily report</h3><div class="note">The first report arrives after the next market close (about 4:20 pm).</div></section>';
     }
     UI.day = Math.max(0, Math.min(days.length - 1, UI.day));
     const d = days[UI.day], n = d.nifty || {};
     for (const b of d.bots || []) for (const t of b.trades || [])       // reports written before 22 Dec have no times: take them from the account
       t.time ||= (D.acc[b.key]?.trades || []).find(x => x.symbol === t.symbol && x.side === t.side && x.price === t.price && istDate(new Date(x.time)) === d.date)?.time;
     const sc = D.signals?.scanned;
+    const ahead = (d.bots || []).filter(b => b.verdict === 'ahead').length, judged = ahead + (d.bots || []).filter(b => b.verdict === 'behind').length;
     return top + `<section class="card hero">
         <div class="row2"><button class="h-nav" data-act="day" data-v="1" ${UI.day >= days.length - 1 ? 'disabled' : ''} aria-label="Earlier day">‹</button>
-          <div class="h-date">${dayLabel(d.date)}${UI.day === 0 ? ' · latest' : ''}</div>
+          <div class="h-date">Report for ${dayLabel(d.date)}${UI.day === 0 ? '<small>Latest close</small>' : ''}</div>
           <button class="h-nav" data-act="day" data-v="-1" ${UI.day <= 0 ? 'disabled' : ''} aria-label="Later day">›</button></div>
-        <div class="h-nifty">NIFTY 50 <b>${num(n.close)}</b> <span class="h-chg">${pct(n.day_pct)}</span></div>
-        <div class="h-line">${pretty(d.headline || '')}</div>
-        <div class="h-sub">Report written ${when(d.generated)}${sc && UI.day === 0 ? ` · ${sc.stocks} stocks scanned for signals` : ''}</div></section>
+        <div class="h-nifty"><span>NIFTY 50</span><b>${num(n.close)}</b><span class="${tone(n.day_pct)}">${pct(n.day_pct)}</span></div>
+        ${judged ? `<div class="h-line">${ahead} of the ${plural(judged, 'bot')} that ${judged === 1 ? 'has' : 'have'} traded ${ahead === 1 ? 'is' : 'are'} ahead of NIFTY.</div>` : ''}
+        <div class="h-sub">Written ${whenIn(d.generated)}${sc && UI.day === 0 ? ` · ${sc.stocks} stocks scanned` : ''}</div></section>
       ${(d.bots || []).map(botCard).join('')}
       <a class="card rv-link" href="#/review"><div><b>Review</b><div class="note">Our trades: what went wrong and why. The market: what moved, why, and what we missed</div></div><span>›</span></a>
-      ${UI.day === 0 ? compareCard() : ''}
       <div class="note" style="text-align:center;margin:4px 0 10px">Paper money only. A few weeks of results say little about a strategy.</div>`;
   },
   mount() { drawCompare(); },
@@ -813,8 +820,8 @@ V.review = {
     const shown = (R.trades || []).filter(t => !P || (t.out >= P.from && t.out <= P.to)).slice(0, 60);
     return top + `<div class="seg small" style="margin-bottom:10px">${kinds.map(([k, t]) => `<button class="${UI.rv === k ? 'on' : ''}" data-act="rv" data-v="${k}">${t}</button>`).join('')}</div>
       ${P ? `<section class="card hero"><div class="row2"><button class="h-nav" data-act="rvi" data-v="1" ${UI.rvi >= list.length - 1 ? 'disabled' : ''} aria-label="Earlier">‹</button>
-          <div class="h-date">${label}</div><button class="h-nav" data-act="rvi" data-v="-1" ${UI.rvi <= 0 ? 'disabled' : ''} aria-label="Later">›</button></div>
-        <div class="h-line">NIFTY ${pct(P.nifty_pct)} in this period. ${UI.rv === 'day' ? 'Suggestions appear in the week and month reviews, once a mistake has repeated at least 3 times.' : 'A suggestion appears only when the same mistake has shown up at least 3 times. Nothing changes by itself: test a suggestion before changing a rule.'}</div></section>
+          <div class="h-date">${label}<small>NIFTY ${pct(P.nifty_pct)}</small></div><button class="h-nav" data-act="rvi" data-v="-1" ${UI.rvi <= 0 ? 'disabled' : ''} aria-label="Later">›</button></div>
+        <div class="h-sub">${UI.rv === 'day' ? 'Suggestions appear in the week and month reviews, once a mistake has repeated at least 3 times.' : 'A suggestion appears only when the same mistake has shown up at least 3 times. Nothing changes by itself: test a suggestion before changing a rule.'}</div></section>
         ${P.bots.map(rvBot).join('')}` : '<div class="card empty">No review for this period yet.</div>'}
       <section class="card flush"><h3>Trade post-mortems (${shown.length})</h3>${shown.length ? shown.map(rvTrade).join('') : '<div class="empty">No closed trades in this period.</div>'}</section>`;
   },
@@ -899,7 +906,7 @@ V.stock = {
         <div><div class="ltp-big">${q ? num(q.ltp) : '–'}</div><div class="chg ${tone(q?.chg)}">${q ? `${signed(q.chg)} (${pct(q.pct)})` : ''}</div></div></div>
       ${q ? `<div class="ohlc grid4"><div class="kv"><div class="k">Open</div><div class="v">${num(q.open)}</div></div><div class="kv"><div class="k">High</div><div class="v">${num(q.high)}</div></div>
         <div class="kv"><div class="k">Low</div><div class="v">${num(q.low)}</div></div><div class="kv"><div class="k">Prev close</div><div class="v">${num(q.prev)}</div></div></div>
-        <div class="note" style="margin-top:6px">Price of ${dayLabel(q.date)} · volume ${compact(q.vol)}${D.quotes?.updated ? ' · updated ' + when(D.quotes.updated) : ''}</div>` : ''}
+        <div class="note" style="margin-top:6px">Price of ${dayLabel(q.date)} · volume ${compact(q.vol)}${D.quotes?.updated ? ' · updated ' + whenIn(D.quotes.updated) : ''}</div>` : ''}
       ${pos52 != null ? `<div class="range52"><div class="row2 small muted"><span>52-week low ${num(g.low52)}</span><span>high ${num(g.high52)}</span></div><div class="bar52"><i style="left:${pos52.toFixed(1)}%"></i></div></div>` : ''}
     </section>
     <section class="card chart-card">
@@ -957,7 +964,7 @@ function positionCard(sym) {
     if (!p) return '';
     return `<div class="sig ${p.pnl >= 0 ? 'buy' : 'sell'}"><div class="t">${who}: ${p.qty} shares @ ${rs(p.avg)}</div>
       <p>LTP ${rs(p.ltp)} · value ${rs(p.value)} · P&amp;L <b class="${tone(p.pnl)}">${srs(p.pnl)} (${pct(p.pnl_pct)})</b></p>
-      <p class="muted">Since ${when(p.opened)} · ${p.days || 0} session(s)${p.stop ? ' · stop-loss ' + rs(p.stop) : ' · no stop-loss'}${p.target ? ' · target ' + rs(p.target) : ''}${p.rule ? ' · rule ' + esc(p.rule) : ''}</p></div>`;
+      <p class="muted">Since ${whenIn(p.opened)} · ${p.days || 0} session${p.days === 1 ? '' : 's'}${p.stop ? ' · stop-loss ' + rs(p.stop) : ' · no stop-loss'}${p.target ? ' · target ' + rs(p.target) : ''}${p.rule ? ' · rule ' + esc(p.rule) : ''}</p></div>`;
   }).join('');
   return rows ? `<section class="card"><h3>Holdings</h3>${rows}</section>` : '';
 }
@@ -975,8 +982,8 @@ function tradeRow(t) {
   const b = buyOf(t.who, t);
   return `<div class="trow"><div><span class="side ${t.side === 'BUY' ? 'b' : 's'}">${t.side}</span> <a class="sym" href="#/stock/${enc(t.symbol)}">${esc(t.symbol)}</a>
     <div class="o-sub">${t.qty} @ ${rs(t.price)} · ${WHO[t.who] || 'You'}${t.rule ? ' · ' + esc(t.rule) : ''}</div>
-    ${b ? `<div class="o-sub2">Bought ${when(b.time)} @ ${rs(b.price)}</div>` : ''}
-    <div class="o-sub2">${t.side === 'SELL' ? 'Sold' : 'Bought'} ${when(t.time)}${t.reason ? ' · ' + pretty(t.reason) : ''}</div></div>
+    ${b ? `<div class="o-sub2">Bought ${whenIn(b.time)} @ ${rs(b.price)}</div>` : ''}
+    <div class="o-sub2">${t.side === 'SELL' ? 'Sold' : 'Bought'} ${whenIn(t.time)}${t.reason ? ' · ' + pretty(t.reason) : ''}</div></div>
     <div class="r">${t.pnl != null ? `<div class="${tone(t.pnl)}"><b>${srs(t.pnl)}</b></div><div class="small ${tone(t.pnl_pct)}">${pct(t.pnl_pct)}</div>` : `<div class="muted small">${rs(t.value)}</div>`}</div></div>`;
 }
 
@@ -988,13 +995,14 @@ V.signals = {
     if (!sg) return '<div class="card empty">No signals yet. They are worked out after the close (around 4:20 pm).</div>';
     const set = D.meta.settings || {};
     const buys = (sg.buy || []).slice().sort((a, b) => a.rule.localeCompare(b.rule));
+    const bySym = [...buys.reduce((m, b) => m.set(b.symbol, [...(m.get(b.symbol) || []), b]), new Map()).values()];
     const cauBy = {};
     (sg.cautions || []).forEach(c => { (cauBy[c.symbol] ||= []).push(c.text); });
     const nCau = Object.keys(cauBy).length;
-    return failBanner() + `<div class="card"><div class="row2"><div><b>Close of ${dayLabel(sg.date)}</b><div class="note">Worked out ${when(sg.generated)}</div></div>
-        <div class="small muted" style="text-align:right">${buys.length} buy · ${(sg.watch || []).length} watch<br>${nCau} with cautions</div></div>
-      <div class="note" style="margin-top:8px">After the news check, Jarvis buys new signals at the next open with ${rs(set.bot_trade_amount || 10000, 0)} each, up to ${set.bot_max_positions || 10} holdings. Ultron buys every one with ${rs(set.every_trade_amount || 20000, 0)}. Friday scores them and may take the best one${D.acc.friday?.plan?.symbol ? ` (next: <b>${esc(D.acc.friday.plan.symbol)}</b>, score ${D.acc.friday.plan.score})` : ''}.</div></div>
-      <section class="card flush"><h3>Buy signals</h3>${buys.length ? buys.map(signalRow).join('') : '<div class="empty">No buy signals at this close. That is normal: the rules are strict.</div>'}</section>
+    return failBanner() + `<div class="card"><div class="row2"><div><b>Close of ${dayLabel(sg.date)}</b><div class="note">Worked out ${whenIn(sg.generated)}</div></div>
+        <div class="small muted" style="text-align:right">${plural(bySym.length, 'stock')} to buy · ${(sg.watch || []).length} watch<br>${nCau} with cautions</div></div>
+      <details class="fold"><summary>What the bots do with these</summary><div class="note">After the news check, Jarvis buys new signals at the next open with ${rs(set.bot_trade_amount || 10000, 0)} each, up to ${set.bot_max_positions || 10} holdings. Ultron buys every one with ${rs(set.every_trade_amount || 20000, 0)}. Friday scores them and may take the best one${D.acc.friday?.plan?.symbol ? ` (next: <b>${esc(D.acc.friday.plan.symbol)}</b>, score ${D.acc.friday.plan.score})` : ''}.</div></details></div>
+      <section class="card flush"><h3>Buy signals (${bySym.length})</h3>${buys.length ? bySym.map(signalRow).join('') : '<div class="empty">No buy signals at this close. That is normal: the rules are strict.</div>'}</section>
       ${(sg.watch || []).length ? `<section class="card flush"><h3>Reversal watch</h3>${sg.watch.map(w => `<div class="scard"><div class="top"><a class="sym" href="#/stock/${enc(w.symbol)}">${esc(w.symbol)}</a>${priceTag(w.symbol)}</div><div class="note" style="margin-top:4px">${pretty(w.text)}</div></div>`).join('')}</section>` : ''}
       ${newsCheckHTML()}
       ${scorecardHTML(sg)}
@@ -1006,10 +1014,10 @@ V.signals = {
 function newsCheckHTML(sym) {
   const since = Date.now() - 10 * 864e5;
   const rows = (D.newscheck?.entries || []).filter(e => (!sym || e.symbol === sym) && new Date(e.checked || e.time) > since).slice(0, sym ? 5 : 15);
-  if (!rows.length) return sym ? '' : `<section class="card"><h3>News check</h3><div class="note">No red-flag news for the bot's picks or holdings in the last 10 days.${D.meta?.news_check?.time ? ' Last check ' + when(D.meta.news_check.time) + '.' : ''}</div></section>`;
+  if (!rows.length) return sym ? '' : `<section class="card"><h3>News check</h3><div class="note">No red-flag news for the bot's picks or holdings in the last 10 days.${D.meta?.news_check?.time ? ' Last check ' + whenIn(D.meta.news_check.time) + '.' : ''}</div></section>`;
   const items = rows.map(e => `<div class="sig ${e.serious ? 'sell' : 'warn'}"><div class="t">${sym ? '' : `<a href="#/stock/${enc(e.symbol)}">${esc(e.symbol)}</a> · `}${esc(e.action)} · ${esc(e.flag)}</div>
     <p><a class="lnk" href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a></p><p class="muted small">${esc(e.source || '')} · ${when(e.time)}</p></div>`).join('');
-  return sym ? items : `<section class="card"><h3>News check</h3>${items}<div class="note">Last check ${when(D.meta?.news_check?.time)}.</div></section>`;
+  return sym ? items : `<section class="card"><h3>News check</h3>${items}<div class="note">Last check ${whenIn(D.meta?.news_check?.time)}.</div></section>`;
 }
 function priceTag(sym) {
   const q = Q(sym);
@@ -1020,21 +1028,23 @@ function botStatus(sym, date) {
   if (!bot) return '';
   const p = bot.positions[sym];
   const o = [...bot.orders].reverse().find(x => x.symbol === sym && x.side === 'BUY' && istDate(new Date(x.created)) >= date);
-  if (o && o.status === 'open') return `Bot: buy order queued for the next open (${rs(o.amount || 0, 0)})`;
-  if (p) return `Bot holds ${p.qty} @ ${rs(p.avg)} (${pct(p.pnl_pct)})`;
-  if (o) return `Bot order ${o.status}${o.reason ? ': ' + o.reason : ''}`;
+  if (o && o.status === 'open') return `Jarvis: buy order queued for the next open (${rs(o.amount || 0, 0)})`;
+  if (p) return `Jarvis holds ${p.qty} @ ${rs(p.avg)} (${pct(p.pnl_pct)})`;
+  if (o) return `Jarvis: order ${o.status}${o.reason ? ': ' + o.reason : ''}`;
   const max = D.meta?.settings?.bot_max_positions || 10;
-  if (Object.keys(bot.positions).length >= max) return `Bot skipped: already holds ${max} stocks`;
-  return 'Bot skipped (other signals took the slots, or it starts after the first close)';
+  if (Object.keys(bot.positions).length >= max) return `Jarvis skipped it: already holds ${max} stocks`;
+  return 'Jarvis skipped it (other signals took the slots, or it starts after the first close)';
 }
-function signalRow(b) {
+function signalRow(list) {                       // every signal of one stock, together
+  const b = list[0], blocked = list.find(x => x.news);
   const s = STOCK.get(b.symbol), q = Q(b.symbol);
-  const since = q && b.close ? (q.ltp / b.close - 1) * 100 : null;
-  return `<div class="scard"><div class="top"><div><a class="sym" href="#/stock/${enc(b.symbol)}">${esc(b.symbol)}</a> <span class="chip buy">${esc(b.rule)} ${esc(RULE_NAME[b.rule] || '')}</span><div class="nm">${esc(s?.name || '')}</div></div>${priceTag(b.symbol)}</div>
-    <ul>${b.why.map(w => `<li>${pretty(w)}</li>`).join('')}</ul>
-    <div class="meta">Signal close ${rs(b.close)} · stop ${rs(b.stop)}${since != null && q.date !== b.date ? ` · since signal <b class="${tone(since)}">${pct(since)}</b>` : ''}</div>
-    ${b.news ? `<div class="sig sell" style="margin:6px 0 0"><div class="t">News check: bot skipped this buy</div><p>${esc(b.news.flag)}: <a class="lnk" href="${esc(safeUrl(b.news.url))}" target="_blank" rel="noopener noreferrer">${esc(b.news.title)}</a></p></div>` : `<div class="meta">${pretty(botStatus(b.symbol, b.date))}</div>`}
-    <div class="acts"><a class="btn small ghost" href="#/stock/${enc(b.symbol)}">Chart</a></div></div>`;
+  const since = q && b.close && q.date !== b.date ? (q.ltp / b.close - 1) * 100 : null;
+  return `<div class="scard"><a class="top" href="#/stock/${enc(b.symbol)}"><div><span class="sym">${esc(b.symbol)}</span><div class="nm">${esc(s?.name || '')}</div></div>${priceTag(b.symbol)}</a>
+    <div>${list.map(x => `<span class="chip buy">${esc(x.rule)} ${esc(RULE_NAME[x.rule] || '')}</span>`).join('')}</div>
+    <div class="grid3 s-kv"><div class="kv"><div class="k">Signal close</div><div class="v">${rs(b.close)}</div></div><div class="kv"><div class="k">Stop-loss</div><div class="v">${rs(b.stop)}</div></div>
+      <div class="kv"><div class="k">Since signal</div><div class="v ${tone(since)}">${since == null ? '–' : pct(since)}</div></div></div>
+    ${blocked ? `<div class="sig sell" style="margin:8px 0 0"><div class="t">Skipped because of news</div><p>${esc(blocked.news.flag)}: <a class="lnk" href="${esc(safeUrl(blocked.news.url))}" target="_blank" rel="noopener noreferrer">${esc(blocked.news.title)}</a></p></div>` : `<div class="meta">${pretty(botStatus(b.symbol, b.date))}</div>`}
+    <details class="fold"><summary>Why it signalled</summary><ul>${[...new Set(list.flatMap(x => x.why))].map(w => `<li>${pretty(w)}</li>`).join('')}</ul></details></div>`;
 }
 function scorecardHTML(sg) {
   const hist = sg.history || [];
@@ -1069,11 +1079,11 @@ V.orders = {
     const made = (A.trades || []).slice().reverse();
     const skipped = (A.orders || []).filter(o => ['rejected', 'expired', 'cancelled'].includes(o.status)).slice().reverse();
     const tabs = [['open', `${k === 'friday' ? 'Planned' : 'Next open'} (${open.length})`], ['done', `Made (${made.length})`], ['skip', `Skipped (${skipped.length})`]];
-    if (!tabs.some(([t]) => t === UI.otab)) UI.otab = 'done';
-    const body = UI.otab === 'open' ? (open.length ? open.map(o => queuedRow(o)).join('') : `<div class="empty">No calls waiting. ${esc(PNAME(k))} makes new ones ${k === 'karen' ? 'at about 7:40 am, before the open' : 'after the close'}.</div>`)
-      : UI.otab === 'skip' ? (skipped.length ? skipped.map(o => queuedRow(o)).join('') : '<div class="empty">Nothing skipped.</div>')
+    const otab = UI.otab || (open.length ? 'open' : 'done');
+    const body = otab === 'open' ? (open.length ? open.map(o => queuedRow(o)).join('') : `<div class="empty">No calls waiting. ${esc(PNAME(k))} makes new ones ${k === 'karen' ? 'at about 7:40 am, before the open' : 'after the close'}.</div>`)
+      : otab === 'skip' ? (skipped.length ? skipped.map(o => queuedRow(o)).join('') : '<div class="empty">Nothing skipped.</div>')
       : (made.length ? made.map(t => callRow(A, t)).join('') : '<div class="empty">No calls made yet.</div>');
-    return failBanner() + acctSeg() + `<div class="seg small" style="margin-bottom:10px">${tabs.map(([t, l]) => `<button class="${UI.otab === t ? 'on' : ''}" data-act="otab" data-v="${t}">${l}</button>`).join('')}</div>
+    return failBanner() + acctSeg() + `<div class="seg small" style="margin-bottom:10px">${tabs.map(([t, l]) => `<button class="${otab === t ? 'on' : ''}" data-act="otab" data-v="${t}">${l}</button>`).join('')}</div>
       <section class="list">${body}</section>
       <div class="note" style="margin:10px 4px">${esc(liveNote())}</div>
       <div class="note" style="margin:10px 4px">${k === 'friday' ? 'Friday picks after the close and trades during the day: it buys when the price goes above the 9:15 to 9:45 high, and sells at +2%, at the stop or at 3:15 pm. It is checked every minute. Each call shows its score out of 100.'
@@ -1093,7 +1103,7 @@ function queuedRow(o) {
   const qty = o.qty ? `Qty ${o.qty}` : o.amount ? `${rs(o.amount, 0)} worth` : o.plan_day ? 'All its cash' : '';
   return `<div class="orow"><div class="o-l"><span class="side ${o.side === 'BUY' ? 'b' : 's'}">${o.side}</span> <a class="sym" href="#/stock/${enc(o.symbol)}">${esc(o.symbol)}</a>
       <div class="o-sub">${qty}${why(o) ? ' · ' + why(o) : ''}${srcText(o.source) ? ' · ' + esc(srcText(o.source)) : ''}</div>
-      <div class="o-sub2">Called ${when(o.created)}${o.reason ? ' · ' + pretty(o.reason) : ''}</div></div>
+      <div class="o-sub2">Called ${whenIn(o.created)}${o.reason ? ' · ' + pretty(o.reason) : ''}</div></div>
     <div class="o-r"><span class="st ${esc(o.status)}">${o.status === 'open' ? (o.plan_day ? `${dayLabel(o.plan_day)}, from 9:45` : 'At next open') : esc(statusText(o))}</span></div></div>`;
 }
 function callRow(A, t) {
@@ -1110,7 +1120,7 @@ function callRow(A, t) {
   const reason = t.side === 'BUY' ? why(o) || (t.rule ? esc(t.rule) : '') : pretty(t.reason || o?.note || '');
   return `<div class="trow"><div><span class="side ${t.side === 'BUY' ? 'b' : 's'}">${t.side}</span> <a class="sym" href="#/stock/${enc(t.symbol)}">${esc(t.symbol)}</a>
     <div class="o-sub">${t.qty} @ ${rs(t.price)} · ${rs(t.value, 0)}${reason ? ' · ' + reason : ''}</div>
-    <div class="o-sub2">${t.side === 'SELL' ? 'Sold' : 'Bought'} ${when(t.time)}${t.side === 'SELL' && t.held_days != null ? ` · held ${t.held_days} session(s)` : ''}</div></div>
+    <div class="o-sub2">${t.side === 'SELL' ? 'Sold' : 'Bought'} ${whenIn(t.time)}${t.side === 'SELL' && t.held_days != null ? ` · held ${plural(t.held_days, 'session')}` : ''}</div></div>
     <div class="r">${res}</div></div>`;
 }
 
@@ -1118,7 +1128,7 @@ const FSTATUS = { waiting: 'Waiting for 9:45', watching: 'Watching for the break
 function fridayNote(A) {
   const hb = A.heartbeat, fresh = hb && Date.now() - Date.parse(hb) < 6 * 60000;
   if (!marketOpenNow()) return '<div class="note" style="margin-top:8px">Friday is checked every minute from 9:25 am to 3:20 pm on market days.</div>';
-  return `<div class="note" style="margin-top:8px">${fresh ? `Checked every minute; last check ${when(hb)}.` : `The minute-by-minute check has not reported since ${hb ? when(hb) : 'today'}; the 30-minute runs catch it up.`}</div>`;
+  return `<div class="note" style="margin-top:8px">${fresh ? `Checked every minute; last check ${whenIn(hb)}.` : `The minute-by-minute check has not reported since ${hb ? when(hb) : 'today'}; the 30-minute runs catch it up.`}</div>`;
 }
 function fridayPlanCard(A) {
   const p = A.plan, j = (A.journal || []).slice(-6).reverse();
@@ -1149,15 +1159,15 @@ V.portfolio = {
   html() {
     if (!D.meta) return notReadyHTML();
     const k = UI.acct, A = liveAcct(D.acc[k]);
-    if (!A) return failBanner() + compareCard() + acctSeg() + `<div class="card empty">${esc(PNAME(k))} has no data yet. ${k === 'karen' ? 'Karen starts with the next engine run.' : 'It starts after its first close.'}</div>` + (k === 'karen' ? karenCallsCard() : '');
+    if (!A) return failBanner() + acctSeg() + `<div class="card empty">${esc(PNAME(k))} has no data yet. ${k === 'karen' ? 'Karen starts with the next engine run.' : 'It starts after its first close.'}</div>` + (k === 'karen' ? karenCallsCard() : '');
     const pos = Object.entries(A.positions || {}).sort((a, b) => (b[1].value || 0) - (a[1].value || 0));
     const dayPL = pos.reduce((s, [, p]) => s + (p.day_change_pct != null ? p.value - p.value / (1 + p.day_change_pct / 100) : 0), 0);
     const st = statsOf(A);
     const closed = A.trades.filter(t => t.side === 'SELL').slice().reverse();
     const U = !!A.unlimited, P = PROFILES[k], set = { ...(D.meta?.settings || {}), start_capital: A.start_capital };
     const buys = A.trades.filter(t => t.side === 'BUY').length, queued = A.orders.filter(o => o.status === 'open').length;
-    return failBanner() + compareCard() + acctSeg() + `<section class="card summary">
-        <div class="note"><b>${esc(P.name)}</b> · ${esc(P.tag)} · ${P.desc(set)}</div>
+    return failBanner() + acctSeg() + `<section class="card summary">
+        <div class="note">${U ? 'Profit' : 'Account value'}</div>
         <div class="big">${U ? srs(A.pnl) : rs(A.value)}</div>
         <div class="pl ${tone(A.pnl)}">${U ? `${pct(A.pnl_pct)} on the money it used` : `${srs(A.pnl)} (${pct(A.pnl_pct)}) since ${when(A.created)}`}</div>
         <div class="grid3" style="margin-top:12px">
@@ -1167,7 +1177,8 @@ V.portfolio = {
         <div class="note" style="margin-top:8px">${esc(liveNote())}</div>
         ${k === 'friday' ? fridayNote(A) : ''}
         ${U ? '<div class="note" style="margin-top:8px">Capital used is the most money Ultron has had in shares at one time. Its return is profit divided by that, so it compares fairly with Jarvis.</div>' : ''}
-        <div class="note" style="margin-top:8px"><a class="lnk" href="#/orders">${buys} buy and ${closed.length} sell call(s) made${queued ? `, ${queued} ${k === 'friday' ? 'planned' : 'waiting for the next open'}` : ''}. See all calls</a></div>
+        <details class="fold"><summary>How ${esc(P.name)} trades</summary><div class="note"><b>${esc(P.tag)}.</b> ${P.desc(set)}.</div></details>
+        <div class="note" style="margin-top:8px"><a class="lnk" href="#/orders">${plural(buys, 'buy')} and ${plural(closed.length, 'sell')} made${queued ? `, ${queued} ${k === 'friday' ? 'planned' : 'waiting for the next open'}` : ''}. See all calls</a></div>
       </section>
       ${k === 'friday' ? fridayPlanCard(A) : ''}
       ${k === 'karen' ? karenPlanCard(A) : ''}
@@ -1203,7 +1214,7 @@ function karenCallsCard() {
   const C = D.calls;
   if (!C) return '';
   const list = (C.calls || []).slice(0, 60), bad = Object.values(C.feeds || {}).filter(f => !f.ok);
-  return `<section class="card flush"><h3>Outside calls</h3><div class="note" style="padding:0 14px 6px">Read ${when(C.updated)}.${bad.length ? ` <span class="dn">Not reachable: ${bad.map(f => esc(f.label)).join(', ')}.</span>` : ''}</div>
+  return `<section class="card flush"><h3>Outside calls</h3><div class="note" style="padding:0 14px 6px">Read ${whenIn(C.updated)}.${bad.length ? ` <span class="dn">Not reachable: ${bad.map(f => esc(f.label)).join(', ')}.</span>` : ''}</div>
     ${list.length ? `<details><summary>Latest ${list.length} calls</summary>${list.map(c => {
       const [name, cls] = CALL_KIND[c.kind] || [c.kind, ''];
       return `<a class="news-i" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer"><div class="t"><b>${esc(c.symbol)}</b> <span class="chip ${cls}">${esc(name)}</span></div>
@@ -1220,9 +1231,8 @@ function karenRulesCard() {
 }
 function holdingRow(sym, p) {
   return `<a class="hrow" href="#/stock/${enc(sym)}"><div><span class="sym">${esc(sym)}</span> <span class="muted small">${p.qty} × ${rs(p.avg)}</span>
-      <div class="o-sub">LTP ${rs(p.ltp)}${p.day_change_pct != null ? ` <span class="${tone(p.day_change_pct)}">(${pct(p.day_change_pct)})</span>` : ''} · value ${rs(p.value, 0)}</div>
-      <div class="o-sub2">Bought ${when(p.opened)}</div>
-      <div class="o-sub2">${p.days || 0} session(s)${p.stop ? ' · SL ' + rs(p.stop) : ''}${p.target ? ' · target ' + rs(p.target) : ''}${p.rule ? ' · ' + esc(p.rule) : ''}${SIG(sym)?.exit_hint ? ' · <span class="dn">below 20-day EMA</span>' : ''}</div></div>
+      <div class="o-sub">Now ${rs(p.ltp)}${p.day_change_pct != null ? ` · <span class="${tone(p.day_change_pct)}">${pct(p.day_change_pct)}</span> today` : ''}</div>
+      <div class="o-sub2">Bought ${whenIn(p.opened)}${p.stop ? ' · stop ' + rs(p.stop) : ''}${p.target ? ' · target ' + rs(p.target) : ''}${SIG(sym)?.exit_hint ? ' · <span class="dn">below 20-day EMA</span>' : ''}</div></div>
     <div class="r"><div class="${tone(p.pnl)}"><b>${srs(p.pnl)}</b></div><div class="small ${tone(p.pnl_pct)}">${pct(p.pnl_pct)}</div></div></a>`;
 }
 function statsOf(A) {
@@ -1268,10 +1278,10 @@ function compareCard() {
   const lb = liveAcct(D.acc.bot), le = liveAcct(D.acc.every), lf = liveAcct(D.acc.friday), lv = liveAcct(D.acc.vision), lk = liveAcct(D.acc.karen), ln = LIVE.at && marketOpenNow() ? LIVE.q['NIFTY 50'] : null;
   const b0 = D.acc.bot?.equity?.find(e => e.bench)?.bench;
   const now = { bot: lb?.pnl_pct, every: le?.capital_used ? le.pnl_pct : null, friday: lf?.pnl_pct, vision: lv?.pnl_pct, karen: lk?.pnl_pct, nifty: ln?.p && b0 ? (ln.p / b0 - 1) * 100 : last(c.nifty) };
-  return `<section class="card"><h3>The bots and NIFTY · since ${dayLabel(c.dates[0])}</h3>
-    <div class="cmp">${SERIES.map(([k, t, v]) => `<div><div class="n"><i style="background:var(${v})"></i>${t}</div><div class="v ${tone(now[k])}">${now[k] == null ? '–' : pct(now[k], 1)}</div></div>`).join('')}</div>
+  return `<section class="card"><h3>Return since each bot started</h3>
+    <div class="cmp">${SERIES.map(([k, t, v]) => `<div${k === 'nifty' ? '' : ` data-act="acct" data-v="${k}" data-go="1" role="link"`}><div class="n"><i style="background:var(${v})"></i>${t}</div><div class="v ${tone(now[k])}">${now[k] == null ? '–' : pct(now[k], 1)}</div></div>`).join('')}</div>
     ${c.dates.length > 1 ? '<div><canvas id="cmp"></canvas></div>' : '<div class="note">The comparison chart starts after the second trading day.</div>'}
-    <div class="note" style="margin-top:6px">Day ${c.dates.length} of the trial. Each bot's line starts on its first trading day.</div></section>`;
+    <div class="note" style="margin-top:6px">Measured from the close of ${dayLabel(c.dates[0])}. ${ln ? 'Live prices.' : `Prices as of ${whenIn(D.quotes?.updated)}.`}</div></section>`;
 }
 function drawCompare() {
   const c = compareData(), cv = $('#cmp');
@@ -1279,18 +1289,84 @@ function drawCompare() {
   drawLines(cv, c.dates, SERIES.map(([k, , v]) => ({ vals: c[k], color: cssv(v), width: k === 'nifty' ? 1.5 : 2.2, dash: k === 'nifty' ? [4, 3] : null })));
 }
 
-let UPDATE = null;
-async function checkUpdate() {
-  if (!APK) return;
+/* App updates. docs/version.json names the newest version; app.js, style.css and index.html each carry their own.
+   The Android shell answers with its saved copy of a file and fetches the new one behind it, so an update means:
+   ask for the three files until the saved copies carry the new version, then reload. */
+const UP = { info: null, state: '', at: 0, busy: false, touched: 0 };
+let UPDATE = null;                                   // a newer Android shell (needs a new APK, rare)
+addEventListener('pointerdown', () => { UP.touched = Date.now(); }, { passive: true, capture: true });
+function newer(a, b) {
+  const x = String(a || '0').split('.').map(Number), y = String(b || '0').split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}
+const APP_FILES = [['app.js', /APP_VERSION = '([\d.]+)'/], ['style.css', /app-version: ([\d.]+)/], ['index.html', /name="app-version" content="([\d.]+)"/]];
+async function fetchUpdate(want) {
+  for (let i = 0; i < 10; i++) {
+    const got = await Promise.all(APP_FILES.map(([f, re]) => fetch(f, { cache: 'reload' }).then(r => (r.ok ? r.text() : '')).then(t => t.match(re)?.[1]).catch(() => null)));
+    if (got[0] && !newer(want, got[0]) && got.every(v => v === got[0])) return true;
+    await sleep(1500);
+  }
+  return false;
+}
+function upState(s) {
+  UP.state = s;
+  if (['more', 'updates'].includes(route().name)) render(true);
+}
+async function checkUpdate(manual) {
+  if (UP.busy) return;
+  UP.busy = true;
+  const began = Date.now();
+  upState('checking');
   try {
     const r = await fetch('version.json?_=' + Date.now(), { cache: 'no-store' });
-    const v = r.ok ? await r.json() : null;
-    if (v && v.shell > APK && v.apk) { UPDATE = v; render(); }
-  } catch { /* offline: try next time */ }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const v = await r.json();
+    UP.info = v; UP.at = Date.now();
+    if (APK && v.shell > APK && v.apk) UPDATE = v;
+    if (!newer(v.app, APP_VERSION)) { upState('latest'); if (manual) toast(`You have the latest version (${APP_VERSION}).`, 'ok'); return; }
+    upState('loading');
+    if (!await fetchUpdate(v.app)) { upState('late'); if (manual) toast(`Version ${v.app} is still being published. Try again in a few minutes.`); return; }
+    // Restart by itself only when nobody is using the screen, and only once per version.
+    let tried = null;
+    try { tried = sessionStorage.getItem('pt_tried'); sessionStorage.setItem('pt_tried', v.app); } catch { tried = v.app; }
+    if (manual || (tried !== v.app && UP.touched < began && !sheetOpen && route().name !== 'settings')) { location.reload(); return; }
+    UP.state = 'ready';
+    render(true);
+  } catch {
+    upState('offline');
+    if (manual) toast('Could not check for updates. Check your internet connection.', 'bad');
+  } finally { UP.busy = false; }
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - UP.at > 5 * 60e3) checkUpdate();
+});
+setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - UP.at > 30 * 60e3) checkUpdate(); }, 60e3);
 function updateBanner() {
-  return UPDATE ? `<a class="banner info" style="display:block" href="${esc(safeUrl(UPDATE.apk))}"><b>App update available.</b> Tap to download it, uninstall this version, then install the new one.</a>` : '';
+  const app = UP.state === 'ready' ? `<div class="banner info row2"><span><b>Version ${esc(UP.info.app)} is ready.</b></span><button class="btn tiny" data-act="applyupdate">Update now</button></div>` : '';
+  return app + (UPDATE ? `<a class="banner info" style="display:block" href="${esc(safeUrl(UPDATE.apk))}"><b>New Android app available.</b> Tap to download it, uninstall this version, then install the new one.</a>` : '');
 }
+function newVersionBanner() {
+  if (LS.get('seenVersion', '') === APP_VERSION) return '';
+  return `<div class="banner info row2"><span><b>Updated to version ${APP_VERSION}</b></span><span class="btnrow"><a class="btn tiny" href="#/updates">What’s new</a><button class="btn tiny" data-act="seenversion" aria-label="Dismiss">✕</button></span></div>`;
+}
+function updateCard() {
+  const text = { checking: 'Checking for updates…', loading: `Getting version ${esc(UP.info?.app || '')}…`, ready: `Version ${esc(UP.info?.app || '')} is ready`, offline: 'Could not check. No connection?',
+    late: `Version ${esc(UP.info?.app || '')} is still being published. Try again in a few minutes.`, latest: `Up to date · checked ${whenIn(new Date(UP.at).toISOString())}` }[UP.state] || 'Updates install by themselves';
+  const wait = UP.state === 'checking' || UP.state === 'loading';
+  return `<section class="card"><div class="k-lab">Version</div><div class="ver">${APP_VERSION}</div><div class="note" aria-live="polite">${text}</div>
+    <button class="btn small wide" data-act="${UP.state === 'ready' ? 'applyupdate' : 'checkupdate'}" ${wait ? 'disabled' : ''}>${UP.state === 'ready' ? 'Update now' : wait ? 'Please wait…' : 'Check for updates'}</button></section>`;
+}
+V.updates = {
+  title: 'App updates',
+  detail: true,
+  html() {
+    const log = UP.info?.log || [];
+    return updateCard() + `<section class="card"><h3>What’s new</h3>${log.length ? log.map(e => `<div class="log"><div class="row2"><b>${esc(e.v)}${e.v === APP_VERSION ? ' <span class="chip info">This version</span>' : ''}</b><span class="muted small">${dayLabel(e.date)}</span></div>
+      <ul>${(e.notes || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`).join('') : '<div class="note">The list appears once the app has checked for updates.</div>'}</section>`;
+  },
+  mount() { LS.set('seenVersion', APP_VERSION); },
+};
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (route().name === 'watchlist' || route().name === 'more') render(); });
 const standalone = () => matchMedia('(display-mode: standalone)').matches;
@@ -1306,15 +1382,16 @@ V.more = {
     const rep = D.news?.report;
     const ico = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
     const item = (href, icon, t, s, ext) => `<a href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${ico(icon)}<div><div class="t">${t}</div><div class="s">${s}</div></div></a>`;
-    return updateBanner() + installCard() + `<section class="card flush menu">
+    return updateBanner() + installCard() + updateCard() + `<section class="card flush menu">
+      ${item('#/updates', '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/>', 'What’s new', 'Every version and what changed in it')}
       ${item('#/news', '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>', 'Market news', D.news ? `${(D.news.top || []).length} top stories · ${when(D.news.generated)}` : 'After the 7:37 am scan')}
       ${rep ? item(reportHref(rep), '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>', 'Today’s Word report', 'The morning news report as a .docx file', true) : ''}
       ${item('#/review', '<path d="M4 4h16v16H4z"/><path d="M8 15l3-3 2 2 3-4"/>', 'Review', 'What went wrong, why, and what to improve')}
       ${item('#/guide', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>', 'Guide', 'How signals, Jarvis, Ultron and Friday work')}
       ${item('#/settings', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>', 'Settings', 'Theme, refresh and the optional GitHub token')}
-      ${item('#/status', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'Engine status', D.meta ? 'Last run ' + when(D.meta.updated) : 'Not run yet')}
+      ${item('#/status', '<path d="M3 12h4l3-8 4 16 3-8h4"/>', 'Engine status', D.meta ? 'Last run ' + whenIn(D.meta.updated) : 'Not run yet')}
       ${item(`https://github.com/${S.owner}/${S.repo}/tree/${S.branch}`, '<path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.4 5.8 2.7 5.8 2.7a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>', 'Code and data on GitHub', `${esc(S.owner)}/${esc(S.repo)} · ${esc(S.branch)} branch`, true)}
-    </section><div class="note" style="text-align:center">Paper Trader ${APP_VERSION} · paper money only · not investment advice</div>`;
+    </section><div class="note" style="text-align:center">Paper money only. Not investment advice.</div>`;
   },
 };
 
@@ -1325,7 +1402,7 @@ V.news = {
     const n = D.news;
     if (!n) return '<div class="card empty">No news yet. The scan runs at 7:37 am on weekdays.</div>';
     const by = Object.entries(n.by_symbol || {}).sort((a, b) => a[0].localeCompare(b[0]));
-    return `<div class="note" style="margin:0 4px 8px">Scanned ${when(n.generated)}${n.report ? ` · <a class="lnk" href="${esc(reportHref(n.report))}" target="_blank" rel="noopener"><b>Word report</b></a>` : ''}</div>
+    return `<div class="note" style="margin:0 4px 8px">Scanned ${whenIn(n.generated)}${n.report ? ` · <a class="lnk" href="${esc(reportHref(n.report))}" target="_blank" rel="noopener"><b>Word report</b></a>` : ''}</div>
       <section class="card"><h3>Top stories</h3>${(n.top || []).length ? n.top.map(newsItem).join('') : '<div class="note">Nothing important in the last scan.</div>'}</section>
       ${by.length ? `<section class="card flush">${by.map(([s, arr]) => `<details><summary><span>${esc(s)} <span class="muted small">${arr.length}</span></span></summary><div style="padding:0 14px 6px">${arr.map(newsItem).join('')}</div></details>`).join('')}</section>` : ''}
       ${(n.notes || []).length ? `<div class="note" style="margin:6px 4px">${n.notes.map(pretty).join('<br>')}</div>` : ''}`;
@@ -1341,7 +1418,7 @@ V.status = {
     const lab = { morning: 'Morning news (7:37 am)', intraday: 'Prices, fills, stops (every 30 min)', eod: 'End of day: candles, signals, bot (4:17 pm)', orders: 'Orders from the app', init: 'First run' };
     return `<section class="card"><h3>Last runs</h3><table class="stats">${Object.keys(lab).filter(k => runs[k]).map(k => `<tr><td>${lab[k]}</td><td class="n">${when(runs[k])}</td></tr>`).join('') || '<tr><td>No runs yet</td></tr>'}</table>
         ${m ? `<div class="note" style="margin-top:8px">Data loaded ${ago(new Date(D.loadedAt).toISOString())}${S.token ? ' straight from GitHub' : APK ? ' from GitHub (can lag up to 5 minutes)' : ' from the website copy (can lag by about a minute)'}.</div>` : ''}</section>
-      ${m?.news_check ? `<section class="card"><h3>News check</h3><div class="note">Last check ${when(m.news_check.time)}: ${m.news_check.checked} stock(s), ${m.news_check.flags} action(s)${(m.news_check.failed || []).length ? '; could not check ' + m.news_check.failed.map(esc).join(', ') : ''}.</div></section>` : ''}
+      ${m?.news_check ? `<section class="card"><h3>News check</h3><div class="note">Last check ${whenIn(m.news_check.time)}: ${m.news_check.checked} stock(s), ${m.news_check.flags} action(s)${(m.news_check.failed || []).length ? '; could not check ' + m.news_check.failed.map(esc).join(', ') : ''}.</div></section>` : ''}
       ${(m?.notes || []).length ? `<section class="card"><h3>Notes from the last run</h3><div class="note">${m.notes.map(x => pretty(x)).join('<br><br>')}</div></section>` : ''}
       ${D.tokenProblem ? `<div class="banner bad">${esc(D.tokenProblem)}</div>` : ''}
       <section class="card prose"><h3>Schedule (Mon–Fri, IST)</h3><ul><li>7:37 am: outside calls and Karen’s orders, news scan and the Word report</li><li>9:37 am to 3:37 pm, every 30 minutes: prices, order fills, stop-losses</li><li>4:17 pm: daily candles, indicators, new signals, the bot’s orders for tomorrow</li><li>Any time you send an order: the order run starts within about a minute</li></ul>
@@ -1565,7 +1642,7 @@ function toast(msg, kind = '') {
 function applyTheme() {
   if (S.theme === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = S.theme;
   const dark = S.theme === 'dark' || (S.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  $('meta[name="theme-color"]').setAttribute('content', dark ? '#161a22' : '#ffffff');
+  $('meta[name="theme-color"]').setAttribute('content', dark ? '#0f1218' : '#f4f5f7');
   if (route().name === 'stock' && D.bars[route().arg]) drawPriceChart(route().arg);
   if (route().name === 'portfolio') drawCompare();
 }
@@ -1573,7 +1650,10 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 
 /* ---------------------------------------------------------------- actions */
 const ACTIONS = {
-  refresh: () => loadAll(true),
+  refresh: () => { loadAll(true); if (Date.now() - UP.at > 60e3) checkUpdate(); },
+  checkupdate: () => checkUpdate(true),
+  applyupdate: () => location.reload(),
+  seenversion: () => { LS.set('seenVersion', APP_VERSION); render(true); },
   back: () => { if (history.length > 1) history.back(); else location.hash = '#/today'; },
   rv: el => { UI.rv = el.dataset.v; UI.rvi = 0; render(); },
   rvm: el => { UI.rvm = el.dataset.v; render(true); },
@@ -1582,7 +1662,7 @@ const ACTIONS = {
   rvi: el => { UI.rvi = Math.max(0, UI.rvi + +el.dataset.v); render(); },
   day: el => { const n = (D.daily?.days || []).length; UI.day = Math.max(0, Math.min(n - 1, UI.day + +el.dataset.v)); render(); },
   wl: el => { UI.wl = el.dataset.v; LS.set('wl', UI.wl); render(); },
-  acct: el => { UI.acct = el.dataset.v; LS.set('acct', UI.acct); if (el.dataset.go) location.hash = '#/portfolio'; else render(); },
+  acct: el => { UI.acct = el.dataset.v; UI.otab = null; LS.set('acct', UI.acct); if (el.dataset.go) location.hash = '#/portfolio'; else render(); },
   otab: el => { UI.otab = el.dataset.v; render(); },
   range: el => { UI.range = el.dataset.v; LS.set('range', UI.range); $$('[data-act="range"]').forEach(b => b.classList.toggle('on', b === el)); drawPriceChart(route().arg); },
   ticket: () => {},   // manual trading was removed in 2.0
@@ -1665,19 +1745,23 @@ function render(soft) {
   const detail = !!v.detail;
   document.body.classList.toggle('detail', detail);
   $('#back').classList.toggle('hide', !detail);
+  $('#morebtn').classList.toggle('hide', detail || r.name === 'more');
   const title = typeof v.title === 'function' ? v.title(r.arg) : v.title;
   $('#title').innerHTML = esc(title) + (r.name === 'watchlist' && D.quotes?.updated ? `<small>${when(D.quotes.updated)}</small>` : '');
   $$('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === r.name));
   const open = marketOpenNow();
   $('#mkt').classList.toggle('open', open);
   $('#mkt span').textContent = open ? 'Market open' : 'Closed';
-  const nb = (D.signals?.buy || []).length;
+  const nb = new Set((D.signals?.buy || []).map(b => b.symbol)).size;
   $('#sigdot').textContent = nb; $('#sigdot').classList.toggle('hide', !nb);
   const np = PKEYS.reduce((n, k) => n + (D.acc[k]?.orders || []).filter(o => o.status === 'open').length, 0);
   $('#orddot').textContent = np; $('#orddot').classList.toggle('hide', !np);
   if (soft && v.soft && location.hash === lastHash && v.soft()) return;
   const keepY = soft && location.hash === lastHash ? scrollY : null;
+  const opened = keepY != null ? $$('#view details').map(d => d.open) : [];
   $('#view').innerHTML = v.html(r.arg);
+  const folds = $$('#view details');
+  if (folds.length === opened.length) folds.forEach((d, i) => { d.open = opened[i]; });
   if (v.mount) v.mount(r.arg);
   if (keepY != null) scrollTo(0, keepY);
   lastHash = location.hash;

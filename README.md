@@ -42,6 +42,18 @@ run happened, and starts it again if not. The orders workflow restarts the clock
 - `docs/` - the installable web app; `docs/data/` - everything the engine writes
 - `orders/inbox/` - order files from the app, deleted once processed
 
+## App versions
+
+Every change to the app, even a small patch, gets a new version number:
+
+```
+python3 .github/scripts/app_version.py 3.3.1 "What changed, in plain words"
+```
+
+This writes the number into `docs/app.js`, `docs/style.css`, `docs/index.html` and `docs/version.json`; the notes appear in
+the app under More > What's new. The app compares itself with `version.json` when it opens, and installs a newer version
+only once all three files carry it. The workflow `app-version.yml` fails if the app changed without a new number.
+
 ## Run locally
 
 ```
