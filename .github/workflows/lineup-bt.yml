@@ -1,21 +1,23 @@
 name: Paper trader line-up test
 
-# Tests the redesigned bot line-up on past daily candles (engine/lineup_bt.py). It only reads prices and keeps
-# its output as a build artifact: it does not touch the running bots, their accounts or the app.
+# Tests the redesigned bot line-up on past daily candles (engine/lineup_bt.py) and saves the numbers in lineup-test/
+# on this branch only. It does not touch the running bots, their accounts or the app.
+# The candles were downloaded on 22 Dec 2026 by an earlier run (engine/lineup_data.py) and are reused.
 on:
   push:
     branches: [claude/project-thread-p9n1i2]
-    paths: [engine/lineup_data.py, .github/workflows/lineup-bt.yml]
+    paths: [engine/lineup_bt.py, .github/workflows/lineup-bt.yml]
 
 permissions:
-  contents: read
+  contents: write
+  actions: read
 
 concurrency:
   group: paper-trader-lineup
   cancel-in-progress: true
 
 jobs:
-  data:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -24,9 +26,22 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements.txt
-      - run: python -m engine.lineup_data candles.json.gz 10y
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: candles
-          path: candles.json.gz
-          retention-days: 14
+          run-id: 51045223925
+          github-token: ${{ github.token }}
+      - name: Run both stock lists side by side
+        run: |
+          mkdir -p lineup-test
+          python -m engine.lineup_bt candles.json.gz lineup-test/watchlist.json.gz watchlist 40 2 & a=$!
+          python -m engine.lineup_bt candles.json.gz lineup-test/nifty500.json.gz nifty500 40 2 & b=$!
+          wait $a; wait $b
+      - name: Save the numbers
+        run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lineup-test
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Line-up test numbers [skip ci]"
+          git push -q origin HEAD:${GITHUB_REF_NAME}
