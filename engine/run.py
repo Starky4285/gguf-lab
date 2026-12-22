@@ -21,6 +21,7 @@ from . import karen as karen_bot
 from . import daily
 from . import newscheck
 from . import review
+from . import study
 from . import universe
 from . import vision as vis_bot
 from .config import (MARKET_FILTER_EMA, ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
@@ -571,10 +572,33 @@ def run_eod(init=False):
                                              "wider_list": len(uni.get("stocks") or []), "source": uni.get("source")},
                                  "market": {"ok": market_ok, "note": market_note}})
     collect_calls(stocks, notes)
+    if sig_date and live_day <= sig_date:
+        try:                                            # last: headlines take a minute, and nothing depends on it
+            build_study(log, books, sig_date, stocks, {sym: complete(data[tk]["bars"]) for sym, tk in tickers.items() if tk in data}, bench_bars, analyses)
+        except Exception as e:                          # noqa: BLE001
+            notes.append(f"Self-study failed: {str(e)[:150]}")
     write_meta("init" if init else "eod", notes)
     log(f"EOD done: {len(analyses)} analysed, Jarvis cash Rs {bot.a['cash']:,.0f}, positions {len(bot.a['positions'])}; "
         f"Ultron positions {len(every.a['positions'])}; Friday value Rs {friday.a.get('value', friday.a['cash']):,.0f}, "
         f"plan {(friday.a.get('plan') or {}).get('symbol') or 'none'}")
+
+
+def build_study(log, books=None, day=None, stocks=None, bars=None, bench=None, analyses=None):
+    """The self-study part of the review (engine/study.py). Without arguments it reads fresh prices itself
+    and writes only study.json, which is how a preview is made."""
+    if books is None:
+        stocks = all_stocks()
+        tickers, data, _ = fetch(stocks, HISTORY_RANGE)
+        bars = {sym: complete(data[tk]["bars"]) for sym, tk in tickers.items() if tk in data}
+        bench = complete(data[BENCHMARK]["bars"])
+        day = bench[-1][0]
+        analyses = {sym: a for sym, b in bars.items() if universe.qualified(b) for a in [analyse(sym, b)] if a}
+        books = [Book(k) for k in review.BOTS]
+    accounts = {b.key: b.a for b in books if b.key in review.BOTS}
+    ranks = {sym: k + 1 for k, (_, sym) in enumerate(vis_bot.rank(bars, analyses))}
+    out = study.build(accounts, day, stocks, bars, bench, load(DATA / "calls.json", {}).get("calls") or [],
+                      load(DATA / "signals.json", {}).get("history") or [], ranks)
+    log(f"Self-study for {day}: {out['stocks']} stocks, {len(out['weeks'])} week(s)")
 
 
 def run_intraday():

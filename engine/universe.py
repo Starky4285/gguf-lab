@@ -48,12 +48,30 @@ def refresh(max_age_days=7, fetch=None) -> dict:
                     rows.append({"symbol": sym, "name": short_name(r.get("company name") or sym),
                                  "industry": r.get("industry") or ""})
             if len(rows) >= 300:
-                new = {"updated": stamp(), "source": name, "stocks": sorted(rows, key=lambda x: x["symbol"])}
+                new = {**old, "updated": stamp(), "source": name, "stocks": sorted(rows, key=lambda x: x["symbol"])}
                 save(FILE, new)
                 return new
         except Exception as e:                         # noqa: BLE001 - keep the saved list
             print(f"Universe: {url} not reachable: {e}", flush=True)
     return old
+
+
+def nifty50(max_age_days=7, fetch=None) -> set:
+    """NSE symbols of the NIFTY 50, re-read once a week and kept in the same file. Empty if never reached."""
+    old = load(FILE, {})
+    box = old.get("nifty50") or {}
+    if box.get("symbols") and now() - parse(box["updated"]) < dt.timedelta(days=max_age_days):
+        return set(box["symbols"])
+    for _, url in SOURCES:
+        try:
+            text = (fetch or nf.http_get)(url.replace("nifty500list", "nifty50list"), tries=2).decode("utf-8-sig")
+            syms = [r[2].strip() for r in csv.reader(io.StringIO(text)) if len(r) >= 5 and r[3].strip() == "EQ"]
+            if 45 <= len(syms) <= 55:
+                save(FILE, {**old, "nifty50": {"updated": stamp(), "symbols": sorted(syms)}})
+                return set(syms)
+        except Exception as e:                         # noqa: BLE001 - keep the saved list
+            print(f"NIFTY 50: {url} not reachable: {e}", flush=True)
+    return set(box.get("symbols") or [])
 
 
 def extra_stocks(watchlist: list) -> list:
