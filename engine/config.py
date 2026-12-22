@@ -85,6 +85,19 @@ FRIDAY_EXIT = dt.time(15, 15)             # hard close
 # News check (engine/newscheck.py): skip buys and sell holdings on red-flag headlines
 NEWS_CHECK = True
 
+# Self-correction (engine/correct.py): what a bot changes by itself when it keeps losing
+SELF_CORRECT = True
+CORRECT_STREAK = 5                        # losing trades in a row that start a correction
+CORRECT_DROP = 0.05                       # or a fall of 5% from the account's high
+CORRECT_SIZE = 0.5                        # new buys at half size while the brake is on
+CORRECT_WAIT = 20                         # sessions: longest brake, and how often a fix is judged
+CORRECT_WINDOW = 250                      # sessions of past candles a fix is checked on
+CORRECT_MATCH = 3                         # of the last 10 losing trades, how many must share the mistake
+CORRECT_EDGE = 0.2                        # a fix must add at least this many % a trade in the replay
+CORRECT_MIN_TRADES = 40                   # with at least this many trades in it
+CORRECT_MAX_FIXES = 2
+CORRECT_BAN = 60                          # sessions before an undone fix may be tried again
+
 INDICES = {"NIFTY 50": "^NSEI", "SENSEX": "^BSESN", "NIFTY BANK": "^NSEBANK"}
 BENCHMARK = "^NSEI"
 REPORT_KEEP_DAYS = 45

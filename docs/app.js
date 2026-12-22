@@ -2,7 +2,7 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '3.3.1';                       // set by .github/scripts/app_version.py, together with version.json
+const APP_VERSION = '3.4.0';                       // set by .github/scripts/app_version.py, together with version.json
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -87,7 +87,7 @@ function marketOpenNow() {
 }
 
 /* ---------------------------------------------------------------- data */
-const D = { meta: null, daily: null, review: null, study: null, past: null, studyFor: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null, karen: null }, calls: null, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
+const D = { meta: null, daily: null, review: null, corrections: null, study: null, past: null, studyFor: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null, karen: null }, calls: null, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
 const UI = { acct: ['bot', 'every', 'friday', 'vision', 'karen'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'mine'), sort: LS.get('sort', 'list'), q: '', otab: null, day: 0, rv: 'day', rvi: 0, rvm: 'bots', mv: { g: 'all', p: 'day', l: 'moves', open: null }, range: LS.get('range', '3M'), loading: false, scroll: {} };
 let pending = LS.get('pending', []);
 const savePending = () => LS.set('pending', pending);
@@ -127,7 +127,7 @@ async function loadAll(force) {
     D.meta = meta;
     D.error = null;
     if (changed) {
-      const files = { daily: 'daily.json', review: 'review.json', quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json', every: 'accounts/every.json', friday: 'accounts/friday.json', vision: 'accounts/vision.json', karen: 'accounts/karen.json', calls: 'calls.json' };
+      const files = { daily: 'daily.json', review: 'review.json', corrections: 'corrections.json', quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json', every: 'accounts/every.json', friday: 'accounts/friday.json', vision: 'accounts/vision.json', karen: 'accounts/karen.json', calls: 'calls.json' };
       if (!D.watchlist || force) files.watchlist = 'watchlist.json';
       const keys = Object.keys(files);
       const res = await Promise.all(keys.map(k => getJSON(files[k]).catch(e => { console.warn(e); return undefined; })));
@@ -670,7 +670,7 @@ function botCard(b) {
   }
   const st = b.stats || {}, v = b.verdict;
   const pill = v === 'ahead' ? `<span class="pill good">Ahead of NIFTY ${pct(b.vs_nifty, 1)}</span>` : v === 'behind' ? `<span class="pill bad">Behind NIFTY ${pct(b.vs_nifty, 1)}</span>` : `<span class="pill">${v === 'idle' ? 'No trades yet' : 'New'}</span>`;
-  const pts = b.points || [], isWarn = p => /^Warning|only .* above its stop/.test(p), next = pts.find(p => p.startsWith('Next session: '));
+  const pts = b.points || [], isWarn = p => /^Warning|^Self-correction|only .* above its stop/.test(p), next = pts.find(p => p.startsWith('Next session: '));
   const warns = pts.filter(isWarn), rest = pts.filter(p => !isWarn(p) && p !== next);
   const tr = (b.trades || []).map(t => `<a class="td-tr" href="#/stock/${enc(t.symbol)}"><span class="chip ${t.side === 'BUY' ? 'buy' : 'sell'}">${t.side}</span><span class="m"><b>${esc(t.symbol)}</b>
       <span class="muted small">${t.qty} × ${rs(t.price)}${t.time ? ' · ' + fmtHM.format(new Date(t.time)) : ''}</span></span>${t.pnl != null ? `<span class="r ${tone(t.pnl)}">${srs(t.pnl, 0)}<small>${pct(t.pnl_pct, 1)}</small></span>` : ''}</a>`).join('');
@@ -733,6 +733,21 @@ function rvTrade(t) {
     <div class="rv-tags">${(t.tags || []).map(g => `<span class="chip ${['tight', 'early', 'never', 'gaveback', 'fast', 'overheated', 'extended', 'gap', 'market'].includes(g) ? 'warn' : 'buy'}">${esc(D.review?.tags?.[g] || g)}</span>`).join('')}</div>
     <div class="o-sub">${pretty(t.verdict || '')}</div>
     ${ab ? `<div class="o-sub2">At the buy: RSI ${num(ab.rsi, 0)} · ${pct(ab.above_ema20_pct, 1)} vs 20-day EMA · volume ${num(ab.vol_x, 1)}× · open ${pct(ab.gap_pct, 1)} vs signal close${t.reason ? ' · sold: ' + pretty(t.reason) : ''}</div>` : ''}</a>`;
+}
+/* Self-correction: what a losing bot changed by itself (engine/correct.py) */
+const FIX_TYPE = { correct: ['Corrected', 'warn'], undo: ['Undone', 'sell'], keep: ['Kept', 'buy'], release: ['Full size', 'buy'] };
+function correctionCard() {
+  const C = D.corrections;
+  if (!C?.bots) return '';
+  const rows = PKEYS.map(k => [k, C.bots[k]]).filter(([, b]) => b);
+  const item = e => { const [t, c] = e.type === 'correct' && !e.opt && C.bots[e.account]?.mode === 'fix' ? ['No change', ''] : FIX_TYPE[e.type] || ['', '']; return `<div class="ev"><div class="row2"><span class="chip ${c}">${t}</span><span class="muted small">${dayLabel(e.date)}</span></div><div class="o-sub">${pretty(e.text)}</div></div>`; };
+  const log = C.log || [];
+  return `<section class="card"><h3>Self-correction</h3><div class="note">After 5 losses in a row, or a 5% fall from its high, a bot corrects itself.</div>
+    <ul class="td-pts">${rows.map(([k, b]) => `<li><b>${esc(PNAME(k))}</b>: ${pretty(b.status || 'Normal rules.')}</li>`).join('')}<li><b>Vision</b>: left alone. In past prices, cutting it back after a fall cost more than it saved.</li></ul>
+    ${log.length ? log.slice(0, 3).map(item).join('') : '<div class="note" style="margin-top:8px">No corrections so far.</div>'}
+    ${log.length > 3 ? `<details class="fold"><summary>Earlier corrections</summary>${log.slice(3, 40).map(item).join('')}</details>` : ''}
+    <details class="fold"><summary>How it works</summary><ul class="td-pts"><li>Jarvis and Ultron change one rule, picked from a fixed list. The change must match what their losing trades had in common, and must have done better on the last year of prices.</li>
+      <li>Every 20 sessions the change is checked again. If the bot would have done better without it, it is undone.</li><li>Karen and Friday buy at half size until two trades win, or for 20 sessions. Their trades cannot be replayed on past prices.</li><li>Only new buys are affected.</li></ul></details></section>`;
 }
 /* ---------------------------------------------------------------- market study: what moved, why, and what usually comes next */
 const MV_PERIODS = [['day', 'Today'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']];
@@ -822,8 +837,8 @@ V.review = {
     return top + `<div class="seg small" style="margin-bottom:10px">${kinds.map(([k, t]) => `<button class="${UI.rv === k ? 'on' : ''}" data-act="rv" data-v="${k}">${t}</button>`).join('')}</div>
       ${P ? `<section class="card hero"><div class="row2"><button class="h-nav" data-act="rvi" data-v="1" ${UI.rvi >= list.length - 1 ? 'disabled' : ''} aria-label="Earlier">‹</button>
           <div class="h-date">${label}<small>NIFTY ${pct(P.nifty_pct)}</small></div><button class="h-nav" data-act="rvi" data-v="-1" ${UI.rvi <= 0 ? 'disabled' : ''} aria-label="Later">›</button></div>
-        <div class="h-sub">${UI.rv === 'day' ? 'Suggestions appear in the week and month reviews, once a mistake has repeated at least 3 times.' : 'A suggestion appears only when the same mistake has shown up at least 3 times. Nothing changes by itself: test a suggestion before changing a rule.'}</div></section>
-        ${P.bots.map(rvBot).join('')}` : '<div class="card empty">No review for this period yet.</div>'}
+        <div class="h-sub">${UI.rv === 'day' ? 'Suggestions appear in the week and month reviews, once a mistake has repeated at least 3 times.' : 'A suggestion appears only when the same mistake has shown up at least 3 times. These are ideas to test. What the bots change themselves is under Self-correction.'}</div></section>
+        ${correctionCard()}${P.bots.map(rvBot).join('')}` : '<div class="card empty">No review for this period yet.</div>'}
       <section class="card flush"><h3>Trade post-mortems (${shown.length})</h3>${shown.length ? shown.map(rvTrade).join('') : '<div class="empty">No closed trades in this period.</div>'}</section>`;
   },
   mount() { if (UI.rvm === 'market') loadStudy(); },

@@ -16,6 +16,7 @@ import traceback
 
 from . import news_finder as nf
 from . import calls as outside
+from . import correct
 from . import friday as fri
 from . import karen as karen_bot
 from . import daily
@@ -70,6 +71,11 @@ def all_stocks():
     for sym in sorted(active_symbols() - known):        # still held after it left the wider list
         stocks.append(nf.Stock(sym, "NSE", [universe.TAG], "stock", "", sym + ".NS", "No longer in the NIFTY 500"))
     return stocks
+
+
+def may_buy(own, a, b) -> bool:
+    """Is this signal allowed by the rule changes a bot made itself (engine/correct.py)?"""
+    return correct.allowed(own, b["rule"], a["rsi"], 100 * (a["close"] / a["ema20"] - 1) if a["ema20"] else None)
 
 
 def active_symbols() -> set:
@@ -388,6 +394,21 @@ def run_eod(init=False):
         for book in books:
             process_open_orders(book, q_sd, sd)
             check_stops(book, q_sd, sd)
+    bars_now = {sym: complete(data[tk]["bars"]) for sym, tk in tickers.items() if tk in data}
+    watch_syms = {s.symbol for s in stocks if not universe.is_extra(s)}
+
+    def self_correct(which, prices):
+        """Losing bots change something by themselves (engine/correct.py), before today's orders are made."""
+        try:
+            for b in which:
+                b.mark(prices)
+            days = [d for d in trading_days if d <= sig_date]
+            for e in correct.run(which, days, bars_now, watch_syms, bench_bars):
+                notes.append(e["text"])
+                log("Self-correction: " + e["text"])
+        except Exception as e:                          # noqa: BLE001 - never stop the bots
+            notes.append(f"Self-correction failed: {str(e)[:150]}")
+
     # The very first run only sets up data. If it happens while the market is open, the bot waits for
     # the next close instead of buying old signals at a mid-session price.
     first = init or not prev
@@ -404,6 +425,7 @@ def run_eod(init=False):
             for sym, pos in book.a["positions"].items():
                 opened = parse(pos["opened"]).date().isoformat()
                 pos["days"] = sum(1 for d in trading_days if opened < d <= sig_date)
+        self_correct((bot, every, karen), quotes)
         # exits: the same rules for both bots
         for book in (bot, every):
             for sym, pos in list(book.a["positions"].items()):
@@ -419,6 +441,7 @@ def run_eod(init=False):
             if pos["days"] >= KAREN_HOLD_DAYS and not any(o["symbol"] == sym and o["side"] == "SELL" for o in karen.open_orders()):
                 karen.add_order(sym, "SELL", qty=pos["qty"], source="bot", note=f"Time exit after {pos['days']} sessions")
         # bot entries
+        own = correct.live("bot")                       # rule changes the bot made itself
         pending = [o for o in bot.open_orders() if o["side"] == "BUY"]
         # A holding with a sale queued leaves at the same open the new buys fill at (sales are older
         # orders, so they fill first): its slot is free, and most of its value counts as cash.
@@ -430,7 +453,7 @@ def run_eod(init=False):
             a = analyses.get(sym)
             if a:
                 free_cash += 0.95 * a["close"] * bot.a["positions"][sym]["qty"]
-        cands = sorted(((sym, b) for sym, a in analyses.items() for b in a["buy"]),
+        cands = sorted(((sym, b) for sym, a in analyses.items() for b in a["buy"] if may_buy(own, a, b)),
                        key=lambda x: (RULE_ORDER[x[1]["rule"]], -(analyses[x[0]]["vol_x"] or 0))) if market_ok else []
         taken, pricey = set(), []
         for sym, b in cands:
@@ -452,7 +475,7 @@ def run_eod(init=False):
                     continue
             a = analyses[sym]
             bot.add_order(sym, "BUY", amount=BOT_TRADE_AMOUNT, source="bot", rule=b["rule"],
-                          stop_atr=r2(STOP_ATR_MULT * a["atr"]) if a["atr"] else None,
+                          stop_atr=r2(own["stop_atr"] * a["atr"]) if a["atr"] else None,
                           note=f"{b['rule']} signal on {a['date']}")
             taken.add(sym)
             slots -= 1
@@ -464,7 +487,8 @@ def run_eod(init=False):
     # Ultron (every-signal bot): buys every signal (same news check), no limit on stocks or money. It keeps its
     # own record of which session's signals it has acted on, so it starts with the latest signals.
     if sig_date and sig_date > (every.a.get("signals_done") or "") and not (first and market_hours()):
-        cands = sorted(((sym, b) for sym, a in analyses.items() for b in a["buy"]),
+        own = correct.live("every")
+        cands = sorted(((sym, b) for sym, a in analyses.items() for b in a["buy"] if may_buy(own, a, b)),
                        key=lambda x: (RULE_ORDER[x[1]["rule"]], -(analyses[x[0]]["vol_x"] or 0))) if market_ok else []
         placed = 0
         for sym, b in cands:
@@ -481,7 +505,7 @@ def run_eod(init=False):
                     continue
             a = analyses[sym]
             every.add_order(sym, "BUY", amount=EVERY_TRADE_AMOUNT, source="bot", rule=b["rule"],
-                            stop_atr=r2(STOP_ATR_MULT * a["atr"]) if a["atr"] else None,
+                            stop_atr=r2(own["stop_atr"] * a["atr"]) if a["atr"] else None,
                             note=f"{b['rule']} signal on {a['date']}")
             placed += 1
         every.a["signals_done"] = sig_date
@@ -509,6 +533,8 @@ def run_eod(init=False):
                 friday.cancel(o["id"], "Not traded that day")
                 if friday.a.get("plan") and friday.a["plan"].get("order") == o["id"]:
                     friday.a["plan"]["status"] = "skipped"
+            if new_session:
+                self_correct((friday,), {})
             fri.plan_next(friday, sig_date, analyses, data, tickers, stock_by, news_flags, quotes)
     books = (bot, mine, every, vision, karen, friday)
 

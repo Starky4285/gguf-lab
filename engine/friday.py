@@ -35,6 +35,7 @@ from . import news_finder as nf
 from .config import (DATA, FRIDAY_BREAKEVEN_AT, FRIDAY_ENTRY_UNTIL, FRIDAY_EXIT, FRIDAY_LOSS_STREAK,
                      FRIDAY_MIN_SCORE, FRIDAY_MIN_TURNOVER, FRIDAY_NIFTY_GAP, FRIDAY_OR_END, FRIDAY_STOP,
                      FRIDAY_TARGET, FRIDAY_VIX_JUMP, FRIDAY_VIX_MAX, FRIDAY_WEEK_LOSS, IST, MARKET_OPEN)
+from .correct import live
 from .paper import Book
 from .util import load, now, parse, r2, save, stamp
 
@@ -362,7 +363,7 @@ def step(book, t_now=None, fetch=None, final=False):
             if b[2] > plan["or_high"]:
                 price = max(b[1], plan["or_high"] + 0.05)
                 o = book.find(plan["order"])
-                qty = math.floor(book.a["cash"] / (price * (1 + book.cost)))
+                qty = math.floor(live("friday")["size"] * book.a["cash"] / (price * (1 + book.cost)))
                 if qty < 1:
                     _skip_order(book, plan, "Not enough cash for one share")
                     return True
