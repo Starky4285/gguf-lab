@@ -651,7 +651,7 @@ def lessons(pat, past):
                                             + (f"; {', '.join(recent)}" if v != "unclear" else "") + ")."})
     span = f"{(past.get('from') or '')[:4]}-{(past.get('to') or '')[:4]}"
     if pat["gainers"]:
-        out.append({"k": "info", "t": f"The bots held {pat['had']} of the {pat['gainers']} biggest weekly gainers since the trial began ({pat['weeks']} week(s))."})
+        out.append({"k": "info", "t": f"The bots held {pat['had']} of the {pat['gainers']} biggest weekly gainers since the trial began (weeks so far: {pat['weeks']})."})
     for b in pat["blocks"]:
         if b["key"] not in LOOSER or b["n"] < MIN_BLOCKS or b["weeks"] < 2:
             continue

@@ -735,7 +735,7 @@ function mvRow(r, st) {
   const name = st.names?.[r.s], on = open === key && w, L = st.labels || {};
   const right = `<div class="r"><b>${num(r.c)}</b><span class="${tone(r.p)}">${pct(r.p)}</span></div>`;
   const sub = r.at ? `${l === 'high' ? 'High' : 'Low'} ${num(r.lvl)} on ${pretty(r.at)} · now ${pct(r.off, 1)} from it`
-    : w?.had ? `Held by ${esc(w.had.map(h => h.split(' (')[0]).join(', '))}` : w?.news?.sure ? esc(w.news.cause || 'In the news') : w ? esc(L.blocks?.[w.tag] || 'Tap to see why') : '';
+    : w?.had ? `Held by ${esc(w.had.map(h => h.split(' (')[0]).join(', '))}` : w?.news?.sure ? esc(w.news.title) : w ? esc(L.blocks?.[w.tag] || 'Tap to see why') : '';
   const head = `<div class="mv-l"><b>${esc(r.s)}</b>${name && name !== r.s ? `<span class="muted small"> ${esc(name)}</span>` : ''}<div class="o-sub">${sub}</div></div>${right}`;
   if (!w) return STOCK.has(r.s) ? `<a class="mv" href="#/stock/${enc(r.s)}">${head}</a>` : `<div class="mv">${head}</div>`;
   return `<button class="mv" data-act="mvopen" data-v="${esc(key)}" aria-expanded="${!!on}">${head}</button>${on ? `<div class="mv-why">
@@ -788,11 +788,11 @@ function studyHTML() {
     <section class="card flush">${rows.length ? rows.map(r => mvRow(r, st)).join('') : '<div class="empty">None in this period.</div>'}</section>
     <div class="note" style="margin:-4px 4px 12px">${m.l === 'gain' || m.l === 'lose' ? (m.p === 'year' ? 'Change since a year ago.' : 'Tap a stock to see why it moved. The headline is a likely reason, not a proof.') : `Made a new 52-week ${m.l} in this period. The % is the change over the period.`}</div>
     ${pastCards()}
-    <section class="card"><h3>Setups before big weekly gains</h3><div class="note">${pat.weeks || 0} week(s) since the trial began. "Top 10": how many of the ${pat.gainers || 0} biggest weekly gainers had the setup just before. "Times": every stock that had it, and what share of those rose or fell 5% in the week (any stock: ${pat.stocks ? Math.round(100 * pat.rose / pat.stocks) : '–'}% rose). "Past": points against the average stock over 20 sessions, from the 4-year numbers.</div>
-      <div class="tw"><table class="st"><thead><tr><th>Setup</th><th>Top 10</th><th>Times</th><th>Rose 5%</th><th>Fell 5%</th><th>Past</th></tr></thead><tbody>
+    <section class="card"><h3>Setups before big weekly gains</h3><div class="note">Weeks since the trial began: ${pat.weeks || 0}. "Top 10": how many of the ${pat.gainers || 0} biggest weekly gainers had the setup just before. "Times": every stock that had it, and what share of those rose or fell 5% in the week (any stock: ${pat.stocks ? Math.round(100 * pat.rose / pat.stocks) : '–'}% rose). "Past": points against the average stock over 20 sessions, from the 4-year numbers.</div>
+      <div class="mtw"><table class="mst"><thead><tr><th>Setup</th><th>Top 10</th><th>Times</th><th>Rose 5%</th><th>Fell 5%</th><th>Past</th></tr></thead><tbody>
       ${(pat.setups || []).map(r => `<tr><td>${esc(L.setups?.[r.key] || r.key)}</td><td>${r.top}</td><td>${r.n}</td><td>${Math.round(100 * r.rose / r.n)}%</td><td>${Math.round(100 * r.fell / r.n)}%</td><td>${past(r)}</td></tr>`).join('')}</tbody></table></div></section>
     <section class="card"><h3>What kept the bots out</h3><div class="note">Big weekly gainers no bot had, by the rule that said no. "Past" is what happened when stocks were bought against that rule, in points against the average stock over 20 sessions.</div>
-      <div class="tw"><table class="st"><thead><tr><th>Reason</th><th>Gainers</th><th>Past</th></tr></thead><tbody>${(pat.blocks || []).map(r => `<tr><td>${esc(L.blocks?.[r.key] || r.key)}</td><td>${r.n}</td><td>${past(r)}</td></tr>`).join('')}</tbody></table></div></section>
+      <div class="mtw"><table class="mst"><thead><tr><th>Reason</th><th>Gainers</th><th>Past</th></tr></thead><tbody>${(pat.blocks || []).map(r => `<tr><td>${esc(L.blocks?.[r.key] || r.key)}</td><td>${r.n}</td><td>${past(r)}</td></tr>`).join('')}</tbody></table></div></section>
     ${(st.days || []).length > 1 ? `<section class="card"><h3>Earlier days</h3>${st.days.slice(1).map(d => `<div class="ev"><div class="row2"><b>${dayLabel(d.date)}</b><span class="muted small">${d.up} up · ${d.down} down</span></div>
       ${[...d.gain, ...d.lose].map(x => `<div class="o-sub"><b class="${tone(x.p)}">${esc(x.s)} ${pct(x.p, 1)}</b> ${x.had ? 'A bot had it. ' : ''}${esc(x.news || L.blocks?.[x.tag] || '')}</div>`).join('')}</div>`).join('')}</section>` : ''}`;
 }
