@@ -1,33 +1,33 @@
-import http.cookiejar, urllib.request, urllib.error, datetime as dt, json
+import http.cookiejar, urllib.request, urllib.parse, datetime as dt, json, re, gzip
+from concurrent.futures import ThreadPoolExecutor
 UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36","Accept":"*/*","Accept-Language":"en-US,en;q=0.9"}
 op=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-def get(u,h={},n=1500):
-    try:
-        r=op.open(urllib.request.Request(u,headers={**UA,**h}),timeout=25); b=r.read()
-        if b[:2]==b"\x1f\x8b":
-            import gzip; b=gzip.decompress(b)
-        print("\n###",r.status,len(b),r.headers.get("content-type"),u); print(b[:n].decode("utf-8","replace")); return b
-    except Exception as e:
-        print("\n### FAIL",u,repr(e)[:200])
-d=dt.date.today(); f=d-dt.timedelta(days=7)
+def raw(u,h={}):
+    r=op.open(urllib.request.Request(u,headers={**UA,**h}),timeout=25); b=r.read()
+    return (gzip.decompress(b) if b[:2]==b"\x1f\x8b" else b).decode("utf-8","replace")
+def show(u,n=3000,h={}):
+    try: t=raw(u,h); print("\n### OK",len(t),u); print(t[:n]); return t
+    except Exception as e: print("\n### FAIL",u,repr(e)[:150]); return ""
 A="https://nsearchives.nseindia.com/content/"
-for u in ["equities/bulk.csv","equities/block.csv","RSS/Insider_Trading.xml","RSS/Online_announcements.xml","RSS/Sast_Regulation29.xml","RSS/Sast_Regulation7.xml","RSS/PIT.xml"]: get(A+u)
-get("https://www.nseindia.com/",n=100); get("https://www.nseindia.com/companies-listing/corporate-filings-insider-trading",n=100)
+t=show(A+"RSS/Insider_Trading.xml",6000)
+links=re.findall(r"<link>(https?://[^<]+\.xml)</link>",t)[:3]
+for l in links: show(l,9000)
+t=show(A+"RSS/Sast_Regulation29.xml",2500)
+try: raw("https://www.nseindia.com/companies-listing/corporate-filings-insider-trading")
+except Exception as e: print(e)
 R={"Referer":"https://www.nseindia.com/companies-listing/corporate-filings-insider-trading"}
-q=f"from_date={f:%d-%m-%Y}&to_date={d:%d-%m-%Y}"
-get("https://www.nseindia.com/api/corporates-pit?index=equities&"+q,R)
-get("https://www.nseindia.com/api/historicalOR/bulk-block-short-deals?optionType=bulk_deals&from=%s&to=%s"%(f.strftime("%d-%m-%Y"),d.strftime("%d-%m-%Y")),R)
-B={"Referer":"https://www.bseindia.com/","Origin":"https://www.bseindia.com"}
-get("https://www.bseindia.com/",n=100)
-for u in [f"https://api.bseindia.com/BseIndiaAPI/api/InsiderTrade15/w?fromdt={f:%Y%m%d}&todt={d:%Y%m%d}&scripcode=",
- f"https://api.bseindia.com/BseIndiaAPI/api/Cinsidertrading/w?fromdt={f:%Y%m%d}&todt={d:%Y%m%d}&scripcode=",
- f"https://api.bseindia.com/BseIndiaAPI/api/AnnSubCategoryGetData/w?pageno=1&strCat=Insider+Trading+%2F+SAST&strPrevDate={f:%Y%m%d}&strScrip=&strSearch=P&strToDate={d:%Y%m%d}&strType=C&subcategory=-1",
- f"https://api.bseindia.com/BseIndiaAPI/api/BulkBlockDeal/w?flag=1&fromdt={f:%Y%m%d}&todt={d:%Y%m%d}&scripcode="]: get(u,B)
-get("https://www.bseindia.com/markets/equity/EQReports/bulk_deals.aspx",B)
-get("https://www.bseindia.com/corporates/Insider_Trading_new.aspx",B)
-for u in ["https://trendlyne.com/portfolio/bulk-block-deals/insider-trading-sast/all/","https://www.screener.in/trades/","https://openinsider.in/","https://www.moneycontrol.com/stocks/marketstats/bulk-deals/nse/","https://www.moneycontrol.com/rss/brokeragerecos.xml","https://www.moneycontrol.com/rss/buzzingstocks.xml","https://economictimes.indiatimes.com/markets/stocks/recos/rssfeeds/3053611.cms"]: get(u,n=700)
-import urllib.parse
-for s in ['"target price" (buy OR upgrade OR downgrade) brokerage stock when:2d','(promoter OR promoters) (buys OR bought OR acquires) shares "open market" when:7d','(upgrades OR upgraded OR initiates) (Jefferies OR CLSA OR "Morgan Stanley" OR Nomura OR UBS OR Citi) India stock when:7d','"bulk deal" buys stake when:3d']:
-    b=get("https://news.google.com/rss/search?q="+urllib.parse.quote_plus(s)+"&hl=en-IN&gl=IN&ceid=IN:en",n=0)
-    if b:
-        import re; print("\n".join(re.findall(r"<title>(.*?)</title>",b.decode())[:45]))
+d=dt.date.today()
+for q in ["index=equities","index=equities&from_date=01-12-2026&to_date=15-12-2026","index=equities&symbol=HFCL","index=equities&from_date=01-06-2026&to_date=30-06-2026","index=equities&from_date=01-06-2025&to_date=10-06-2025"]:
+    show("https://www.nseindia.com/api/corporates-pit?"+q,900,R)
+for a,b in (("01-12-2026","21-12-2026"),("01-06-2025","30-06-2025"),("21-12-2026","21-12-2026")):
+  for o in ("bulk_deals","block_deals"):
+    try:
+        j=json.loads(raw(f"https://www.nseindia.com/api/historicalOR/bulk-block-short-deals?optionType={o}&from={a}&to={b}",R))["data"]
+        print("\n### deals",o,a,b,len(j),sorted({x["BD_DT_DATE"] for x in j}), j[:1])
+    except Exception as e: print("deals fail",o,a,repr(e)[:200])
+print("\n### BULK"); print(raw(A+"equities/bulk.csv"))
+G=['"target price" (buy OR upgrade OR downgrade) brokerage when:3d','upgrades to buy target price brokerage India when:3d','brokerage radar stocks Jefferies CLSA Nomura target when:3d','brokerage "initiates coverage" buy India when:3d','"raises target" buy brokerage NSE when:3d','Motilal Oswal OR "ICICI Securities" OR "Kotak Institutional" upgrades OR initiates when:3d','promoter acquires shares open market scanx when:3d']
+def g(s):
+    try: return s,re.findall(r"<title>(.*?)</title>",raw("https://news.google.com/rss/search?q="+urllib.parse.quote_plus(s)+"&hl=en-IN&gl=IN&ceid=IN:en"))[1:]
+    except Exception as e: return s,[repr(e)]
+for s,x in ThreadPoolExecutor(4).map(g,G): print("\n### NEWS",s,len(x)); print("\n".join(x[:70]))
