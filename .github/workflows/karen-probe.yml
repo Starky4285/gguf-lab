@@ -1,0 +1,14 @@
+name: Karen feed probe
+on:
+  push:
+    branches: [claude/project-thread-30kl5a]
+    paths: [tools/karen_probe.py]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tools/karen_probe.py
