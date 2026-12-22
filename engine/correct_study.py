@@ -37,13 +37,13 @@ def account(replay, days, all_days, brake, fix):
             open_.remove((t, size))
             pnl += size * t["ret"]
             closed.append(t)
-        size = bt.CAPITAL / bt.SLOTS * (st["size"] if brake else 1)
+        size = bt.CAPITAL / bt.SLOTS * st["size"]
         for t in sorted(by_in[opts].get(d, []), key=lambda t: t["rank"]):
             if len(open_) < bt.SLOTS and all(o["sym"] != t["sym"] for o, _ in open_):
                 open_.append((t, size))
         curve.append((d, bt.CAPITAL + pnl))
         if brake or fix:
-            for e in cx.step(st, all_days[:offset + k + 1], closed, bt.CAPITAL + pnl, replay, fixes=fix):
+            for e in cx.step(st, all_days[:offset + k + 1], closed, bt.CAPITAL + pnl, replay, fixes=fix, brake=brake):
                 log.append({"day": d, **e})
     return curve, closed, log
 

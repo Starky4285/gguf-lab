@@ -1,22 +1,30 @@
 """Self-correction: what a bot changes by itself when it keeps losing (docs/data/corrections.json).
 
-After each close, `step` looks at one bot. When its last CORRECT_STREAK closed trades all lost, or its account is
-CORRECT_DROP below its high, two things happen without asking anyone:
-  1  Brake: new buys are made at half size until two trades win, or CORRECT_WAIT sessions have passed.
-  2  Fix: one rule change is picked from MENU, a short fixed list. It must match what the bot's own losing trades
-     have in common (at least CORRECT_MATCH of them), and in a replay of the last year of candles for every stock on
-     the list it must beat the current rules, over the whole year and in each half of it. If nothing passes, only
-     the brake is used.
-Every CORRECT_WAIT sessions a fix is judged: the days since it was made are replayed with and without it, and if
-the bot would have done better without it, it is undone and not tried again for CORRECT_BAN sessions.
+After each close `step` looks at every bot in MODE. A correction starts when its last CORRECT_STREAK closed trades all
+lost, or its account is CORRECT_DROP below its high.
 
-A bot can never invent a rule: only MENU changes, at most CORRECT_MAX_FIXES at a time, for new buys only. Vision,
-Karen and Friday cannot be replayed on the engine's daily candles, so they only get changes that cut risk.
-Every step is written to the log the app shows. SELF_CORRECT = False in engine/config.py turns all of this off.
+Jarvis and Ultron ("fix"): one rule change is picked from MENU, a short fixed list. It must match what the bot's own
+losing trades have in common (at least CORRECT_MATCH of the last 10), and in a replay of the last year of candles for
+every stock on the list it must beat the current rules, over the whole year and in each half of it. If nothing passes,
+nothing changes. Every CORRECT_WAIT sessions a fix is judged: the days since it was made are replayed with and without
+it, and if the bot would have done better without it, it is undone and not tried again for CORRECT_BAN sessions.
+
+Karen and Friday ("brake"): their trades cannot be replayed on daily candles, so they only cut risk: new buys at half
+size until two trades win or CORRECT_WAIT sessions have passed. Vision is left alone: over 4 years, cutting it back
+after a fall lost more than it saved. The same test (engine/correct_study.py) is why Jarvis and Ultron have no brake.
+
+A bot can never invent a rule: only MENU changes, at most CORRECT_MAX_FIXES at a time, for new buys only. Every step is
+written to the log the app shows. SELF_CORRECT = False in engine/config.py turns all of this off.
 """
 from .config import (CORRECT_BAN, CORRECT_DROP, CORRECT_EDGE, CORRECT_MATCH, CORRECT_MAX_FIXES, CORRECT_MIN_TRADES,
-                     CORRECT_SIZE, CORRECT_STREAK, CORRECT_WAIT, CORRECT_WINDOW, COST_PCT, MAX_HOLD_DAYS,
-                     MIN_HOLD_FOR_EMA_EXIT, STOP_ATR_MULT)
+                     CORRECT_SIZE, CORRECT_STREAK, CORRECT_WAIT, CORRECT_WINDOW, COST_PCT, DATA, MARKET_FILTER_EMA,
+                     MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT, SELF_CORRECT, STOP_ATR_MULT)
+from .indicators import ema
+from .util import load, save, stamp
+
+FILE = DATA / "corrections.json"
+MODE = {"bot": "fix", "every": "fix", "karen": "brake", "friday": "brake"}      # Vision: none, see above
+LOG_KEEP = 200
 
 RULE_ORDER = {"R1": 0, "R2": 1, "R3": 2}
 # One entry per change a bot may make. "match" tells from a losing trade whether this change would have addressed it.
@@ -143,7 +151,7 @@ def pick_fix(st, losers, days, replay):
     return best
 
 
-def step(st, days, closed, value, replay=None, drop=CORRECT_DROP, fixes=True):
+def step(st, days, closed, value, replay=None, fixes=True, brake=False):
     """One bot after one close. days: sessions up to today; closed: its closed trades, oldest first, each with out, ret,
     rule, rsi, ext, why; value: its account value. Changes `st` and returns the events of the day."""
     day, ev = days[-1], []
@@ -175,11 +183,123 @@ def step(st, days, closed, value, replay=None, drop=CORRECT_DROP, fixes=True):
     last = recent[-CORRECT_STREAK:]
     streak = len(last) == CORRECT_STREAK and all(t["ret"] <= 0 for t in last)
     fall = 1 - value / st["high"] if st["high"] else 0.0
-    if streak or fall >= drop:
+    if streak or fall >= CORRECT_DROP:
         losers = [t for t in closed if t["ret"] <= 0][-10:]
         opt, proof = pick_fix(st, losers, days, replay) if fixes else (None, None)
         if opt:
             st["fixes"].append({"opt": opt, "day": day, "checked": now})
-        st.update(size=CORRECT_SIZE, braked=now, since=day, high=value)
+        if brake:
+            st.update(size=CORRECT_SIZE, braked=now)
+        st.update(since=day, high=value)
         ev.append({"type": "correct", "streak": len(last) if streak else None, "fall": 100 * fall, "opt": opt, "proof": proof})
     return ev
+
+
+# ------------------------------------------------------------------------------------------------
+# Live
+# ------------------------------------------------------------------------------------------------
+class LazyReplay:
+    """The replay over the candles of this run, only worked out when a decision needs it."""
+
+    def __init__(self, bars_by_sym, watch, bench_bars):
+        self.args, self.replay = (bars_by_sym, watch, bench_bars), None
+
+    def average(self, *a):
+        if self.replay is None:
+            from .backtest import Series
+            bars, watch, bench = self.args
+            nifty = Series("NIFTY", bench)
+            level = ema(nifty.c, MARKET_FILTER_EMA) if MARKET_FILTER_EMA else None
+            ok = {d: level is None or bool(level[i] and nifty.c[i] > level[i]) for i, d in enumerate(nifty.d)}
+            series = {s: Series(s, b) for s, b in bars.items() if len(b) >= 100}
+            self.replay = Replay(series, lambda d: ok.get(d, False), nifty.d[-CORRECT_WINDOW - 1:][0], lambda s: s not in watch)
+        return self.replay.average(*a)
+
+
+def live(key) -> dict:
+    """What the engine must apply to a bot's new buys now: its size (1 or less) and rule settings."""
+    st = (load(FILE, {}).get("bots") or {}).get(key) if SELF_CORRECT and key in MODE else None
+    st = st or new_state()
+    return {"size": st["size"], **settings([f["opt"] for f in st["fixes"] if f["opt"] in MENU])}
+
+
+def _profit(a, row) -> float:
+    return row["value"] - ((row.get("capital_used") or 0.0) if a.get("unlimited") else a["start_capital"])
+
+
+def _closed(key, a, bars_by_sym, bench):
+    from .review import _pair, trade_review
+    out = []
+    for sell, buy in _pair(a):
+        ab = trade_review(key, sell, buy, bars_by_sym.get(sell["symbol"]) or [], bench).get("at_buy") or {}
+        out.append({"sym": sell["symbol"], "out": sell["time"][:10], "ret": sell.get("pnl") or 0.0, "rule": sell.get("rule"),
+                    "rsi": ab.get("rsi"), "ext": ab.get("above_ema20_pct"), "why": sell.get("reason")})
+    return out
+
+
+def _streak(st, closed) -> int:
+    n = 0
+    for t in reversed([t for t in closed if t["out"] > st["since"]]):
+        if t["ret"] > 0:
+            break
+        n += 1
+    return n
+
+
+def _tell(name, e, mode) -> str:
+    """One event in plain words."""
+    if e["type"] == "release":
+        return f"{name} is back to full-size buys" + (" after two winning trades." if e["wins"] >= 2 else f": {CORRECT_WAIT} sessions have passed.")
+    if e["type"] in ("undo", "keep"):
+        text = MENU[e["opt"]]["text"]
+        nums = f"{e['new']:+.2f}% a trade with it, {e['old']:+.2f}% without it, over {e['trades']} trades replayed since it was made"
+        return f"{name} undid its change \"{text}\": {nums}." if e["type"] == "undo" else f"{name} keeps its change \"{text}\": {nums}."
+    cause = (f"{name} lost {e['streak']} trades in a row" if e["streak"] else f"{name} fell {e['fall']:.1f}% from its high")
+    if mode == "brake":
+        return f"{cause}. New buys are at half size until two trades win, or for {CORRECT_WAIT} sessions."
+    if not e["opt"]:
+        return f"{cause}. No change from its list passed the check on past prices, so its rules stay as they are."
+    m, p = MENU[e["opt"]], e["proof"]
+    return (f"{cause}. It changed a rule: {m['text']}. {p['matched']} of its last {p['of']} losing trades {m['why']}. Over the last year the change "
+            f"gave {p['new']:+.2f}% a trade against {p['old']:+.2f}% without it ({p['trades']} trades).")
+
+
+def _status(st, mode, streak, value) -> str:
+    fall = 100 * (1 - value / st["high"]) if st["high"] else 0.0
+    now = [MENU[f["opt"]]["text"] + f" (since {f['day']})" for f in st["fixes"]]
+    if st["size"] < 1:
+        now.append("New buys at half size")
+    return ("; ".join(now) if now else "Normal rules") + f". Losses in a row: {streak}. Below its high: {max(fall, 0):.1f}%."
+
+
+def run(books, days, bars_by_sym, watch, bench, act=True) -> list:
+    """Check these bots after the close of days[-1], once a session. Saves the state and returns the new log entries."""
+    if not SELF_CORRECT or not days:
+        return []
+    data = load(FILE, {})
+    bots, log, new = data.setdefault("bots", {}), data.setdefault("log", []), []
+    replay = LazyReplay(bars_by_sym, watch, bench)
+    for book in books:
+        key, a = book.key, book.a
+        mode = MODE.get(key)
+        if not mode:
+            continue
+        st = bots.get(key)
+        # The account as a multiple of the money its return is measured on. Ultron's money grows as it buys, so its
+        # high is converted to today's money: the same profit on more money is not a fall.
+        base = (a.get("capital_used") if a.get("unlimited") else a["start_capital"]) or 1.0
+        if st is None:
+            st = bots[key] = {**new_state(), "high": 1 + max([_profit(a, r) for r in a.get("equity") or []] or [0.0]) / base, "base": base}
+        if st.get("last", "") >= days[-1]:
+            continue
+        st["high"], st["base"] = 1 + (st["high"] - 1) * st["base"] / base, base
+        value, closed = 1 + _profit(a, a) / base, _closed(key, a, bars_by_sym, bench)
+        if act:
+            for e in step(st, days, closed, value, replay if mode == "fix" else None, fixes=mode == "fix", brake=mode == "brake"):
+                new.append({"date": days[-1], "at": stamp(), "account": key, "type": e["type"], "opt": e.get("opt"), "text": _tell(a["name"], e, mode)})
+            st["last"] = days[-1]
+        st.update(mode=mode, name=a["name"], status=_status(st, mode, _streak(st, closed), value))
+    data["log"] = (new + log)[:LOG_KEEP]
+    data["updated"] = stamp()
+    save(FILE, data)
+    return new

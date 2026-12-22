@@ -6,6 +6,7 @@ fall) and a short list of points worth knowing: a losing streak, a holding close
 trades to judge. The app shows the newest day first and keeps DAILY_KEEP days.
 """
 from .config import DATA
+from .correct import FILE as CORRECTIONS
 from .util import load, r2, save, stamp
 
 FILE = DATA / "daily.json"
@@ -111,6 +112,9 @@ def bot_report(book, day, bench_bars):
     if not todays:
         j = next((x for x in reversed(a.get("journal") or []) if x["date"] == day), None)
         P.append(f"No trade: {j['text']}" if j and book.key == "friday" else "No trades today.")
+    for e in reversed(load(CORRECTIONS, {}).get("log") or []):
+        if e["date"] == day and e["account"] == book.key:
+            P.append("Self-correction: " + e["text"])
     if st["loss_streak"] >= 3:
         P.append(f"Warning: the last {st['loss_streak']} closed trades all lost money.")
     if st["max_drop_pct"] >= 5:
