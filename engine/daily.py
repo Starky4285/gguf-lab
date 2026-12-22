@@ -10,7 +10,7 @@ from .util import load, r2, save, stamp
 
 FILE = DATA / "daily.json"
 DAILY_KEEP = 90
-ORDER = ("bot", "every", "friday", "vision")
+ORDER = ("bot", "every", "friday", "vision", "karen")
 
 
 def _money(x):

@@ -192,7 +192,7 @@ def read_deals(nse, kind, start, end):
 
 # -- brokers ---------------------------------------------------------------------------------------
 HOUSES = [(n, re.compile(r"(?<![a-z0-9])(" + p + r")(?![a-z0-9])", re.I)) for n, p in [
-    ("Motilal Oswal", r"motilal oswal( financial services)?|motilal|mofsl"), ("Kotak", r"kotak (institutional( equities)?|securities|equities)|kie"),
+    ("Motilal Oswal", r"motilal oswal( financial services)?|motilal|mofsl"), ("Kotak", r"kotak (institutional( equities)?|securities|equities)|kie|kotak(?=\s+(upgrades?|downgrades?|initiates?|raises?|cuts?|sees|says|maintains?|retains?))"),
     ("ICICI Securities", r"icici (securities|sec|direct)|i-sec"), ("HDFC Securities", r"hdfc (securities|sec)"),
     ("Axis", r"axis (securities|capital|direct)"), ("Jefferies", "jefferies"), ("CLSA", "clsa"), ("Nomura", "nomura"),
     ("Morgan Stanley", "morgan stanley"), ("Goldman Sachs", r"goldman( sachs)?"), ("JPMorgan", r"jp ?morgan|j\.? ?p\.? morgan"),
@@ -207,7 +207,7 @@ HOUSES = [(n, re.compile(r"(?<![a-z0-9])(" + p + r")(?![a-z0-9])", re.I)) for n,
     ("Keynote", "keynote"), ("LKP", r"lkp( securities)?"), ("BOB Capital", r"bob ?caps?|bob capital")]]
 _POSITIVE = r"(buy|add|accumulate|outperform|overweight)"
 _NEGATIVE = r"(sell|reduce|underperform|underweight)"
-_UP, _DOWN = r"(rais\w+|hik\w+|lift\w*|increas\w+|boost\w*|ups)", r"(cuts?|cutting|lower\w*|slash\w*|trim\w*|reduc(es|ed|ing)|paring|pares?)"
+_UP, _DOWN = r"(rais\w+|hik\w+|lift\w*|increas\w+|ups)", r"(cuts?|cutting|lower\w*|slash\w*|trim\w*|reduc(es|ed|ing)|paring|pares?)"
 _TARGET = r"(target( price)?s?|price targets?|tp)"
 KINDS = [(k, re.compile(p, re.I)) for k, p in [
     ("downgrade", r"\bdowngrad\w*|\binitiat\w*\b.{0,60}\b" + _NEGATIVE + r"\b|\b(cuts?|lowers?)\b.{0,25}\bto\s+['\"‘“]?(sell|reduce|hold|neutral|underperform|underweight)\b"),
@@ -220,6 +220,7 @@ KINDS = [(k, re.compile(p, re.I)) for k, p in [
 BROKER_WORDS = re.compile(r"\b(brokerages?|brokers?|analysts?)\b", re.I)
 CREDIT = re.compile(r"\b(crisil|icra|care ratings?|careedge|india ratings|ind-ra|fitch|moody'?s|s&p global|acuite|brickwork|credit rating|esg)\b", re.I)
 FOREIGN = re.compile(r"[$€£¥₩]|\b(won|yen|thb|hk\$|nasdaq|nyse|wall street)\b", re.I)
+MARKET = re.compile(r"\b(nifty|sensex)\b|\b(up|down)grad\w*\s+(india|indian)\b", re.I)          # a view on the market, not on a stock
 ON_EXCHANGE = re.compile(r"\b(on|at)\s+(the\s+)?(bse|nse)\b|\b(bse|nse)\s*:\s*\S+|\bnse,\s*bse\b", re.I)
 TO_HOLD = re.compile(r"\bto\s+['\"‘“]?(hold|neutral|equal[- ]weight|market ?perform|sell|reduce)\b", re.I)
 QUERIES = ['"target price" brokerage (buy OR upgrade OR downgrade) shares', 'upgrades stock to buy (Jefferies OR CLSA OR Nomura OR UBS OR Citi OR HSBC) shares India',
@@ -246,30 +247,42 @@ def match_stock(title, stocks):
     return syms.pop() if len(syms) == 1 else None
 
 
-def broker_kind(title):
-    """(kind, broker) for a headline with a broker's view on a stock, else None."""
-    if FOREIGN.search(title) or CREDIT.search(title):
+def _kinds(text):
+    return [k for k, rx in KINDS if rx.search(text)]
+
+
+def broker_kind(title, terms=()):
+    """(kind, broker) for a headline with a broker's view on a stock, else None. `terms` are the stock's names:
+    in "Nomura upgrades Chalet to Buy, raises targets for ITC Hotels" each stock gets what its own part says."""
+    if FOREIGN.search(title) or CREDIT.search(title) or MARKET.search(title):
         return None
     houses = [n for n, rx in HOUSES if rx.search(title)]
     if not houses and not BROKER_WORDS.search(title):
         return None
-    for kind, rx in KINDS:
-        if rx.search(title):
-            if kind == "upgrade" and TO_HOLD.search(title):
-                kind = "target_raise"                   # up to "hold" only: a small plus, not a buy call
-            return kind, (houses[0] if len(houses) == 1 else "several brokers" if houses else "a broker")
-    return None
+    own = [k for part in re.split(r"[,;]\s|\s(?:but|while)\s", title) if nf.mentions(part, terms) for k in _kinds(part) if k != "view"]
+    kinds = _kinds(title)
+    if own:
+        kind = own[0]
+    else:
+        strong = [k for k in kinds if k != "view"]
+        if not kinds:
+            return None
+        kind = strong[0] if len(strong) == 1 else "view"     # two different verbs, and it is not clear which is about this stock
+    if kind == "upgrade" and TO_HOLD.search(title):
+        kind = "target_raise"                           # up to "hold" only: a small plus, not a buy call
+    return kind, (houses[0] if len(houses) == 1 else "several brokers" if houses else "a broker")
 
 
 def broker_calls(items, stocks, old=()):
     """Calls from [(title, url, source, time)]. The same call told by several papers is kept once."""
     out, have = [], [(c["symbol"], c["kind"], c.get("house"), parse(c["time"])) for c in old if c["source"] == "broker"]
+    terms = {s.symbol: s.terms for s in stocks}
     for title, url, paper, when in sorted((i for i in items if i[3]), key=lambda i: i[3]):
-        hit = broker_kind(title)
-        if not hit:
+        if not (BROKER_WORDS.search(title) or any(rx.search(title) for _, rx in HOUSES)):
             continue
         sym = match_stock(title, stocks)
-        if not sym:
+        hit = broker_kind(title, terms[sym]) if sym else None
+        if not hit:
             continue
         kind, house = hit
         vague = ("a broker", "several brokers")

@@ -40,6 +40,22 @@ VISION_TOP = 10                           # stocks held, in equal amounts
 VISION_KEEP = 20                          # a holding stays while it ranks in the top 20
 VISION_SHORT, VISION_LONG = 126, 252      # sessions: about 6 and 12 months
 
+# Karen (engine/karen.py): buys on outside calls - insider buying, fund deals and broker rating changes.
+# The numbers come from the event study of 22 Dec 2026 (engine/karen_study.py): insider buying helped for about
+# 20 sessions and then faded; fund buying was weak; selling by insiders or funds was NOT a warning.
+KAREN_TRADE_AMOUNT = 10_000.0
+KAREN_MAX_POSITIONS = 10
+KAREN_MAX_NEW = 3                         # new buys a day, best scores first
+KAREN_BUY_SCORE = 3                       # points needed to buy
+KAREN_CALL_DAYS = 5                       # a call counts for this many calendar days
+KAREN_INSIDER_MIN = 25e5                  # Rs 25 lakh of insider buying (net of insider selling)
+KAREN_FUND_MIN = 50e7                     # Rs 50 crore of net fund buying
+KAREN_POINTS = {"insider_buy": 3, "fund_buy": 2, "upgrade": 3, "initiate": 2, "target_raise": 1, "target_cut": -1, "downgrade": -3}
+KAREN_MAX_RUN = 0.10                      # skip when the price is already up more than 10% since before the call
+KAREN_MIN_TURNOVER = 5e7                  # Rs 5 crore a day (20 sessions)
+KAREN_STOP_ATR = 3.0                      # wider stop than Jarvis: these trades need room
+KAREN_HOLD_DAYS = 20                      # sold after this many sessions
+
 # Wider stock list (engine/universe.py): besides the watchlist, the bots scan every NIFTY 500 stock that is
 # liquid enough on the day. The app's watchlist and the morning news stay on the watchlist.
 UNIVERSE = True

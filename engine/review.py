@@ -22,7 +22,7 @@ FILE = DATA / "review.json"
 REVIEW_AFTER = 10                         # sessions a sold stock is followed
 MIN_PATTERN = 3                           # a pattern needs this many trades before it becomes a suggestion
 KEEP = {"day": 30, "week": 26, "month": 24}
-BOTS = ("bot", "every", "friday", "vision")
+BOTS = ("bot", "every", "friday", "vision", "karen")
 
 TAGS = {
     "market": "The market fell while it was held",

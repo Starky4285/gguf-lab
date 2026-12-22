@@ -15,14 +15,16 @@ import time
 import traceback
 
 from . import news_finder as nf
+from . import calls as outside
 from . import friday as fri
+from . import karen as karen_bot
 from . import daily
 from . import newscheck
 from . import review
 from . import universe
 from . import vision as vis_bot
 from .config import (MARKET_FILTER_EMA, ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
-                     COST_PCT, EVERY_TRADE_AMOUNT, DATA, HISTORY_RANGE, INBOX, INDICES, IST, MARKET_CLOSE, MARKET_OPEN, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
+                     COST_PCT, EVERY_TRADE_AMOUNT, DATA, HISTORY_RANGE, INBOX, INDICES, IST, KAREN_HOLD_DAYS, MARKET_CLOSE, MARKET_OPEN, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
                      NEWS_CHECK, STOP_ATR_MULT, WATCHLIST_CSV)
 from .paper import Book, due_at_open
 from .prices import many
@@ -32,7 +34,8 @@ from .util import load, market_hours, now, parse, r2, save, session_open, stamp,
 
 RULE_ORDER = {"R1": 0, "R2": 1, "R3": 2}
 BOTS = ("bot", "every")                   # accounts that trade the signals by themselves
-ALL_BOOKS = ("bot", "mine", "every", "vision")
+NEWS_BOTS = BOTS + ("karen",)             # accounts whose buys and holdings get the daily red-flag news check
+ALL_BOOKS = ("bot", "mine", "every", "vision", "karen")
 NEWSCHECK_FILE = DATA / "newscheck.json"
 
 
@@ -72,7 +75,7 @@ def active_symbols() -> set:
     """Stocks some bot holds, has an order in, or plans to trade: their prices and candles are kept
     up to date even when they are not on the watchlist."""
     out = set()
-    for key in ("bot", "mine", "every", "friday", "vision"):
+    for key in ("bot", "mine", "every", "friday", "vision", "karen"):
         a = load(ACCOUNTS / f"{key}.json", {})
         out |= set(a.get("positions") or {})
         out |= {o["symbol"] for o in a.get("orders") or [] if o.get("status") == "open"}
@@ -276,7 +279,7 @@ def ensure_news_check():
     opening = session_open(t.date())
     entries, failed, checked = [], [], set()
     quotes = load(DATA / "quotes.json", {}).get("symbols", {})
-    for key in BOTS:
+    for key in NEWS_BOTS:
         bot = Book(key)
         who = bot.a["name"] + ": "
         buys = [o for o in bot.open_orders() if o["side"] == "BUY"]
@@ -366,8 +369,8 @@ def run_eod(init=False):
     blocked, news_entries, news_failed = {}, [], []
     log(f"Signals for {sig_date}: {sum(len(a['buy']) for a in analyses.values())} buy, new session={new_session}")
 
-    bot, mine, every, vision = Book("bot"), Book("mine"), Book("every"), Book("vision")
-    books = (bot, mine, every, vision)
+    bot, mine, every, vision, karen = Book("bot"), Book("mine"), Book("every"), Book("vision"), Book("karen")
+    books = (bot, mine, every, vision, karen)
     # Market filter: no new buys for Jarvis and Ultron while NIFTY is below its 50-day EMA
     market_ok, market_note = True, None
     if MARKET_FILTER_EMA and len(bench_bars) > MARKET_FILTER_EMA:
@@ -410,6 +413,10 @@ def run_eod(init=False):
                     book.add_order(sym, "SELL", qty=pos["qty"], source="bot", note=f"Time exit after {pos['days']} sessions")
                 elif a and a["exit_hint"] and pos["days"] >= MIN_HOLD_FOR_EMA_EXIT:
                     book.add_order(sym, "SELL", qty=pos["qty"], source="bot", note=a["exit_hint"])
+        # Karen: a fixed holding period (her buys are decided in the morning run)
+        for sym, pos in karen.a["positions"].items():
+            if pos["days"] >= KAREN_HOLD_DAYS and not any(o["symbol"] == sym and o["side"] == "SELL" for o in karen.open_orders()):
+                karen.add_order(sym, "SELL", qty=pos["qty"], source="bot", note=f"Time exit after {pos['days']} sessions")
         # bot entries
         pending = [o for o in bot.open_orders() if o["side"] == "BUY"]
         # A holding with a sale queued leaves at the same open the new buys fill at (sales are older
@@ -502,7 +509,7 @@ def run_eod(init=False):
                 if friday.a.get("plan") and friday.a["plan"].get("order") == o["id"]:
                     friday.a["plan"]["status"] = "skipped"
             fri.plan_next(friday, sig_date, analyses, data, tickers, stock_by, news_flags, quotes)
-    books = (bot, mine, every, vision, friday)
+    books = (bot, mine, every, vision, karen, friday)
 
     bench_close = bench_bars[-1][4] if bench_bars else None
     # The equity row for sig_date is only written while the latest prices still belong to that session.
@@ -563,6 +570,7 @@ def run_eod(init=False):
                                  "scanned": {"stocks": scanned, "watchlist": sum(1 for s in stocks if not universe.is_extra(s) and s.type == "stock"),
                                              "wider_list": len(uni.get("stocks") or []), "source": uni.get("source")},
                                  "market": {"ok": market_ok, "note": market_note}})
+    collect_calls(stocks, notes)
     write_meta("init" if init else "eod", notes)
     log(f"EOD done: {len(analyses)} analysed, Jarvis cash Rs {bot.a['cash']:,.0f}, positions {len(bot.a['positions'])}; "
         f"Ultron positions {len(every.a['positions'])}; Friday value Rs {friday.a.get('value', friday.a['cash']):,.0f}, "
@@ -679,11 +687,57 @@ def needs_eod() -> bool:
     return not done or max(done) < due
 
 
+def collect_calls(stocks, notes):
+    """Refresh calls.json. Returns the calls, or None if that failed (nothing else depends on them)."""
+    try:
+        calls, feeds = outside.collect(stocks, log)
+        bad = [f["label"] for f in feeds.values() if not f["ok"]]
+        if bad:
+            notes.append("Karen could not read: " + ", ".join(bad))
+        return calls
+    except Exception as e:                              # noqa: BLE001
+        notes.append(f"Outside calls failed: {str(e)[:150]}")
+        return None
+
+
+def run_karen(notes):
+    """Before the open: read the evening's filings, deals and broker calls, then place Karen's orders."""
+    stocks = all_stocks()
+    calls = collect_calls(stocks, notes)
+    if calls is None:
+        return
+    karen = Book("karen")
+    by = {s.symbol: s for s in stocks}
+
+    def bars_of(syms):
+        tickers = {s: by[s].yahoo for s in syms if s in by}
+        data, _ = many(list(tickers.values()), "6mo")
+        merge_saved(tickers, data)
+        return {s: complete(data[t]["bars"]) for s, t in tickers.items() if t in data}
+    try:
+        bought, bars = karen_bot.decide(karen, calls, by, bars_of, news_flags, load(DATA / "signals.json", {}).get("market") or {}, log)
+    except Exception as e:                              # noqa: BLE001 - the morning news must still go out
+        notes.append(f"Karen could not decide: {str(e)[:150]}")
+        return
+    karen.save(load(DATA / "quotes.json", {}).get("symbols", {}))
+    known = {s["symbol"] for s in load(DATA / "watchlist.json", {}).get("stocks", [])}
+    new = [by[s] for s in bought if s not in known]     # stocks the app does not show yet: add their prices and candles
+    if new:
+        write_watchlist(shown(stocks))
+        for s in new:
+            save(bars_file(s.symbol, s.yahoo), {"symbol": s.symbol, "updated": stamp(), "bars": bars[s.symbol]})
+        old = load(DATA / "quotes.json", {})
+        old.setdefault("symbols", {}).update({s.symbol: quote_of(bars[s.symbol]) for s in new})
+        save(DATA / "quotes.json", old)
+
+
 def run_morning():
     from .news import build_news
     ensure_news_check()
+    notes = []
+    run_karen(notes)
     out = build_news()
-    write_meta("morning", list(nf.NOTES)[-5:])
+    write_meta("morning", notes + list(nf.NOTES)[-5:])
     log(f"Morning news done: {out.name}")
 
 

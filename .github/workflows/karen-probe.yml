@@ -2,7 +2,7 @@ name: Karen checks
 on:
   push:
     branches: [claude/project-thread-30kl5a]
-    paths: [tools/karen_probe.py, engine/calls.py, engine/karen_study.py]
+    paths: [tools/karen_probe.py, engine/calls.py, engine/karen.py, engine/run.py]
 permissions:
   contents: read
 jobs:
@@ -14,13 +14,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q -r requirements.txt
-      - run: python tools/karen_probe.py
-  study:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install -q -r requirements.txt
-      - run: python -m engine.karen_study
+      - run: python tools/karen_probe.py --eod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data
+          path: |
+            docs/data/*.json
+            docs/data/accounts

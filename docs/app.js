@@ -84,8 +84,8 @@ function marketOpenNow() {
 }
 
 /* ---------------------------------------------------------------- data */
-const D = { meta: null, daily: null, review: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null }, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
-const UI = { acct: ['bot', 'every', 'friday', 'vision'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', day: 0, rv: 'day', rvi: 0, range: LS.get('range', '3M'), loading: false, scroll: {} };
+const D = { meta: null, daily: null, review: null, watchlist: null, quotes: null, signals: null, news: null, newscheck: null, acc: { bot: null, mine: null, every: null, friday: null, vision: null, karen: null }, calls: null, bars: {}, ind: {}, version: null, loadedAt: 0, error: null, tokenProblem: null };
+const UI = { acct: ['bot', 'every', 'friday', 'vision', 'karen'].includes(LS.get('acct', 'bot')) ? LS.get('acct', 'bot') : 'bot', wl: LS.get('wl', 'All'), sort: LS.get('sort', 'list'), q: '', otab: 'open', day: 0, rv: 'day', rvi: 0, range: LS.get('range', '3M'), loading: false, scroll: {} };
 let pending = LS.get('pending', []);
 const savePending = () => LS.set('pending', pending);
 let STOCK = new Map();
@@ -124,7 +124,7 @@ async function loadAll(force) {
     D.meta = meta;
     D.error = null;
     if (changed) {
-      const files = { daily: 'daily.json', review: 'review.json', quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json', every: 'accounts/every.json', friday: 'accounts/friday.json', vision: 'accounts/vision.json' };
+      const files = { daily: 'daily.json', review: 'review.json', quotes: 'quotes.json', signals: 'signals.json', news: 'news.json', newscheck: 'newscheck.json', bot: 'accounts/bot.json', mine: 'accounts/mine.json', every: 'accounts/every.json', friday: 'accounts/friday.json', vision: 'accounts/vision.json', karen: 'accounts/karen.json', calls: 'calls.json' };
       if (!D.watchlist || force) files.watchlist = 'watchlist.json';
       const keys = Object.keys(files);
       const res = await Promise.all(keys.map(k => getJSON(files[k]).catch(e => { console.warn(e); return undefined; })));
@@ -587,14 +587,15 @@ function drawLines(cv, dates, series, h = 190) {
 }
 
 /* ---------------------------------------------------------------- helpers for views */
-const RULE_NAME = { R1: 'Reversal', R2: 'Breakout', R3: 'Trend (MACD)' };
+const RULE_NAME = { R1: 'Reversal', R2: 'Breakout', R3: 'Trend (MACD)', CALL: 'Outside calls', MOM: 'Momentum' };
 const PROFILES = {
   bot: { name: 'Jarvis', tag: 'Limited cash', desc: st => `${rs(st.start_capital || 100000, 0)}, up to ${st.bot_max_positions || 10} stocks, ${rs(st.bot_trade_amount || 10000, 0)} a buy` },
   every: { name: 'Ultron', tag: 'Unlimited cash', desc: st => `every buy signal, ${rs(st.every_trade_amount || 20000, 0)} a buy, no limit on money or stocks` },
   vision: { name: 'Vision', tag: 'Monthly momentum', desc: () => `${rs(100000, 0)}, holds the 10 strongest stocks by 6- and 12-month return, re-ranked once a month; cash while NIFTY is below its 200-day EMA` },
   friday: { name: 'Friday', tag: 'One trade a day, compounding', desc: () => `${rs(100000, 0)} start, the best-scoring signal with all its cash, sold the same day at +2%, -1% or 3:15 pm` },
+  karen: { name: 'Karen', tag: 'Outside calls', desc: () => `${rs(100000, 0)}, up to 10 stocks, ${rs(10000, 0)} a buy. Follows insiders buying their own company, big funds' deals and broker rating changes instead of chart signals` },
 };
-const PKEYS = ['bot', 'every', 'friday', 'vision'];
+const PKEYS = ['bot', 'every', 'friday', 'vision', 'karen'];
 const PNAME = k => PROFILES[k]?.name || (k === 'mine' ? 'You' : k);
 const srcText = s => ({ app: 'You', stop: 'Stop-loss' }[s] || '');
 function isAMO(o) { return !inSession(new Date(o.created)); }
@@ -616,10 +617,11 @@ function chipsFor(sym) {
   if (POS('every', sym)) out.push('<span class="chip bot">ULTRON</span>');
   if (POS('friday', sym)) out.push('<span class="chip info">FRIDAY</span>');
   if (POS('vision', sym)) out.push('<span class="chip warn">VISION</span>');
+  if (POS('karen', sym)) out.push('<span class="chip kar">KAREN</span>');
   return out.join('');
 }
 function acctSeg() {
-  return `<div class="seg" style="margin-bottom:10px">${[['bot', 'Jarvis'], ['every', 'Ultron'], ['friday', 'Friday'], ['vision', 'Vision']].map(([k, t]) =>
+  return `<div class="seg" style="margin-bottom:10px">${[['bot', 'Jarvis'], ['every', 'Ultron'], ['friday', 'Friday'], ['vision', 'Vision'], ['karen', 'Karen']].map(([k, t]) =>
     `<button class="${UI.acct === k ? 'on' : ''}" data-act="acct" data-v="${k}">${t}</button>`).join('')}</div>`;
 }
 function reservedCash(A) {
@@ -645,7 +647,7 @@ function failBanner() {
 const V = {};
 
 /* ---------------------------------------------------------------- today: the daily assessment */
-const BOT_COLOR = { bot: '--accent', every: '--e50', friday: '--e200', vision: '--e20' };
+const BOT_COLOR = { bot: '--accent', every: '--e50', friday: '--e200', vision: '--e20', karen: '--karen' };
 function botCard(b) {
   const col = `var(${BOT_COLOR[b.key] || '--accent'})`;
   if (!b.started || b.total_pct == null) {
@@ -864,7 +866,7 @@ function indicatorCard(g, q) {
     <div><span class="k">P/E</span><span class="v muted">Not tracked: meaningless for loss-makers. Check results and news.</span></div></div></section>`;
 }
 function positionCard(sym) {
-  const rows = [['bot', 'Jarvis'], ['every', 'Ultron'], ['friday', 'Friday']].map(([k, who]) => {
+  const rows = PKEYS.map(k => [k, PNAME(k)]).map(([k, who]) => {
     const p = POS(k, sym);
     if (!p) return '';
     return `<div class="sig ${p.pnl >= 0 ? 'buy' : 'sell'}"><div class="t">${who}: ${p.qty} shares @ ${rs(p.avg)}</div>
@@ -878,7 +880,7 @@ function newsItem(n) {
   return `<a class="news-i" href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener noreferrer"><div class="t">${esc(n.title)}</div>
     <div class="m">${n.symbol ? `<b>${esc(n.symbol)}</b> · ` : ''}${esc(n.source || '')}${n.time ? ' · ' + when(n.time) : ''}${n.filing ? ' · NSE filing' : ''}</div><div>${tags}</div></a>`;
 }
-const WHO = { mine: 'You', bot: 'Jarvis', every: 'Ultron', friday: 'Friday' };
+const WHO = { mine: 'You', bot: 'Jarvis', every: 'Ultron', friday: 'Friday', vision: 'Vision', karen: 'Karen' };
 function tradeRow(t) {
   return `<div class="trow"><div><span class="side ${t.side === 'BUY' ? 'b' : 's'}">${t.side}</span> <a class="sym" href="#/stock/${enc(t.symbol)}">${esc(t.symbol)}</a>
     <div class="o-sub">${t.qty} @ ${rs(t.price)} · ${WHO[t.who] || 'You'}${t.rule ? ' · ' + esc(t.rule) : ''}</div>
@@ -976,19 +978,22 @@ V.orders = {
     const skipped = (A.orders || []).filter(o => ['rejected', 'expired', 'cancelled'].includes(o.status)).slice().reverse();
     const tabs = [['open', `${k === 'friday' ? 'Planned' : 'Next open'} (${open.length})`], ['done', `Made (${made.length})`], ['skip', `Skipped (${skipped.length})`]];
     if (!tabs.some(([t]) => t === UI.otab)) UI.otab = 'done';
-    const body = UI.otab === 'open' ? (open.length ? open.map(o => queuedRow(o)).join('') : `<div class="empty">No calls waiting. ${esc(PNAME(k))} makes new ones after the close.</div>`)
+    const body = UI.otab === 'open' ? (open.length ? open.map(o => queuedRow(o)).join('') : `<div class="empty">No calls waiting. ${esc(PNAME(k))} makes new ones ${k === 'karen' ? 'at about 7:40 am, before the open' : 'after the close'}.</div>`)
       : UI.otab === 'skip' ? (skipped.length ? skipped.map(o => queuedRow(o)).join('') : '<div class="empty">Nothing skipped.</div>')
       : (made.length ? made.map(t => callRow(A, t)).join('') : '<div class="empty">No calls made yet.</div>');
     return failBanner() + acctSeg() + `<div class="seg small" style="margin-bottom:10px">${tabs.map(([t, l]) => `<button class="${UI.otab === t ? 'on' : ''}" data-act="otab" data-v="${t}">${l}</button>`).join('')}</div>
       <section class="list">${body}</section>
       <div class="note" style="margin:10px 4px">${esc(liveNote())}</div>
       <div class="note" style="margin:10px 4px">${k === 'friday' ? 'Friday picks after the close and trades during the day: it buys when the price goes above the 9:15 to 9:45 high, and sells at +2%, at the stop or at 3:15 pm. It is checked every minute. Each call shows its score out of 100.'
+        
+        : k === 'karen' ? 'Karen decides at about 7:40 am, once the evening\'s filings, fund deals and broker calls are out. Her buys fill at that day\'s opening price; stop-losses are checked every 30 minutes.'
         : `${esc(PNAME(k))} decides after the close. Its buys and sells fill at the next day's opening price; stop-losses are checked every 30 minutes.`}</div>`;
   },
   mount() { startLive(); },
 };
 function why(o) {
   if (!o) return '';
+  if (o.side === 'BUY' && o.rule === 'CALL') return pretty(o.note || 'Outside calls');
   if (o.side === 'BUY' && o.rule) return `${esc(o.rule)} ${esc(RULE_NAME[o.rule] || '')} signal${o.score != null ? ` · score <b>${o.score}</b>` : ''}`;
   return o.note ? pretty(o.note) : '';
 }
@@ -1052,7 +1057,7 @@ V.portfolio = {
   html() {
     if (!D.meta) return notReadyHTML();
     const k = UI.acct, A = liveAcct(D.acc[k]);
-    if (!A) return failBanner() + compareCard() + acctSeg() + `<div class="card empty">${esc(PNAME(k))} has no data yet. It starts after its first close.</div>`;
+    if (!A) return failBanner() + compareCard() + acctSeg() + `<div class="card empty">${esc(PNAME(k))} has no data yet. ${k === 'karen' ? 'Karen starts with the next engine run.' : 'It starts after its first close.'}</div>` + (k === 'karen' ? karenCallsCard() : '');
     const pos = Object.entries(A.positions || {}).sort((a, b) => (b[1].value || 0) - (a[1].value || 0));
     const dayPL = pos.reduce((s, [, p]) => s + (p.day_change_pct != null ? p.value - p.value / (1 + p.day_change_pct / 100) : 0), 0);
     const st = statsOf(A);
@@ -1073,8 +1078,10 @@ V.portfolio = {
         <div class="note" style="margin-top:8px"><a class="lnk" href="#/orders">${buys} buy and ${closed.length} sell call(s) made${queued ? `, ${queued} ${k === 'friday' ? 'planned' : 'waiting for the next open'}` : ''}. See all calls</a></div>
       </section>
       ${k === 'friday' ? fridayPlanCard(A) : ''}
+      ${k === 'karen' ? karenPlanCard(A) : ''}
       <section class="card flush"><h3>Holdings (${pos.length})</h3>${pos.length ? pos.map(([s, p]) => holdingRow(s, p)).join('') : `<div class="empty">No holdings.${k === 'friday' ? ' Friday holds only during the day.' : ''}</div>`}</section>
       ${k === 'friday' ? fridayRulesCard() : ''}
+      ${k === 'karen' ? karenCallsCard() + karenRulesCard() : ''}
       <section class="card"><h3>Results so far</h3><table class="stats">
         <tr><td>Closed trades</td><td class="n">${st.closed}</td></tr>
         <tr><td>Winners</td><td class="n">${st.closed ? `${st.wins} (${Math.round((100 * st.wins) / st.closed)}%)` : '–'}</td></tr>
@@ -1089,6 +1096,36 @@ V.portfolio = {
   },
   mount() { drawCompare(); startLive(); },
 };
+/* Karen: what she decided this morning, the outside calls she read, and her rules */
+const CALL_KIND = { insider_buy: ['Insider buying', 'buy'], insider_sell: ['Insider selling', ''], fund_buy: ['Funds buying', 'buy'], fund_sell: ['Funds selling', ''],
+  upgrade: ['Upgrade', 'buy'], initiate: ['New buy call', 'buy'], target_raise: ['Target raised', 'info'], target_cut: ['Target cut', 'warn'], downgrade: ['Downgrade', 'sell'], view: ['View', ''] };
+function karenPlanCard(A) {
+  const st = A.state;
+  if (!st?.at) return '<section class="card"><h3>This morning\'s decision</h3><div class="note">Karen makes her first decision at about 7:40 am on the next market day.</div></section>';
+  const rows = st.ranked || [];
+  return `<section class="card flush"><h3>Decision of ${when(st.at)}</h3>${rows.length ? rows.map(r => `<div class="scard"><div class="top"><div><a class="sym" href="#/stock/${enc(r.symbol)}">${esc(r.symbol)}</a>
+      <span class="chip ${r.action === 'buy' ? 'buy' : ''}">${r.action === 'buy' ? 'BUY' : 'Skipped'}</span></div><div class="small"><b>${r.points}</b> point${r.points === 1 ? '' : 's'}</div></div>
+      <ul>${(r.why || []).map(w => `<li>${esc(w)}</li>`).join('')}</ul>${r.reason ? `<div class="meta">${pretty(r.reason)}</div>` : ''}</div>`).join('') : '<div class="empty">No new outside call was worth a look.</div>'}</section>`;
+}
+function karenCallsCard() {
+  const C = D.calls;
+  if (!C) return '';
+  const list = (C.calls || []).slice(0, 60), bad = Object.values(C.feeds || {}).filter(f => !f.ok);
+  return `<section class="card flush"><h3>Outside calls</h3><div class="note" style="padding:0 14px 6px">Read ${when(C.updated)}.${bad.length ? ` <span class="dn">Not reachable: ${bad.map(f => esc(f.label)).join(', ')}.</span>` : ''}</div>
+    ${list.length ? `<details><summary>Latest ${list.length} calls</summary>${list.map(c => {
+      const [name, cls] = CALL_KIND[c.kind] || [c.kind, ''];
+      return `<a class="news-i" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer"><div class="t"><b>${esc(c.symbol)}</b> <span class="chip ${cls}">${esc(name)}</span></div>
+        <div class="o-sub">${esc(c.text)}</div><div class="m">${c.house ? esc(c.house) + ' · ' : ''}${when(c.time)}</div></a>`;
+    }).join('')}</details>` : '<div class="empty">None yet.</div>'}</section>`;
+}
+function karenRulesCard() {
+  return `<section class="card prose"><h3>Karen's rules</h3><ul>
+    <li>Points for each stock from the last 5 days: insiders bought ₹25 lakh or more in the market <b>3</b>; a broker upgrade <b>3</b>; a broker starts with "buy" <b>2</b>; funds bought ₹50 crore or more net in bulk or block deals <b>2</b>; a raised target <b>1</b>; a cut target <b>−1</b>; a downgrade <b>−3</b>. A repeated "buy" scores nothing.</li>
+    <li>With 3 points or more she buys ₹10,000 at the open, at most 3 new stocks a day and 10 in all.</li>
+    <li>She skips stocks already up more than 10% since before the call, thinly traded ones (under ₹5 crore a day), red-flag news, and all buys while NIFTY is below its 50-day EMA.</li>
+    <li>She sells at a stop 3 × ATR below the buy price, after 20 sessions, on serious bad news, or when brokers downgrade the stock after she bought.</li></ul>
+    <p class="note">In past data insider buying helped for about 20 sessions and then faded; fund buying was a weak signal; selling by insiders or funds was not a warning. Broker calls could not be tested on past data, so this account is their test.</p></section>`;
+}
 function holdingRow(sym, p) {
   return `<a class="hrow" href="#/stock/${enc(sym)}"><div><span class="sym">${esc(sym)}</span> <span class="muted small">${p.qty} × ${rs(p.avg)}</span>
       <div class="o-sub">LTP ${rs(p.ltp)}${p.day_change_pct != null ? ` <span class="${tone(p.day_change_pct)}">(${pct(p.day_change_pct)})</span>` : ''} · value ${rs(p.value, 0)}</div>
@@ -1112,12 +1149,12 @@ function statsOf(A) {
     dd: (A.equity || []).length ? dd : null,
   };
 }
-const SERIES = [['bot', 'Jarvis', '--accent'], ['every', 'Ultron', '--e50'], ['friday', 'Friday', '--e200'], ['vision', 'Vision', '--e20'], ['nifty', 'NIFTY 50', '--muted']];
+const SERIES = [['bot', 'Jarvis', '--accent'], ['every', 'Ultron', '--e50'], ['friday', 'Friday', '--e200'], ['vision', 'Vision', '--e20'], ['karen', 'Karen', '--karen'], ['nifty', 'NIFTY 50', '--muted']];
 function compareData() {
   const dates = [...new Set(PKEYS.flatMap(k => (D.acc[k]?.equity || []).map(e => e.date)))].sort();
   if (!dates.length) return null;
   const map = k => new Map((D.acc[k]?.equity || []).map(e => [e.date, e]));
-  const b = map('bot'), ev = map('every'), fr = map('friday'), vi = map('vision');
+  const b = map('bot'), ev = map('every'), fr = map('friday'), vi = map('vision'), ka = map('karen');
   const ret = (A, e) => (!e ? null : A?.unlimited ? (e.capital_used ? (e.value / e.capital_used - 1) * 100 : null) : (e.value / A.start_capital - 1) * 100);
   const benchOf = d => b.get(d)?.bench ?? ev.get(d)?.bench ?? fr.get(d)?.bench ?? null;
   const b0 = dates.map(benchOf).find(v => v != null);
@@ -1127,6 +1164,7 @@ function compareData() {
     every: dates.map(d => ret(D.acc.every, ev.get(d))),
     friday: dates.map(d => ret(D.acc.friday, fr.get(d))),
     vision: dates.map(d => ret(D.acc.vision, vi.get(d))),
+    karen: dates.map(d => ret(D.acc.karen, ka.get(d))),
     nifty: dates.map(d => (benchOf(d) != null && b0 ? (benchOf(d) / b0 - 1) * 100 : null)),
   };
 }
@@ -1134,9 +1172,9 @@ function compareCard() {
   const c = compareData();
   if (!c) return '';
   const last = a => [...a].reverse().find(v => v != null);
-  const lb = liveAcct(D.acc.bot), le = liveAcct(D.acc.every), lf = liveAcct(D.acc.friday), lv = liveAcct(D.acc.vision), ln = LIVE.at && marketOpenNow() ? LIVE.q['NIFTY 50'] : null;
+  const lb = liveAcct(D.acc.bot), le = liveAcct(D.acc.every), lf = liveAcct(D.acc.friday), lv = liveAcct(D.acc.vision), lk = liveAcct(D.acc.karen), ln = LIVE.at && marketOpenNow() ? LIVE.q['NIFTY 50'] : null;
   const b0 = D.acc.bot?.equity?.find(e => e.bench)?.bench;
-  const now = { bot: lb?.pnl_pct, every: le?.capital_used ? le.pnl_pct : null, friday: lf?.pnl_pct, vision: lv?.pnl_pct, nifty: ln?.p && b0 ? (ln.p / b0 - 1) * 100 : last(c.nifty) };
+  const now = { bot: lb?.pnl_pct, every: le?.capital_used ? le.pnl_pct : null, friday: lf?.pnl_pct, vision: lv?.pnl_pct, karen: lk?.pnl_pct, nifty: ln?.p && b0 ? (ln.p / b0 - 1) * 100 : last(c.nifty) };
   return `<section class="card"><h3>The bots and NIFTY · since ${dayLabel(c.dates[0])}</h3>
     <div class="cmp">${SERIES.map(([k, t, v]) => `<div><div class="n"><i style="background:var(${v})"></i>${t}</div><div class="v ${tone(now[k])}">${now[k] == null ? '–' : pct(now[k], 1)}</div></div>`).join('')}</div>
     ${c.dates.length > 1 ? '<div><canvas id="cmp"></canvas></div>' : '<div class="note">The comparison chart starts after the second trading day.</div>'}
@@ -1213,7 +1251,7 @@ V.status = {
       ${m?.news_check ? `<section class="card"><h3>News check</h3><div class="note">Last check ${when(m.news_check.time)}: ${m.news_check.checked} stock(s), ${m.news_check.flags} action(s)${(m.news_check.failed || []).length ? '; could not check ' + m.news_check.failed.map(esc).join(', ') : ''}.</div></section>` : ''}
       ${(m?.notes || []).length ? `<section class="card"><h3>Notes from the last run</h3><div class="note">${m.notes.map(x => pretty(x)).join('<br><br>')}</div></section>` : ''}
       ${D.tokenProblem ? `<div class="banner bad">${esc(D.tokenProblem)}</div>` : ''}
-      <section class="card prose"><h3>Schedule (Mon–Fri, IST)</h3><ul><li>7:37 am: news scan and the Word report</li><li>9:37 am to 3:37 pm, every 30 minutes: prices, order fills, stop-losses</li><li>4:17 pm: daily candles, indicators, new signals, the bot’s orders for tomorrow</li><li>Any time you send an order: the order run starts within about a minute</li></ul>
+      <section class="card prose"><h3>Schedule (Mon–Fri, IST)</h3><ul><li>7:37 am: outside calls and Karen’s orders, news scan and the Word report</li><li>9:37 am to 3:37 pm, every 30 minutes: prices, order fills, stop-losses</li><li>4:17 pm: daily candles, indicators, new signals, the bot’s orders for tomorrow</li><li>Any time you send an order: the order run starts within about a minute</li></ul>
       <p class="note">GitHub sometimes starts scheduled runs 5–20 minutes late. If a run is missed, the next one catches up.</p>
       <div class="btnrow"><a class="btn small line" href="https://github.com/${esc(S.owner)}/${esc(S.repo)}/actions" target="_blank" rel="noopener">Open GitHub Actions</a><button class="btn small ghost" data-act="refresh">Refresh</button></div></section>`;
   },
@@ -1243,7 +1281,8 @@ V.guide = {
       <li><b>Market filter:</b> Jarvis and Ultron place no new buys while NIFTY closes below its 50-day EMA. Their sells and stop-losses go on as usual.${D.signals?.market?.note ? ' ' + pretty(D.signals.market.note) : ''}</li>
       <li><b>Where they look:</b> the watchlist, plus every NIFTY 500 stock that trades ₹25 crore or more a day and costs ₹50 or more.</li>
       <li><b>Vision</b> works differently: once a month it holds the 10 strongest stocks (average of the 6- and 12-month return, above the 200-day EMA) in equal amounts, keeps a holding while it stays in the top 20, and moves to cash while NIFTY is below its 200-day EMA. No stop-losses.</li>
-      <li>Both use the same stop-loss and sell rules:</li>
+      <li><b>Karen</b> ignores the chart signals and follows outside calls: insiders buying their own company, big funds' bulk and block deals, and broker rating changes. Her points and rules are on her profile.</li>
+      <li>Jarvis and Ultron use the same stop-loss and sell rules:</li>
       <li>Stop-loss: ${st.stop_atr_mult || 2} × ATR below its buy price.</li>
       <li>Sells at the next open when the close drops below the 20-day EMA (after at least 3 sessions), or after ${st.max_hold_days || 20} sessions.</li></ul></section>
     <section class="card prose"><h2>The news check</h2>
