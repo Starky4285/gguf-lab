@@ -34,8 +34,8 @@ jobs:
       - name: Run both stock lists side by side
         run: |
           mkdir -p lineup-test
-          python -m engine.lineup_bt candles.json.gz lineup-test/watchlist.json.gz watchlist 40 2 & a=$!
-          python -m engine.lineup_bt candles.json.gz lineup-test/nifty500.json.gz nifty500 40 2 & b=$!
+          python -m engine.lineup_bt candles.json.gz lineup-test/watchlist.json.gz watchlist 30 2 & a=$!
+          python -m engine.lineup_bt candles.json.gz lineup-test/nifty500.json.gz nifty500 30 2 & b=$!
           wait $a; wait $b
       - name: Save the numbers
         run: |

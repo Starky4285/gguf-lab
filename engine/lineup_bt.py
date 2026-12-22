@@ -34,6 +34,30 @@ JARVIS_NEW_BOUNCE = dict(JARVIS_NEW, trail=None, dud=None, bounce=True, max_hold
 W = {}                                                   # per-process data
 
 
+REAL_CRASH = {"YESBANK", "RPOWER", "SAMMAANCAP", "INDUSINDBK"}       # big falls that really happened
+
+
+def clean(sym, bars):
+    """Undo price breaks that are not trading: a candle far off that reverses at once is dropped; a split, bonus
+    or demerger Yahoo has not adjusted (a fall of a third or more overnight) rescales the candles before it."""
+    out = []
+    for k, b in enumerate(bars):
+        if 0 < k < len(bars) - 1 and abs(b[4] / bars[k - 1][4] - 1) > 0.6 and abs(bars[k + 1][4] / bars[k - 1][4] - 1) < 0.2:
+            continue
+        out.append(list(b))
+    if sym in REAL_CRASH:
+        return out
+    raw, f = [tuple(b) for b in out], 1.0
+    for k in range(len(out) - 1, 0, -1):
+        gap = raw[k][1] / raw[k - 1][4]
+        if gap < 0.7 and raw[k][4] / raw[k - 1][4] < 0.7:
+            f *= gap
+        if f != 1.0:
+            out[k - 1][1:5] = [x * f for x in out[k - 1][1:5]]
+            out[k - 1][5] = out[k - 1][5] / f
+    return out
+
+
 def prepare(sym_bars):
     """Every buy signal of one stock with what the account needs to know about that candle."""
     sym, bars = sym_bars
@@ -54,7 +78,7 @@ def init(path, universe):
     W["N"] = N = Series("NIFTY", doc["nifty"])
     wl = set(doc["watchlist"])
     names = [x for x in doc["bars"] if (x in wl if universe == "watchlist" else x in doc["sector"])]
-    W["S"] = {x: prepare((x, doc["bars"][x])) for x in names}
+    W["S"] = {x: prepare((x, clean(x, doc["bars"][x]))) for x in names}
     W["sector"], W["liq"] = doc["sector"], universe != "watchlist"
     W["by_day"] = by = {}
     for x, s in W["S"].items():
@@ -71,7 +95,7 @@ def candidates(d, cfg, rnd):
     for x, rs, i in W["by_day"].get(d, ()):
         rs = [r for r in rs if r in cfg["rules"]]
         s = W["S"][x]
-        if not rs or (W["liq"] and not s.liquid(i)):
+        if not rs or (W["liq"] and not s.liquid(i)) or (cfg.get("miss") and rnd.random() < cfg["miss"]):
             continue
         if cfg["chase"] and (s.rsi[i] > cfg.get("max_rsi", 70) or s.c[i] > (1 + cfg.get("max_gap", 0.06)) * s.e20[i]):
             continue
@@ -247,6 +271,13 @@ def jobs(period, seeds):
          ("Jarvis new trail, no strength test", dict(JARVIS_NEW, strong=False)),
          ]
     A += [(n + ", double costs", dict(c, cost=2 * COST_PCT)) for n, c in A[:4]]
+    # second round, thought of only after seeing the first results (so less trustworthy)
+    B = dict(J, rules=("R2", "R3"), order="strength")
+    A += [("2nd: drop R1, by strength, trailing stop", dict(B, ema_exit=False, max_hold=None, trail=3.0, dud=20)),
+          ("2nd: drop R1, by strength, risk size", dict(B, size="risk")),
+          ("2nd: breakouts by strength, today's exits", dict(B, rules=("R2",))),
+          ("2nd: MACD trend by strength, today's exits", dict(B, rules=("R3",))),
+          ("2nd: breakouts by strength, trailing stop", dict(B, rules=("R2",), ema_exit=False, max_hold=None, trail=3.0, dud=20))]
     for t in (2.0, 2.5, 3.5, 4.0):
         A += [(f"Ultron new, trail {t}", dict(ULTRON_NEW, trail=t)), (f"Jarvis new, trail {t}", dict(JARVIS_NEW, trail=t))]
     for g, m in ((0.04, 65), (0.08, 75), (0.10, 80)):
@@ -255,12 +286,13 @@ def jobs(period, seeds):
     out += [("every", f"Only {r}", dict(J, rules=(r,)), period, 0) for r in ("R1", "R2", "R3")]
     out += [("vision", "Vision", {}, period, 0), ("vision", "Vision top 15", dict(top=15, keep=30), period, 0),
             ("nifty", "NIFTY 50", None, period, 0), ("equal", "All stocks, equal amounts", None, period, 0)]
-    for n, c in A[:4]:                                   # the same rules picking at random among the day's signals
-        out += [("account", n + " | random picks", dict(c, order="random"), period, k) for k in range(1, seeds + 1)]
+    # Which signals get the free slots is partly luck. Every row is replayed `seeds` times with a random fifth of the
+    # signals missing; the middle result says more than any single replay.
+    out += [("account", n + " | luck", dict(c, miss=0.2), period, k) for n, c in A for k in range(1, seeds + 1)]
     return out
 
 
-def main(path, out, universe, seeds=40, workers=2):
+def main(path, out, universe, seeds=30, workers=2):
     js = [j for p in PERIODS for j in jobs(p, int(seeds))]
     with ProcessPoolExecutor(int(workers), initializer=init, initargs=(path, universe)) as ex:
         rows = list(ex.map(job, js, chunksize=4))
