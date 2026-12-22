@@ -206,10 +206,12 @@ class Tally:
             v, x = self.ret[h], self.ex[h]
             m = [sum(q) / len(q) for q in self.months[h].values()]
             t = statistics.mean(m) / (statistics.stdev(m) / len(m) ** .5) if len(m) > 5 and statistics.stdev(m) else None
+            if t is not None and h > 21:                    # long windows overlap from month to month: fewer independent months
+                t /= (h / 21) ** .5
             res[f"d{h}"] = {"n": len(v), "ret": r2(100 * sum(v) / len(v)), "ex": r2(100 * sum(x) / len(x)),
                             "up": round(100 * self.up[h] / len(v)), "beat": round(100 * sum(q > 0 for q in x) / len(x)),
                             "t": None if t is None else round(t, 1)}
-        res["years"] = {y: r2(100 * sum(v) / len(v)) for y, v in sorted(self.years.items())}
+        res["years"] = {y: r2(100 * sum(v) / len(v)) for y, v in sorted(self.years.items()) if len(v) >= 30}
         res["then"] = {k: {"pct": round(100 * a / n), "n": n} for k, (a, n) in self.flags.items() if n}
         return res
 
@@ -252,6 +254,10 @@ def measure(S, sector, cal, start, horizons=(5, 20, 60), log=None):
             tags = with_sector(s.setups(i), edge.get(sector.get(sym)))
             found[sym] = tags
             put(base, sym)
+            s_ = S[sym]
+            if k % 5 == 0 and i + 20 < len(s_.c) and s_.clean(i, i + 20):   # how often any stock moves 5%, for comparison
+                base.flag("plus5_20", max(s_.h[i + 1:i + 21]) >= 1.05 * s_.c[i])
+                base.flag("minus5_20", min(s_.l[i + 1:i + 21]) <= 0.95 * s_.c[i])
             for tag in tags:
                 put(setups.setdefault(tag, Tally()), sym)
             for tag in s.looser(i):
@@ -302,15 +308,15 @@ def measure(S, sector, cal, start, horizons=(5, 20, 60), log=None):
 
 
 def paid(row):
-    """Did this pay in the past? 'yes', 'no' or 'unclear', from the 20-session return above the average stock."""
+    """Did this pay in the past? 'yes', 'no' or 'unclear', from the 20-session return above the average stock.
+    It has to be larger than the charges, unlikely to be luck, and point the same way in nearly every year."""
     d = (row or {}).get("d20")
-    if not d or d["n"] < 100 or d["t"] is None:
+    if not d or d["n"] < 100 or d["t"] is None or abs(d["ex"]) < 100 * 2 * COST_PCT or abs(d["t"]) < 2:
         return "unclear"
-    if d["ex"] >= 100 * 2 * COST_PCT and d["t"] >= 2:
-        return "yes"
-    if d["ex"] <= -0.1 and d["t"] <= -2:
-        return "no"
-    return "unclear"
+    sign = 1 if d["ex"] > 0 else -1
+    if d["t"] * sign < 0 or sum(y * sign < 0 for y in row["years"].values()) > 1:
+        return "unclear"
+    return "yes" if sign > 0 else "no"
 
 
 # ------------------------------------------------------------------------------------------------
@@ -407,7 +413,7 @@ class Context:
             day = s.d[k]
             what = f"{'/'.join(rules)} signal on {day}"
             if (day, sym) in self.blocked:
-                return "news", f"{what}, but the news check blocked it: {self.blocked[day, sym]}"
+                return "news", f"{what}, but the news check blocked it: {self.blocked[day, sym]}."
             if not self.market_ok.get(day, True):
                 return "market", f"{what}, but NIFTY was below its {MARKET_FILTER_EMA}-day EMA, so no new buys."
             if day < TRIAL_START or (day < WIDENED and self.covered.get(sym, "9999") > day):
@@ -471,20 +477,25 @@ class Context:
         return out
 
 
-CAUSE = [("Results", r"\bq[1-4]\b|quarter|results?\b|net profit|ebitda|\bpat\b|earnings"),
-         ("Order win", r"\border(s|\b)|contract|\bbags?\b|\bwins?\b|\bl1\b"),
-         ("Broker call", r"upgrade|downgrade|target price|\btarget\b|brokerage|initiates|overweight|outperform"),
-         ("Approval or regulator", r"usfda|\bfda\b|approval|sebi|\brbi\b|\bcci\b|licen[cs]e|penalty|tax (demand|penalty)|\bcourt\b|tariff"),
-         ("Deal or stake", r"stake|acqui|merger|demerger|block deal|bulk deal|\bipo\b|joint venture|partner|\bqip\b|open offer|buyback"),
-         ("Company payout", r"dividend|bonus|stock split"),
-         ("Business update", r"guidance|outlook|sales|volume|capacity|plant|launch|ceo|managing director|capex")]
+CAUSE = [("Results", r"\bq[1-4]\b|quarter(ly)?\b|\bresults\b|net profit|ebitda|\bpat\b|earnings"),
+         ("Order win", r"\b(bags?|wins?|secures?|receives?|gets?|new|cr|crore|mn|million)\b.{0,40}\b(orders?|contracts?|deal)\b|\border (book|win)s?\b"),
+         ("Broker call", r"\bupgrade|downgrade|target price|price target|brokerage|initiates coverage|\boverweight\b"),
+         ("Approval or regulator", r"usfda|\bfda\b|approval|\bsebi\b|\brbi\b|\bcci\b|licen[cs]e|penalty|tax (demand|notice|department)|tariff"),
+         ("Deal or stake", r"\bstake\b|acqui|merger|demerger|block deal|bulk deal|joint venture|\bqip\b|open offer|buyback"),
+         ("Company payout", r"\b(dividend|bonus issue|stock split)\b"),
+         ("Business update", r"guidance|outlook|capacity|new plant|launch|\bceo\b|managing director|capex|cyber")]
 CAUSE = [(n, re.compile(p, re.I)) for n, p in CAUSE]
-MOVE = re.compile(r"\b(shares?|stock)\b.{0,60}\b(jump|surge|soar|rall|rise|gain|zoom|climb|hit|high|low|fall|fell|drop|tank|slump|slide|crash|plunge|tumble|end)\w*", re.I)
-LINK = re.compile(r"\b(after|as|on|amid|over|following|why|because|due)\b", re.I)
+UP = re.compile(r"\b(jump|surge|soar|rall(y|ies)|rise|rising|gain|zoom|climb|rebound|spurt|advance)\w*|\b(new|record|52-week|all-time) high\b|\bup \d", re.I)
+DOWN = re.compile(r"\b(fall|fell|drop|tank|slump|slid|crash|plunge|tumble|sink|declin|crack|losing)\w*|\b\d+(\.\d+)?% (down|lower)\b|\b(new|record|52-week) low\b|\bdown \d", re.I)
+PRICE = re.compile(r"\b(shares?|stocks?)\b", re.I)
+MONEY = re.compile(r"\b(shares?|stocks?|rs|crore|cr|ltd|limited|orders?|results|stake|usfda|target price)\b|₹|\bq[1-4]", re.I)
+WIRE = re.compile(r"\b(out|under)performs? (the )?(market|competitors)|trading window|multibagger stocks?\b.*\blist\b|share price history", re.I)   # automatic notes that explain nothing
+MIN_MOVE = {"day": 2.0, "week": 4.0}      # below this a move needs no headline
 
 
-def headline(stock, after, until, cache):
-    """The headline most likely to explain a move between two dates, or None. {title, url, source, time, cause}"""
+def headline(stock, after, until, up, cache):
+    """The headline that best fits a move between two dates, or None. "sure" when it talks about the share price
+    moving that way; otherwise it is only something that was in the news then."""
     if stock is None or not stock.search:
         return None
     if stock.symbol not in cache:
@@ -493,18 +504,24 @@ def headline(stock, after, until, cache):
         except Exception:                                   # noqa: BLE001 - no headline is not an error
             cache[stock.symbol] = []
         time.sleep(nf.GOOGLE_DELAY_SECONDS)
-    best = None
+    best, right, wrong = None, UP if up else DOWN, DOWN if up else UP
     for it in cache[stock.symbol]:
         title = nf.clean(it.title)
-        if not title or not it.published or nf.ROUNDUP.search(title) or not nf.mentions(title, stock.terms):
+        if not title or not it.published or nf.ROUNDUP.search(title) or WIRE.search(title) or not nf.mentions(title, stock.terms):
             continue
         t = parse(stamp(it.published))
         if not (f"{after}T15:30" <= t.isoformat()[:16] <= f"{until}T23:59"):
             continue
         cause = next((n for n, rx in CAUSE if rx.search(title)), None)
-        points = (3 if cause else 0) + (2 if MOVE.search(title) else 0) + (1 if LINK.search(title) else 0)
-        if points >= 3 and (best is None or points > best[0]):
-            best = (points, {"title": title, "url": it.url, "source": it.source, "time": stamp(t), "cause": cause})
+        about_price = bool(PRICE.search(title))
+        sure = about_price and bool(right.search(title))
+        if about_price and not sure and wrong.search(title):
+            continue                                        # it explains a move the other way
+        if not sure and not (cause and MONEY.search(title)):
+            continue
+        points = (4 if sure else 0) + (2 if cause else 0) + bool(re.search(r"\b(after|as|on|amid|over|following|why|because|due)\b", title, re.I))
+        if best is None or points > best[0]:
+            best = (points, {"title": title, "url": it.url, "source": it.source, "time": stamp(t), "cause": cause, "sure": sure})
     return best[1] if best else None
 
 
@@ -622,6 +639,16 @@ def patterns(rows, past):
 def lessons(pat, past):
     """Plain sentences. Something to test needs a repeat in the trial and support in the past candles."""
     out = []
+    ev = past.get("events") or {}
+    say = {"yes": "did better than the average stock", "no": "did worse than the average stock", "unclear": "did about the same as the average stock"}
+    for key, what in (("high52", "stocks at a new 52-week high"), ("low52", "stocks at a new 52-week low"),
+                      ("gain_month", "the month's top gainers"), ("lose_month", "the month's top losers")):
+        e = ev.get(key)
+        if e and e.get("d20"):
+            v = paid(e)
+            recent = [f"{y} {x:+.1f}" for y, x in list(e["years"].items())[-2:]]
+            out.append({"k": "past", "t": f"Past 4 years: {what} {say[v]} over the next 20 sessions ({e['d20']['ex']:+.1f} points, {e['n']:,} cases"
+                                            + (f"; {', '.join(recent)}" if v != "unclear" else "") + ")."})
     span = f"{(past.get('from') or '')[:4]}-{(past.get('to') or '')[:4]}"
     if pat["gainers"]:
         out.append({"k": "info", "t": f"The bots held {pat['had']} of the {pat['gainers']} biggest weekly gainers since the trial began ({pat['weeks']} week(s))."})
@@ -667,14 +694,14 @@ def build(accounts, day, stocks, bars_by_sym, bench, calls=(), history=(), ranks
                     key = f"{name}:{r['s']}"
                     if key not in why:
                         why[key] = ctx.explain(r["s"], r["b"], r["i"], side == "gain")
-                        if name != "month":
-                            want.append((name != "day", key, r["s"], S[r["s"]].d[r["b"]]))
+                        if abs(r["p"]) >= MIN_MOVE.get(name, 999):
+                            want.append((name != "day", key, r["s"], S[r["s"]].d[r["b"]], side == "gain"))
     if news:
         cache, t0 = {}, time.time()
-        for _, key, sym, after in sorted(want, key=lambda w: w[0]):         # today's movers first
+        for _, key, sym, after, up in sorted(want, key=lambda w: w[0]):         # today's movers first
             if sym not in cache and time.time() - t0 > NEWS_SECONDS:
                 continue
-            h = headline(by[sym], after, day, cache)
+            h = headline(by[sym], after, day, up, cache)
             if h:
                 why[key]["news"] = h
     for g in groups.values():
@@ -690,7 +717,7 @@ def build(accounts, day, stocks, bars_by_sym, bench, calls=(), history=(), ranks
         for r in d[side][:5]:
             w = why.get(f"day:{r['s']}") or {}
             diary[side].append({"s": r["s"], "p": r["p"], "before": w.get("before") or [], "had": w.get("had"), "tag": w.get("tag"),
-                                "news": (w.get("news") or {}).get("title")})
+                                "news": (w.get("news") or {}).get("title") if (w.get("news") or {}).get("sure") else None})
     days = sorted([x for x in old.get("days") or [] if x["date"] != day] + [diary], key=lambda x: x["date"], reverse=True)[:KEEP_DAYS]
     rows = weeks(ctx, old.get("weeks") or [], [b[0] for b in bench], day)
     pat = patterns(rows, past)
@@ -725,7 +752,8 @@ def run_past(rng="5y"):
     print(f"{len(S)} stocks, {len(errors)} without prices", flush=True)
     start = cal[YEAR + 5]
     res = measure(S, sectors(), cal, start, log=lambda m: print(m, flush=True))
-    save(PAST_FILE, {"updated": stamp(), "from": start, "to": cal[-1], "stocks": len(S), "labels": {"setups": SETUPS, "looser": LOOSER, "events": EVENTS}, **res})
+    save(PAST_FILE, {"updated": stamp(), "from": start, "to": cal[-1], "stocks": len(S), "labels": {"setups": SETUPS, "looser": LOOSER, "events": EVENTS},
+                     **res, "verdicts": {k: paid(v) for k, v in res["events"].items()}})
 
 
 def main(argv=None):

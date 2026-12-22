@@ -735,12 +735,12 @@ function mvRow(r, st) {
   const name = st.names?.[r.s], on = open === key && w, L = st.labels || {};
   const right = `<div class="r"><b>${num(r.c)}</b><span class="${tone(r.p)}">${pct(r.p)}</span></div>`;
   const sub = r.at ? `${l === 'high' ? 'High' : 'Low'} ${num(r.lvl)} on ${pretty(r.at)} · now ${pct(r.off, 1)} from it`
-    : w?.had ? `Held by ${esc(w.had.map(h => h.split(' (')[0]).join(', '))}` : w?.news ? esc(w.news.cause || 'In the news') : w ? esc(L.blocks?.[w.tag] || 'Tap to see why') : '';
+    : w?.had ? `Held by ${esc(w.had.map(h => h.split(' (')[0]).join(', '))}` : w?.news?.sure ? esc(w.news.cause || 'In the news') : w ? esc(L.blocks?.[w.tag] || 'Tap to see why') : '';
   const head = `<div class="mv-l"><b>${esc(r.s)}</b>${name && name !== r.s ? `<span class="muted small"> ${esc(name)}</span>` : ''}<div class="o-sub">${sub}</div></div>${right}`;
   if (!w) return STOCK.has(r.s) ? `<a class="mv" href="#/stock/${enc(r.s)}">${head}</a>` : `<div class="mv">${head}</div>`;
   return `<button class="mv" data-act="mvopen" data-v="${esc(key)}" aria-expanded="${!!on}">${head}</button>${on ? `<div class="mv-why">
-    ${w.news ? `<div class="rv-h">Likely reason</div><a class="lnk" href="${esc(safeUrl(w.news.url))}" target="_blank" rel="noopener">${esc(w.news.title)}</a><div class="o-sub2">${esc(w.news.source || '')} · ${when(w.news.time)}</div>`
-      : p === 'month' ? '' : '<div class="rv-h">Likely reason</div><div class="o-sub">No clear headline found for these days.</div>'}
+    ${w.news ? `<div class="rv-h">${w.news.sure ? 'Likely reason' : 'In the news then (may not be the reason)'}</div><a class="lnk" href="${esc(safeUrl(w.news.url))}" target="_blank" rel="noopener">${esc(w.news.title)}</a><div class="o-sub2">${esc(w.news.source || '')} · ${when(w.news.time)}</div>`
+      : p === 'month' ? '' : '<div class="rv-h">Likely reason</div><div class="o-sub">No headline explains it.</div>'}
     ${w.during?.length ? `<div class="rv-h">During the move</div><ul class="td-pts">${w.during.map(x => `<li>${pretty(x)}</li>`).join('')}</ul>` : ''}
     <div class="rv-h">Just before it</div><div class="rv-tags">${w.before?.length ? w.before.map(t => `<span class="chip info">${esc(L.setups?.[t] || t)}</span>`).join(' ') : '<span class="o-sub">None of the setups we track was there.</span>'}</div>
     ${w.had ? `<div class="rv-h well">A bot had it</div><div class="o-sub">${pretty(w.had.join(', '))}</div>` : w.missed ? `<div class="rv-h wrong">Why no bot had it</div><div class="o-sub">${pretty(w.missed)}</div>` : ''}
@@ -750,18 +750,20 @@ function mvRow(r, st) {
 function pastCards() {
   const P = D.past;
   if (!P?.events) return '';
-  const verdict = d => (!d || d.t == null || Math.abs(d.t) < 2 ? ['No clear edge', ''] : d.ex > 0 ? ['Did better after', 'good'] : ['Did worse after', 'bad']);
-  const then = { high52: t => `${t.higher20?.pct}% made a higher high within 20 sessions, ${t.higher60?.pct}% within 60. But ${t.minus5_20?.pct}% also closed or dipped 5% lower at some point in those 20 sessions.`,
-    low52: t => `${t.lower20?.pct}% fell to a lower low within 20 sessions, ${t.lower60?.pct}% within 60. ${t.plus5_20?.pct}% also bounced 5% or more at some point in those 20 sessions.` };
+  const verdict = k => ({ yes: ['Did better after', 'good'], no: ['Did worse after', 'bad'] }[P.verdicts?.[k]] || ['No clear edge', '']);
+  const any = P.base?.then || {};
+  const then = { high52: t => `${t.higher20?.pct}% made a higher high within 20 sessions, ${t.higher60?.pct}% within 60. Within 20 sessions ${t.plus5_20?.pct}% touched +5% and ${t.minus5_20?.pct}% touched −5% (any stock: ${any.plus5_20?.pct}% and ${any.minus5_20?.pct}%).`,
+    low52: t => `${t.lower20?.pct}% fell to a lower low within 20 sessions, ${t.lower60?.pct}% within 60. Within 20 sessions ${t.plus5_20?.pct}% touched +5% and ${t.minus5_20?.pct}% touched −5% (any stock: ${any.plus5_20?.pct}% and ${any.minus5_20?.pct}%).` };
   const undone = (k, t) => (k.startsWith('lose') ? `${t.undone20?.pct}% were back at the price they fell from within 20 sessions, ${t.undone60?.pct}% within 60.`
     : `${t.undone20?.pct}% gave the whole gain back within 20 sessions, ${t.undone60?.pct}% within 60.`);
   const row = k => {
     const e = P.events[k];
     if (!e?.d20) return '';
-    const [t, c] = verdict(e.d20);
+    const [t, c] = verdict(k);
     return `<div class="ev"><div class="row2"><b>${esc(P.labels.events[k])}</b><span class="pill ${c}">${t}</span></div>
       <div class="ev-n"><span>Next 5 <b class="${tone(e.d5?.ex)}">${signed(e.d5?.ex, 1)}</b></span><span>20 <b class="${tone(e.d20.ex)}">${signed(e.d20.ex, 1)}</b></span><span>60 <b class="${tone(e.d60?.ex)}">${signed(e.d60?.ex, 1)}</b></span><span class="muted">${num(e.n, 0)} cases</span></div>
-      <div class="o-sub">${(then[k] || (x => undone(k, x)))(e.then || {})}</div></div>`;
+      <div class="o-sub">${(then[k] || (x => undone(k, x)))(e.then || {})}</div>
+      <div class="o-sub2">20 sessions, by year: ${Object.entries(e.years || {}).map(([y, v]) => `${y} ${signed(v, 1)}`).join(' · ')}</div></div>`;
   };
   return `<section class="card"><h3>Highs, lows and what came next</h3><div class="note">${dayLabel(P.from)} ${P.from.slice(0, 4)} to ${dayLabel(P.to)} ${P.to.slice(0, 4)}, ${num(P.stocks, 0)} stocks. The numbers are points ahead of or behind the average stock over the next 5, 20 and 60 sessions.</div>
       ${['high52', 'gain_day', 'gain_week', 'gain_month', 'gain_year'].map(row).join('')}<div class="rv-h">And the ones that fell</div>${['low52', 'lose_day', 'lose_week', 'lose_month', 'lose_year'].map(row).join('')}

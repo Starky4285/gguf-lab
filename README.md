@@ -75,5 +75,5 @@ behind the rules.
 `engine/study.py` runs at the end of the end-of-day run and writes `docs/data/study.json`: gainers, losers, new 52-week
 highs and lows (day, week, month, year; all stocks and NIFTY 50), the setups that were true before each top move, what
 kept the bots out, and week-by-week counts of how often each setup led to a big gain or to nothing. The 5-year numbers in
-`docs/data/study_past.json` come from `python -m engine.study --past`; re-run it by hand (workflow "Paper trader
-self-study") when the setups change. The study only reads: it never changes a rule or places an order.
+`docs/data/study_past.json` come from `python -m engine.study --past`, which the workflow "Paper trader
+self-study" runs whenever `engine/study.py` changes. The study only reads: it never changes a rule or places an order.
