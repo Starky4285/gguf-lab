@@ -61,3 +61,11 @@ turnover, no red-flag, results or big news). The next day it buys from 9:45 when
 when NIFTY opens 1% down, India VIX is 20+ or up 15%, on the days in `docs/data/friday_events.json`, after
 3 losses in a row (one day) and for the rest of a week that is down 4%. Code: `engine/friday.py`; settings
 in `engine/config.py`. A GitHub Actions run on main (`paper-trader-friday.yml`) checks it every minute.
+
+## Karen (outside calls)
+
+Karen (from 22 Dec 2026, Rs 1,00,000, Rs 10,000 a buy, up to 10 stocks) ignores the chart signals. In the `morning`
+run she reads insider-trading filings and bulk/block deals from NSE and broker rating changes from Google News
+(`engine/calls.py`, saved in `docs/data/calls.json`), gives each stock points and buys at the open with 3 or more
+(`engine/karen.py`; settings `KAREN_*` in `engine/config.py`). `engine/karen_study.py` is the past-data test
+behind the rules.

@@ -1,4 +1,4 @@
-"""Did outside calls help in the past? An event study for Karen's rules (run by .github/workflows/karen-study.yml).
+"""Did outside calls help in the past? An event study for Karen's rules (python -m engine.karen_study).
 
 For every insider trade (NSE's old disclosure list, January 2025 to April 2026) and every fund deal (January 2025
 to now) in today's stock list: buy at the first open after it was published, and compare the return after 5 to 60
