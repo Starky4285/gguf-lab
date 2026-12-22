@@ -1,0 +1,32 @@
+name: Paper trader line-up test
+
+# Tests the redesigned bot line-up on past daily candles (engine/lineup_bt.py). It only reads prices and keeps
+# its output as a build artifact: it does not touch the running bots, their accounts or the app.
+on:
+  push:
+    branches: [claude/project-thread-p9n1i2]
+    paths: [engine/lineup_data.py, .github/workflows/lineup-bt.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paper-trader-lineup
+  cancel-in-progress: true
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: python -m engine.lineup_data candles.json.gz 10y
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candles
+          path: candles.json.gz
+          retention-days: 14
