@@ -1,0 +1,45 @@
+name: Paper trader self-study (past data)
+
+# Measures 5 years of candles for the self-study part of the review (engine/study.py) whenever that file changes,
+# and saves docs/data/study_past.json. On any other branch it also writes a preview of study.json from fresh prices
+# (on paper-trader the end-of-day run writes that one). It does not touch the bots or their accounts.
+on:
+  push:
+    branches: [paper-trader, claude/project-thread-qxl574]
+    paths: [engine/study.py, .github/workflows/study.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trader-study
+  cancel-in-progress: true
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: time python -m engine.study --past
+      - if: github.ref_name != 'paper-trader'
+        run: time python -m engine.study --preview
+      - name: Save
+        run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/study_past.json
+          [ "$GITHUB_REF_NAME" = paper-trader ] || git add docs/data/study.json docs/data/universe.json
+          git checkout -q -- docs/data 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Self-study: 5-year numbers $(TZ=Asia/Kolkata date '+%d %b %H:%M') IST [skip ci]"
+          for i in 1 2 3 4 5; do
+            git push -q origin HEAD:${GITHUB_REF_NAME} && exit 0
+            sleep $((i * 3)); git pull -q --rebase origin ${GITHUB_REF_NAME}
+          done
+          exit 1
