@@ -16,7 +16,7 @@ after a fall lost more than it saved. The same test (engine/correct_study.py) is
 A bot can never invent a rule: only MENU changes, at most CORRECT_MAX_FIXES at a time, for new buys only. Every step is
 written to the log the app shows. SELF_CORRECT = False in engine/config.py turns all of this off.
 """
-from .config import (CORRECT_BAN, CORRECT_DROP, CORRECT_EDGE, CORRECT_MATCH, CORRECT_MAX_FIXES, CORRECT_MIN_TRADES,
+from .config import (BOT_SKIP_RULES, CORRECT_BAN, CORRECT_DROP, CORRECT_EDGE, CORRECT_MATCH, CORRECT_MAX_FIXES, CORRECT_MIN_TRADES,
                      CORRECT_SIZE, CORRECT_STREAK, CORRECT_WAIT, CORRECT_WINDOW, COST_PCT, DATA, MARKET_FILTER_EMA,
                      MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT, SELF_CORRECT, STOP_ATR_MULT)
 from .indicators import ema
@@ -25,6 +25,9 @@ from .util import load, save, stamp
 FILE = DATA / "corrections.json"
 MODE = {"bot": "fix", "every": "fix", "karen": "brake", "friday": "brake"}      # Vision: none, see above
 LOG_KEEP = 200
+# Rule settings a bot has from the start (engine/config.py), written as MENU options. A bot's replays include them,
+# and it cannot pick them as a fix.
+BASE = {"bot": tuple("no" + r for r in BOT_SKIP_RULES)}
 
 RULE_ORDER = {"R1": 0, "R2": 1, "R3": 2}
 # One entry per change a bot may make. "match" tells from a losing trade whether this change would have addressed it.
@@ -47,7 +50,7 @@ MENU = {
 def settings(opts) -> dict:
     """The rule settings with these MENU changes applied."""
     out = {"rsi_max": None, "ext_max": None, "stop_atr": STOP_ATR_MULT, "skip": ()}
-    for o in opts:
+    for o in dict.fromkeys(opts):
         for k, v in MENU[o]["set"].items():
             out[k] = tuple(out[k]) + tuple(v) if k == "skip" else v
     return out
@@ -137,7 +140,7 @@ def pick_fix(st, losers, days, replay):
     skipping = sum(o.startswith("no") for o in have)
     best = (None, None)
     for opt, m in MENU.items():
-        if opt in have or st["banned"].get(opt, 0) > st["session"] or (opt.startswith("no") and skipping >= 1):
+        if opt in have or opt in getattr(replay, "base", ()) or st["banned"].get(opt, 0) > st["session"] or (opt.startswith("no") and skipping >= 1):
             continue
         n = sum(1 for t in losers if m["match"](t))
         if n < CORRECT_MATCH:
@@ -216,11 +219,21 @@ class LazyReplay:
         return self.replay.average(*a)
 
 
+class Based:
+    """A replay as one bot sees it: its own starting rules are always on."""
+
+    def __init__(self, replay, base):
+        self.replay, self.base = replay, tuple(base)
+
+    def average(self, opts, *window):
+        return self.replay.average(list(opts) + list(self.base), *window)
+
+
 def live(key) -> dict:
     """What the engine must apply to a bot's new buys now: its size (1 or less) and rule settings."""
     st = (load(FILE, {}).get("bots") or {}).get(key) if SELF_CORRECT and key in MODE else None
     st = st or new_state()
-    return {"size": st["size"], **settings([f["opt"] for f in st["fixes"] if f["opt"] in MENU])}
+    return {"size": st["size"], **settings([f["opt"] for f in st["fixes"] if f["opt"] in MENU] + list(BASE.get(key, ())))}
 
 
 def _profit(a, row) -> float:
@@ -295,7 +308,7 @@ def run(books, days, bars_by_sym, watch, bench, act=True) -> list:
         st["high"], st["base"] = 1 + (st["high"] - 1) * st["base"] / base, base
         value, closed = 1 + _profit(a, a) / base, _closed(key, a, bars_by_sym, bench)
         if act:
-            for e in step(st, days, closed, value, replay if mode == "fix" else None, fixes=mode == "fix", brake=mode == "brake"):
+            for e in step(st, days, closed, value, Based(replay, BASE.get(key, ())) if mode == "fix" else None, fixes=mode == "fix", brake=mode == "brake"):
                 new.append({"date": days[-1], "at": stamp(), "account": key, "type": e["type"], "opt": e.get("opt"), "text": _tell(a["name"], e, mode)})
             st["last"] = days[-1]
         st.update(mode=mode, name=a["name"], status=_status(st, mode, _streak(st, closed), value))

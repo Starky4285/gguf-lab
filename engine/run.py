@@ -25,7 +25,7 @@ from . import review
 from . import study
 from . import universe
 from . import vision as vis_bot
-from .config import (MARKET_FILTER_EMA, ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_TRADE_AMOUNT,
+from .config import (MARKET_FILTER_EMA, ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_STRENGTH_DAYS, BOT_TRADE_AMOUNT,
                      COST_PCT, EVERY_TRADE_AMOUNT, DATA, HISTORY_RANGE, INBOX, INDICES, IST, KAREN_HOLD_DAYS, MARKET_CLOSE, MARKET_OPEN, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
                      NEWS_CHECK, STOP_ATR_MULT, WATCHLIST_CSV)
 from .paper import Book, due_at_open
@@ -76,6 +76,14 @@ def all_stocks():
 def may_buy(own, a, b) -> bool:
     """Is this signal allowed by the rule changes a bot made itself (engine/correct.py)?"""
     return correct.allowed(own, b["rule"], a["rsi"], 100 * (a["close"] / a["ema20"] - 1) if a["ema20"] else None)
+
+
+def strength(bars) -> float:
+    """A stock's return over the last BOT_STRENGTH_DAYS sessions. Jarvis buys the strongest signals first; a stock
+    with too little history goes last."""
+    if not bars or len(bars) <= BOT_STRENGTH_DAYS or bars[-1 - BOT_STRENGTH_DAYS][4] <= 0:
+        return -1.0
+    return bars[-1][4] / bars[-1 - BOT_STRENGTH_DAYS][4] - 1
 
 
 def active_symbols() -> set:
@@ -453,8 +461,9 @@ def run_eod(init=False):
             a = analyses.get(sym)
             if a:
                 free_cash += 0.95 * a["close"] * bot.a["positions"][sym]["qty"]
+        # Strongest first: by 6-month return (R1 is left out through `own`, see BOT_SKIP_RULES).
         cands = sorted(((sym, b) for sym, a in analyses.items() for b in a["buy"] if may_buy(own, a, b)),
-                       key=lambda x: (RULE_ORDER[x[1]["rule"]], -(analyses[x[0]]["vol_x"] or 0))) if market_ok else []
+                       key=lambda x: (-strength(bars_now.get(x[0])), RULE_ORDER[x[1]["rule"]])) if market_ok else []
         taken, pricey = set(), []
         for sym, b in cands:
             if slots <= 0 or free_cash < BOT_TRADE_AMOUNT * (1 + COST_PCT):
@@ -476,7 +485,7 @@ def run_eod(init=False):
             a = analyses[sym]
             bot.add_order(sym, "BUY", amount=BOT_TRADE_AMOUNT, source="bot", rule=b["rule"],
                           stop_atr=r2(own["stop_atr"] * a["atr"]) if a["atr"] else None,
-                          note=f"{b['rule']} signal on {a['date']}")
+                          note=f"{b['rule']} signal on {a['date']}; 6-month return {100 * strength(bars_now.get(sym)):+.0f}%")
             taken.add(sym)
             slots -= 1
             free_cash -= BOT_TRADE_AMOUNT * (1 + COST_PCT)

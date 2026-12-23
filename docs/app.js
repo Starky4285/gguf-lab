@@ -2,7 +2,7 @@
 /* Paper Trader: phone app for the paper-trader engine. Reads the engine's JSON files from this site,
    sends orders by writing small files to the repo through the GitHub API (token kept on the phone). */
 
-const APP_VERSION = '3.4.0';                       // set by .github/scripts/app_version.py, together with version.json
+const APP_VERSION = '3.4.1';                       // set by .github/scripts/app_version.py, together with version.json
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1454,7 +1454,7 @@ V.guide = {
       <li><b>Charges:</b> ${num((st.cost_pct || 0.0012) * 100, 2)}% of the value on every buy and sell, roughly STT, exchange fees, GST and stamp duty on delivery trades. Friday trades within the day, where charges are lower: ${num((D.acc.friday?.cost_pct || 0.0005) * 100, 2)}% a side.</li>
       <li>Delivery only: no short selling, no leverage.</li></ul></section>
     <section class="card prose"><h2>What the bots do</h2><ul>
-      <li><b>Jarvis</b> buys ${rs(st.bot_trade_amount || 10000, 0)} of each new buy signal at the next open, up to ${st.bot_max_positions || 10} holdings. Priority: R1, then R2, then R3. Each pick has to pass the news check first.</li>
+      <li><b>Jarvis</b> buys ${rs(st.bot_trade_amount || 10000, 0)} of each new buy signal at the next open, up to ${st.bot_max_positions || 10} holdings. It takes R2 and R3 signals only (no R1), and when there are more signals than free places, the stocks with the highest 6-month return go first. Each pick has to pass the news check first.</li>
       <li><b>Ultron</b> buys ${rs(st.every_trade_amount || 20000, 0)} of every buy signal that passes the news check, with no limit on money or holdings.</li>
       <li><b>Market filter:</b> Jarvis and Ultron place no new buys while NIFTY closes below its 50-day EMA. Their sells and stop-losses go on as usual.${D.signals?.market?.note ? ' ' + pretty(D.signals.market.note) : ''}</li>
       <li><b>Where they look:</b> the watchlist, plus every NIFTY 500 stock that trades ₹25 crore or more a day and costs ₹50 or more.</li>

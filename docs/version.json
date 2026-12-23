@@ -1,8 +1,17 @@
 {
  "shell": 2,
  "apk": "https://github.com/Starky4285/gguf-lab/releases/download/paper-trader-app/PaperTrader.apk",
- "app": "3.4.0",
+ "app": "3.4.1",
  "log": [
+  {
+   "v": "3.4.1",
+   "date": "2026-12-23",
+   "notes": [
+    "Jarvis no longer buys on R1 (reversal) signals",
+    "When Jarvis has more signals than free places, it buys the stocks with the highest 6-month return first",
+    "Ultron and the other bots are unchanged"
+   ]
+  },
   {
    "v": "3.4.0",
    "date": "2026-12-22",

@@ -5,6 +5,9 @@ news check, stop-losses and sells: **Jarvis** (limited cash: Rs 1,00,000, up to 
 and **Ultron** (from 17 Dec 2026, unlimited cash: every buy signal at Rs 20,000 a buy). Ultron's return is
 profit divided by capital used (the most money it has had in shares at one time). The app shows each bot's
 calls, holdings and P&L against NIFTY 50, with live prices on the Profiles page in market hours (display only).
+From 24 Dec 2026 Jarvis picks differently from Ultron: it takes no R1 (reversal) buys, and when signals outnumber
+its free places the stocks with the highest 6-month return go first (`BOT_SKIP_RULES`, `BOT_STRENGTH_DAYS` in
+`engine/config.py`; tested in `engine/lineup_bt.py`). Its results before and after that date are not directly comparable.
 Manual trading was removed in app 2.0; the old "My trades" data file is kept but not shown.
 Paper money only. Not investment advice.
 
