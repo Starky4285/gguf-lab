@@ -82,6 +82,16 @@ run she reads insider-trading filings and bulk/block deals from NSE and broker r
 (`engine/karen.py`; settings `KAREN_*` in `engine/config.py`). `engine/karen_study.py` is the past-data test
 behind the rules.
 
+## Self-correction
+
+`engine/correct.py`, after each close. A bot that loses 5 trades in a row or falls 5% from its high corrects itself, without asking:
+
+- Jarvis and Ultron change one rule from a fixed list (`MENU`), if it matches their own losing trades and did better in a replay of the last year. Every 20 sessions the change is checked again and undone if the bot would have done better without it.
+- Karen and Friday buy at half size until two trades win or 20 sessions pass.
+- Vision is left alone.
+
+State and log: `docs/data/corrections.json`, shown in the app's Review. Off switch: `SELF_CORRECT = False` in `engine/config.py`. Past-data test: `engine/correct_study.py`, report in `docs/data/backtest/correction.md`.
+
 ## Market study (part of the review)
 
 `engine/study.py` runs at the end of the end-of-day run and writes `docs/data/study.json`: gainers, losers, new 52-week

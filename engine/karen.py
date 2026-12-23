@@ -14,6 +14,7 @@ import datetime as dt
 
 from .config import (COST_PCT, KAREN_BUY_SCORE, KAREN_CALL_DAYS, KAREN_FUND_MIN, KAREN_INSIDER_MIN, KAREN_MAX_NEW, KAREN_MAX_POSITIONS,
                      KAREN_MAX_RUN, KAREN_MIN_TURNOVER, KAREN_POINTS, KAREN_STOP_ATR, KAREN_TRADE_AMOUNT, UNIVERSE_MIN_PRICE)
+from .correct import live
 from .indicators import atr
 from .util import now, parse, r2, stamp
 
@@ -88,7 +89,8 @@ def decide(book, calls, stocks, bars_of, news_flags, market, log=print):
     slots = KAREN_MAX_POSITIONS - len(pos) + len(leaving & set(pos)) - len(pending)
     cash = book.a["cash"] - len(pending) * KAREN_TRADE_AMOUNT * (1 + COST_PCT)
     cash += sum(0.95 * (pos[s].get("ltp") or pos[s]["avg"]) * pos[s]["qty"] for s in leaving if s in pos)
-    need = KAREN_TRADE_AMOUNT * (1 + COST_PCT)
+    size = KAREN_TRADE_AMOUNT * live("karen")["size"]   # half while she corrects herself (engine/correct.py)
+    need = size * (1 + COST_PCT)
     bought = []
     for r in ranked:
         sym, b = r["symbol"], bars.get(r["symbol"]) or []
@@ -109,7 +111,7 @@ def decide(book, calls, stocks, bars_of, news_flags, market, log=print):
             r["close"], r["run_pct"] = close, r2(100 * run)
             if sum(x[4] * x[5] for x in b[-20:]) / 20 < KAREN_MIN_TURNOVER or close < UNIVERSE_MIN_PRICE:
                 reason = "Too thinly traded or too cheap a share"
-            elif close * (1 + COST_PCT) > KAREN_TRADE_AMOUNT:
+            elif close * (1 + COST_PCT) > size:
                 reason = "One share costs more than a whole buy"
             elif run > KAREN_MAX_RUN:
                 reason = f"Already up {100 * run:.0f}% since the call"
@@ -124,7 +126,7 @@ def decide(book, calls, stocks, bars_of, news_flags, market, log=print):
         r["action"], r["reason"] = ("skip", reason) if reason else ("buy", None)
         if not reason:
             a = atr([x[2] for x in b], [x[3] for x in b], [x[4] for x in b], 14)[-1]
-            book.add_order(sym, "BUY", amount=KAREN_TRADE_AMOUNT, source="bot", rule="CALL",
+            book.add_order(sym, "BUY", amount=size, source="bot", rule="CALL",
                            stop_atr=r2(KAREN_STOP_ATR * a) if a else None, note=f"{r['points']} points: {'; '.join(r['why'])[:220]}")
             bought.append(sym)
             slots, cash = slots - 1, cash - need

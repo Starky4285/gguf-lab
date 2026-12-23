@@ -9,7 +9,7 @@ After each close the engine looks back at every closed trade and writes a short 
 From those it builds a review of each bot for the day, the week, the month and the whole trial:
 what went well, what went wrong, and what to improve. A suggestion is only made when a pattern has
 shown up at least MIN_PATTERN times; with fewer trades it says so instead of guessing. The review only
-reads the accounts. It never changes a rule or a trade: changing rules stays a decision for people.
+reads the accounts and never changes a rule or a trade. The changes a losing bot makes itself are in engine/correct.py.
 """
 import datetime as dt
 
