@@ -27,6 +27,12 @@ BOT_TRADE_AMOUNT = 10_000.0               # rupees per new position
 # limit on stocks or money. Its return is measured on the most money it ever had invested.
 EVERY_TRADE_AMOUNT = 20_000.0
 BOT_MAX_POSITIONS = 10
+# Jarvis's picking (since 24 Dec 2026; Ultron still buys every signal). It takes no R1 (reversal) buys, and when
+# there are more signals than free slots the stocks with the highest 6-month return go first (the same order as
+# "strongest against NIFTY"). In the past-data test of 22 Dec 2026 (engine/lineup_bt.py) this did better than the
+# old order (R1, then R2, then R3, by volume) in both the last 4 years and the 5 years before them.
+BOT_SKIP_RULES = ("R1",)
+BOT_STRENGTH_DAYS = 126                   # sessions: about 6 months
 STOP_ATR_MULT = 2.0                       # stop-loss = entry - 2 x ATR(14)
 MAX_HOLD_DAYS = 20                        # sell after this many sessions
 MIN_HOLD_FOR_EMA_EXIT = 3                 # sell when close < 20-day EMA after this many sessions
