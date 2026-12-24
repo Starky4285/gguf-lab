@@ -31,18 +31,15 @@ jobs:
           name: candles
           run-id: 51045223925
           github-token: ${{ github.token }}
-      - name: Run each stock list, then the live mix of the two
+      - name: Price ceiling on the morning buy, live stock list
         run: |
           mkdir -p lineup-test
-          python -m engine.lineup_bt candles.json.gz lineup-test/watchlist.json.gz watchlist 30 2 & a=$!
-          python -m engine.lineup_bt candles.json.gz lineup-test/nifty500.json.gz nifty500 30 2 & b=$!
-          wait $a; wait $b
-          python -m engine.lineup_bt candles.json.gz lineup-test/live.json.gz live 30 4
+          python -m engine.lineup_bt candles.json.gz lineup-test/ceiling.json.gz live 30 4 ceiling
       - name: Save the numbers
         run: |
           git config user.name "paper-trader-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add lineup-test
           git diff --cached --quiet && exit 0
-          git commit -q -m "Line-up test numbers [skip ci]"
+          git commit -q -m "Ceiling test numbers [skip ci]"
           git push -q origin HEAD:${GITHUB_REF_NAME}

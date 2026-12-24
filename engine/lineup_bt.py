@@ -1,7 +1,7 @@
 """Past-data test of the redesigned bot line-up (22 Dec 2026). Test only: no bot reads this file.
 
     python -m engine.lineup_data candles.json.gz 10y      (needs Yahoo: GitHub Actions)
-    python -m engine.lineup_bt candles.json.gz out.json.gz watchlist|nifty500|live
+    python -m engine.lineup_bt candles.json.gz out.json.gz watchlist|nifty500|live [replays] [workers] [lineup|ceiling]
 
 One account is replayed day by day with the live engine's fills: a signal on a finished candle buys at the next
 open; a stop sells at the stop, or at the open when the day opens below it; other exits sell at the next open;
@@ -105,7 +105,7 @@ def candidates(d, cfg, rnd):
             continue
         rule = min(rs, key=RULE_ORDER.get)
         key = {"rule": (RULE_ORDER[rule], -(s.volx[i] or 0)), "strength": (-strength,), "random": (rnd.random(),)}[cfg["order"]]
-        out.append((key, x, rule, s.atr[i]))
+        out.append((key, x, rule, s.atr[i], s.c[i]))
     out.sort()
     return out
 
@@ -125,7 +125,7 @@ def account(cfg, period, seed=0, unlimited=False):
         cash += p["q"] * px * (1 - cost)
         r = px * (1 - cost) / (p["in"] * (1 + cost)) - 1
         i0, i1 = N.idx[p["d"]], N.idx[d]
-        trades.append({"sym": x, "rule": p["rule"], "in": p["d"], "out": d, "ret": r, "why": why, "days": i1 - i0,
+        trades.append({"sym": x, "rule": p["rule"], "in": p["d"], "out": d, "ret": r, "why": why, "days": i1 - i0, "gap": p["gap"],
                        "mkt": N.c[i1] / N.o[i0] - 1, "pnl": p["q"] * (px * (1 - cost) - p["in"] * (1 + cost))})
 
     for d in days:
@@ -133,7 +133,7 @@ def account(cfg, period, seed=0, unlimited=False):
             i = S[x].idx.get(d)
             if i is not None:                            # no candle today: it sells on the next one
                 close(x, S[x].o[i], d, sells.pop(x))
-        for _, x, rule, atr in buys:
+        for _, x, rule, atr, sig_close in buys:
             s = S[x]
             i = s.idx.get(d)
             if x in pos or i is None or (not unlimited and len(pos) >= cfg["slots"]):
@@ -143,6 +143,12 @@ def account(cfg, period, seed=0, unlimited=False):
                 if sec and sum(W["sector"].get(y) == sec for y in pos) >= cfg["sector"]:
                     continue
             o = s.o[i]
+            first = o / sig_close - 1                    # how far the open is from the close the signal was made on
+            ceiling = cfg.get("ceiling")                 # a limit buy at the signal's close plus this much
+            if ceiling is not None and o > sig_close * (1 + ceiling):
+                if not cfg.get("wait") or s.l[i] > sig_close * (1 + ceiling):
+                    continue                             # opened above the limit: skipped (or never came back to it that day)
+                o = sig_close * (1 + ceiling)            # the order waited and filled at the limit later that day
             gap = cfg["stop"] * atr
             if unlimited or cfg["size"] == "flat":
                 amt = 10_000.0
@@ -158,7 +164,7 @@ def account(cfg, period, seed=0, unlimited=False):
             if q <= 0:
                 continue
             cash -= q * o * (1 + cost)
-            pos[x] = {"q": q, "in": o, "d": d, "i": i, "stop": o - gap, "top": o, "rule": rule, "atr": atr, "ltp": o}
+            pos[x] = {"q": q, "in": o, "d": d, "i": i, "stop": o - gap, "top": o, "rule": rule, "atr": atr, "ltp": o, "gap": first}
         for x in list(pos):
             s, p = S[x], pos[x]
             i = s.idx.get(d)
@@ -246,8 +252,32 @@ def job(a):
             v *= 1 + (statistics.fmean(r) if r else 0)
             curve.append((d, v))
         return kind, label, period, seed, {**curve_stats(curve), "sharpe": sharpe(curve)}, curve, None
+    elif kind == "gaps":                                 # every signal of the rules, grouped by how the stock opened
+        t = account(cfg, period, unlimited=True)["trades"]
+        out = {}
+        for name, lo, hi in GAPS:
+            g = [x for x in t if lo <= x["gap"] < hi]
+            out[name] = {**trade_stats(g), "vs_nifty_pct": round(100 * statistics.fmean(x["ret"] - x["mkt"] for x in g), 2) if g else None}
+        return kind, label, period, seed, out, None, None
     keep = r["held"] if seed == 0 else None
     return kind, label, period, seed, summary(r), r["curve"] if seed == 0 else None, {d: sorted(v) for d, v in keep.items()} if keep else None
+
+
+JARVIS_LIVE = dict(JARVIS_NOW, rules=("R2", "R3"), order="strength")     # Jarvis since 24 Dec 2026
+GAPS = [("opened lower", -9, 0), ("up 0 to 0.5%", 0, 0.005), ("up 0.5 to 1%", 0.005, 0.01), ("up 1 to 2%", 0.01, 0.02),
+        ("up 2 to 3%", 0.02, 0.03), ("up 3 to 5%", 0.03, 0.05), ("up more than 5%", 0.05, 9)]
+
+
+def jobs_ceiling(period, seeds):
+    """A limit buy at the signal's close plus a ceiling, instead of buying at the open whatever the price."""
+    A = [("No ceiling", JARVIS_LIVE)]
+    for c in (0.0, 0.005, 0.01, 0.02, 0.03, 0.05):
+        A += [(f"Ceiling {100 * c:g}%, skip", dict(JARVIS_LIVE, ceiling=c)),
+              (f"Ceiling {100 * c:g}%, order waits the day", dict(JARVIS_LIVE, ceiling=c, wait=True))]
+    out = [("account", n, c, period, 0) for n, c in A] + [("every", n, c, period, 0) for n, c in A]
+    out += [("gaps", "Jarvis rules", JARVIS_LIVE, period, 0), ("gaps", "Old rules", JARVIS_NOW, period, 0), ("nifty", "NIFTY 50", None, period, 0)]
+    out += [("account", n + " | luck", dict(c, miss=0.2), period, k) for n, c in A for k in range(1, seeds + 1)]
+    return out
 
 
 def jobs(period, seeds):
@@ -293,8 +323,8 @@ def jobs(period, seeds):
     return out
 
 
-def main(path, out, universe, seeds=30, workers=2):
-    js = [j for p in PERIODS for j in jobs(p, int(seeds))]
+def main(path, out, universe, seeds=30, workers=2, what="lineup"):
+    js = [j for p in PERIODS for j in (jobs_ceiling if what == "ceiling" else jobs)(p, int(seeds))]
     with ProcessPoolExecutor(int(workers), initializer=init, initargs=(path, universe)) as ex:
         rows = list(ex.map(job, js, chunksize=4))
     full = {n for _, n, *_ in js[:4]} | {"Vision", "NIFTY 50", "All stocks, equal amounts"}
