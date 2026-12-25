@@ -135,3 +135,16 @@
 2026-12-24 07:41:05  Reading NSE filings ...
 2026-12-24 07:41:05    NSE failed: HTTPError: HTTP Error 403: Forbidden
 2026-12-24 07:41:06  Report ready: /home/runner/work/gguf-lab/gguf-lab/docs/data/reports/Stock_News_2026-12-24.docx
+2026-12-25 07:38:18  Loaded 118 symbols from /home/runner/work/gguf-lab/gguf-lab/watchlist.csv
+2026-12-25 07:38:18  Fetching prices ...
+2026-12-25 07:38:24  Searching Google News for 116 stocks ...
+2026-12-25 07:38:49    20/116
+2026-12-25 07:39:15    40/116
+2026-12-25 07:39:42    60/116
+2026-12-25 07:40:09    80/116
+2026-12-25 07:40:36    100/116
+2026-12-25 07:41:01  Reading market news feeds ...
+2026-12-25 07:41:02    feed failed: Entrackr: HTTPError: HTTP Error 404: Not Found
+2026-12-25 07:41:02  Reading NSE filings ...
+2026-12-25 07:41:02    NSE failed: HTTPError: HTTP Error 403: Forbidden
+2026-12-25 07:41:03  Report ready: /home/runner/work/gguf-lab/gguf-lab/docs/data/reports/Stock_News_2026-12-25.docx
