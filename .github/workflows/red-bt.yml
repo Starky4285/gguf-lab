@@ -31,7 +31,7 @@ jobs:
           name: candles
           run-id: 51045223925
           github-token: ${{ github.token }}
-      - name: Why in the red: how normal is it, and do other rules help
+      - name: Red test on the live stock list
         run: |
           mkdir -p red-test
           python -m engine.red_bt candles.json.gz red-test/result.json 30 4
