@@ -1,0 +1,45 @@
+name: Paper trader red test
+
+# Tests ideas from the December 2026 losing trades on past daily candles (engine/red_bt.py), saved in red-test/
+# on this branch only. It does not touch the running bots, their accounts or the app.
+# The candles were downloaded on 22 Dec 2026 by an earlier run (engine/lineup_data.py) and are reused.
+on:
+  push:
+    branches: [claude/project-thread-yamkew]
+    paths: [engine/red_bt.py, .github/workflows/red-bt.yml]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: paper-trader-red
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: candles
+          run-id: 51045223925
+          github-token: ${{ github.token }}
+      - name: Why in the red: how normal is it, and do other rules help
+        run: |
+          mkdir -p red-test
+          python -m engine.red_bt candles.json.gz red-test/result.json 30 4
+      - name: Save the numbers
+        run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add red-test
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Red test numbers [skip ci]"
+          git push -q origin HEAD:${GITHUB_REF_NAME}
