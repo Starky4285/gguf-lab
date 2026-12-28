@@ -2,6 +2,7 @@
 
     python -m engine.gap_data year 2024 part-2024.json.gz      one year of filings (needs NSE: GitHub Actions)
     python -m engine.gap_data merge parts/ gap-test/filings.json.gz
+    python -m engine.gap_data accounts gap-test/filings.json.gz gap-test/accounts.json.gz
 
 For every stock of today's lists it keeps: when a board met on results, when the results first came out (the exchange
 announcement, usually hours before the detailed filing), and the figures of the detailed filing (XBRL): profit, sales,
@@ -14,6 +15,7 @@ import io
 import json
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -149,18 +151,7 @@ def year(y, out):
                 if s and t and "xml" in (r.get("xbrl") or "").lower():
                     fil[r["xbrl"]] = [s, t, day(r["qe_Date"]), int(r["consolidated"] == "Consolidated"), None]
 
-    def one(u):
-        try:
-            return u, facts(nf.http_get(u.replace("nsearchives.nseindia.in", "nsearchives.nseindia.com"), tries=2))
-        except Exception as e:                         # noqa: BLE001
-            return u, str(e)[:80]
-    with ThreadPoolExecutor(8) as ex:
-        for u, f in ex.map(one, list(fil)):
-            if isinstance(f, str):
-                bad.append("xbrl " + f)
-            else:
-                fil[u][4] = f
-    doc = {"meet": sorted(meet), "ann": sorted(ann), "fil": sorted((v for v in fil.values() if v[4]), key=lambda v: v[:3]),
+    doc = {"meet": sorted(meet), "ann": sorted(ann), "fil": sorted(([*v[:4], u] for u, v in fil.items()), key=lambda v: v[:3]),
            "log": {"year": y, "bad": len(bad), "bad_first": [x for x, _ in Counter(bad).most_common(8)], "filings": len(fil), **count}}
     with gzip.open(out, "wt", encoding="utf-8") as f:
         json.dump(doc, f, separators=(",", ":"))
@@ -180,5 +171,32 @@ def merge(folder, out):
     Path(out).with_suffix("").with_suffix(".log.txt").write_text("\n".join(map(json.dumps, doc["log"])))
 
 
+def accounts(filings, out, minutes=100, pause=1.0):
+    """The yearly accounts (March filings) of every stock, one slow request at a time. NSE's file server refuses quick
+    bulk downloads, so this never hurries, and it stops altogether when the server keeps saying no."""
+    with gzip.open(filings, "rt", encoding="utf-8") as f:
+        fil = json.load(f)["fil"]
+    first = {}                                              # per stock and year: the first consolidated filing, else the first
+    for s, t, q, con, u in fil:
+        if q and q[5:7] == "03" and ((s, q) not in first or (con, first[s, q][1]) > (first[s, q][3], t)):
+            first[s, q] = [s, t, q, con, u]
+    todo = sorted(first.values(), key=lambda r: (r[2][:4] not in ("2022", "2017"), r[2], r[0]))
+    got, log, refused, t0 = [], Counter(), 0, time.time()
+    for s, t, q, con, u in todo:
+        if time.time() - t0 > 60 * float(minutes) or refused >= 25:
+            break
+        try:
+            got.append([s, t, q, con, facts(nf.http_get(u.replace("nsearchives.nseindia.in", "nsearchives.nseindia.com"), tries=1))])
+            refused = 0
+            log["read " + q[:4]] += 1
+        except Exception as e:                              # noqa: BLE001
+            log[f"{q[:4]} {str(e)[:40]}"] += 1
+            refused += "403" in str(e)
+        time.sleep(pause)
+    with gzip.open(out, "wt", encoding="utf-8") as f:
+        json.dump({"fil": got}, f, separators=(",", ":"))
+    Path(out).with_suffix("").with_suffix(".log.txt").write_text(json.dumps({"wanted": len(todo), "read": len(got), "stopped_early": refused >= 25, **log}, indent=0))
+
+
 if __name__ == "__main__":
-    {"year": year, "merge": merge}[sys.argv[1]](*sys.argv[2:])
+    {"year": year, "merge": merge, "accounts": accounts}[sys.argv[1]](*sys.argv[2:])

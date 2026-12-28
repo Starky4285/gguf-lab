@@ -17,6 +17,7 @@ Today's stock lists flatter every result (failed companies are missing), which i
 """
 import gzip
 import json
+import os
 import statistics as st
 import sys
 from bisect import bisect_right
@@ -74,15 +75,16 @@ def load_all(candles, filings):
              nc=np.array(N.c), no=np.array(N.o))
     G["ok"] = ((M["turn"] >= 25e7) | np.array([x in wl for x in names])[:, None]) & (M["c"] >= 50)
     G["mkt"] = {p: [bool(e[i] and N.c[i] > e[i]) for i in range(T)] for p, e in ((50, N.e50), (200, N.e200))}
-    figures(fil)
+    acc = filings.replace("filings", "accounts")
+    figures(read(acc)["fil"] if os.path.exists(acc) else [])
     events(fil)
     return fil
 
 
-def figures(fil):
+def figures(rows):
     """Quarterly profits and yearly accounts per stock, each with the time it was published."""
     Q, Y = {}, {}
-    for s, t, q, con, f in fil["fil"]:
+    for s, t, q, con, f in rows:
         def pick(keys, lo, hi):
             for k in keys:
                 for a, b, v in f.get(k, []):
