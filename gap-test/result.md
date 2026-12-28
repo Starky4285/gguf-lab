@@ -53,6 +53,18 @@ events 14880 (timed by {'announcement': 15991, 'filing': 1, 'none': 1062}), prof
 | Drift, profit ignored | 25.85 | 16.4 to 36.4 | 4.8 | 17.7 | 0.49 | 17.2 | 145.5 | 49.0 | 1.94 | 37.0 |
 | Drift, 15 stocks | 24.35 | 16.6 to 31.6 | 4.5 | 13.25 | 0.55 | 30.2 | 174.5 | 50.0 | 2.16 | 30.0 |
 | Drift, 6 stocks | 7.85 | -3.7 to 31.8 | 1.55 | 25.85 | 0.18 | 7.6 | 100.0 | 47.0 | 0.8 | 42.0 |
+| 2nd: drift + NIFTY fund | 76.4 | 43.2 to 86.7 | 12.2 | 38.4 | 0.65 | 72.6 | 201.5 | 48.0 | 2.31 | 52.0 |
+| 2nd: drift + NIFTY fund, double costs | 61.4 | 31.4 to 70.8 | 10.2 | 40.6 | 0.56 | 58.4 | 201.5 | 48.0 | 2.07 | 52.0 |
+| 2nd: drift + NIFTY fund, 50-day filter | 57.3 | 45.0 to 74.5 | 9.65 | 41.1 | 0.54 | 42.6 | 145.5 | 49.0 | 1.94 | 37.0 |
+| 2nd: drift + NIFTY fund, jump 3% | 103.4 | 83.4 to 130.8 | 15.5 | 37.1 | 0.78 | 106.4 | 235.5 | 52.0 | 2.88 | 60.0 |
+| 2nd: drift + NIFTY fund, jump 8% | 84.85 | 72.2 to 99.2 | 13.25 | 38.25 | 0.71 | 76.9 | 122.0 | 50.0 | 2.77 | 32.0 |
+| 2nd: drift + NIFTY fund, hold 20 | 62.2 | 44.2 to 81.6 | 10.3 | 37.6 | 0.58 | 70.5 | 217.0 | 51.0 | 1.5 | 32.0 |
+| 2nd: drift + NIFTY fund, hold 60 | 103.7 | 76.0 to 125.0 | 15.55 | 38.6 | 0.78 | 109.2 | 183.0 | 46.5 | 4.48 | 64.0 |
+| 2nd: drift + NIFTY fund, no stop | 52.55 | 31.7 to 79.1 | 8.95 | 42.4 | 0.51 | 59.2 | 184.0 | 54.0 | 1.53 | 59.0 |
+| 2nd: drift + NIFTY fund, stop 2 ATR | 65.9 | 50.5 to 79.6 | 10.85 | 40.75 | 0.59 | 62.1 | 220.0 | 41.0 | 1.72 | 46.0 |
+| 2nd: drift + NIFTY fund, any volume and close | 64.65 | 48.6 to 83.5 | 10.6 | 40.9 | 0.57 | 79.7 | 211.5 | 47.0 | 2.16 | 54.0 |
+| 2nd: drift + NIFTY fund, 15 stocks | 80.4 | 69.2 to 96.5 | 12.7 | 37.75 | 0.69 | 72.7 | 250.0 | 49.0 | 2.3 | 43.0 |
+| 2nd: drift + NIFTY fund, 6 stocks | 92.55 | 54.1 to 116.5 | 14.25 | 37.8 | 0.7 | 60.6 | 134.0 | 49.0 | 2.71 | 58.5 |
 | Quality: the rule | 0.0 | 0.0 to 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |  |  | 0.0 |
 | Quality, double costs | 0.0 | 0.0 to 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |  |  | 0.0 |
 | Quality, 10 stocks | 0.0 | 0.0 to 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |  |  | 0.0 |
@@ -71,9 +83,9 @@ events 14880 (timed by {'announcement': 15991, 'filing': 1, 'none': 1062}), prof
 | NIFTY 50 | 73.4 | 73.4 to 73.4 | 11.8 | 38.4 | 0.67 | 73.4 |  |  |  |  |
 | Whole list, equal amounts | 72.0 | 72.0 to 72.0 | 11.6 | 44.5 | 0.64 | 72.0 |  |  |  |  |
 
-Years: Drift: the rule {'2018': np.float64(-5.9), '2019': np.float64(2.6), '2020': np.float64(6.4), '2021': np.float64(10.1), '2022': np.float64(3.6)}; Quality: the rule {'2018': 0.0, '2019': 0.0, '2020': 0.0, '2021': 0.0, '2022': 0.0}; Vision today {'2018': np.float64(-4.7), '2019': np.float64(9.9), '2020': np.float64(61.9), '2021': np.float64(104.4), '2022': np.float64(-0.3)}; NIFTY 50 {'2018': 4.0, '2019': 12.0, '2020': 14.9, '2021': 24.1, '2022': 4.3}; Whole list, equal amounts {'2018': np.float64(-8.3), '2019': np.float64(-0.4), '2020': np.float64(26.1), '2021': np.float64(46.1), '2022': np.float64(2.2)}
+Years: Drift: the rule {"2018": -5.9, "2019": 2.6, "2020": 6.4, "2021": 10.1, "2022": 3.6}; 2nd: drift + NIFTY fund {"2018": -5.8, "2019": 6.6, "2020": 13.7, "2021": 35.6, "2022": 11.4}; Quality: the rule {"2018": 0.0, "2019": 0.0, "2020": 0.0, "2021": 0.0, "2022": 0.0}; Low swings only (no accounts) {"2018": 10.6, "2019": 7.3, "2020": 24.9, "2021": 22.6, "2022": -1.3}; Vision today {"2018": -4.7, "2019": 9.9, "2020": 61.9, "2021": 104.4, "2022": -0.3}; NIFTY 50 {"2018": 4.0, "2019": 12.0, "2020": 14.9, "2021": 24.1, "2022": 4.3}; Whole list, equal amounts {"2018": -8.3, "2019": -0.4, "2020": 26.1, "2021": 46.1, "2022": 2.2}
 
-With Vision: {"Drift: the rule": {"corr": 0.31, "in_visions_worst_months": -1.3, "vision_then": -8.5, "half_half": [103.4, 16.9, 1.04]}, "Quality: the rule": {"corr": NaN, "in_visions_worst_months": 0.0, "vision_then": -8.5, "half_half": [89.1, 16.2, 1.18]}, "Low swings only (no accounts)": {"corr": 0.31, "in_visions_worst_months": -2.0, "vision_then": -8.5, "half_half": [152.9, 21.6, 1.25]}, "Quality, strongest 6-12 months first": {"corr": NaN, "in_visions_worst_months": 0.0, "vision_then": -8.5, "half_half": [89.1, 16.2, 1.18]}, "NIFTY 50": {"corr": 0.36, "in_visions_worst_months": -3.8, "vision_then": -8.5, "half_half": [149.1, 23.7, 1.13]}}
+With Vision: {"Drift: the rule": {"corr": 0.31, "in_visions_worst_months": -1.3, "vision_then": -8.5, "half_half": [103.4, 16.9, 1.04]}, "2nd: drift + NIFTY fund": {"corr": 0.4, "in_visions_worst_months": -3.9, "vision_then": -8.5, "half_half": [148.2, 23.9, 1.06]}, "Quality: the rule": {"corr": NaN, "in_visions_worst_months": 0.0, "vision_then": -8.5, "half_half": [89.1, 16.2, 1.18]}, "Low swings only (no accounts)": {"corr": 0.31, "in_visions_worst_months": -2.0, "vision_then": -8.5, "half_half": [152.9, 21.6, 1.25]}, "Quality, strongest 6-12 months first": {"corr": NaN, "in_visions_worst_months": 0.0, "vision_then": -8.5, "half_half": [89.1, 16.2, 1.18]}, "NIFTY 50": {"corr": 0.36, "in_visions_worst_months": -3.8, "vision_then": -8.5, "half_half": [149.1, 23.7, 1.13]}}
 
 ## Accounts 2023-26
 
@@ -94,6 +106,18 @@ With Vision: {"Drift: the rule": {"corr": 0.31, "in_visions_worst_months": -1.3,
 | Drift, profit ignored | 36.75 | 28.2 to 47.4 | 8.35 | 12.05 | 0.8 | 42.0 | 128.0 | 53.0 | 2.94 | 41.0 |
 | Drift, 15 stocks | 35.35 | 26.9 to 43.1 | 8.0 | 10.95 | 0.83 | 34.1 | 183.0 | 53.0 | 2.98 | 38.0 |
 | Drift, 6 stocks | 60.8 | 39.1 to 76.1 | 12.9 | 13.7 | 1.05 | 71.5 | 82.0 | 54.0 | 3.88 | 46.0 |
+| 2nd: drift + NIFTY fund | 91.15 | 66.9 to 108.6 | 18.0 | 20.7 | 1.11 | 66.1 | 192.0 | 51.5 | 3.67 | 61.0 |
+| 2nd: drift + NIFTY fund, double costs | 77.8 | 53.8 to 92.2 | 15.85 | 21.7 | 1.0 | 52.8 | 192.0 | 51.0 | 3.51 | 61.0 |
+| 2nd: drift + NIFTY fund, 50-day filter | 66.4 | 56.1 to 83.2 | 13.9 | 16.55 | 0.96 | 71.7 | 128.0 | 53.0 | 2.94 | 42.0 |
+| 2nd: drift + NIFTY fund, jump 3% | 66.9 | 51.9 to 77.3 | 13.95 | 21.2 | 0.9 | 62.4 | 204.0 | 49.0 | 2.57 | 63.0 |
+| 2nd: drift + NIFTY fund, jump 8% | 106.85 | 79.5 to 123.3 | 20.4 | 17.65 | 1.13 | 97.5 | 170.5 | 51.0 | 4.08 | 56.0 |
+| 2nd: drift + NIFTY fund, hold 20 | 52.25 | 38.4 to 68.5 | 11.3 | 21.9 | 0.8 | 34.4 | 222.0 | 52.0 | 1.75 | 40.0 |
+| 2nd: drift + NIFTY fund, hold 60 | 107.8 | 72.9 to 129.9 | 20.55 | 23.85 | 1.11 | 73.2 | 187.0 | 51.0 | 4.26 | 80.0 |
+| 2nd: drift + NIFTY fund, no stop | 113.3 | 93.3 to 129.4 | 21.35 | 17.85 | 1.25 | 91.8 | 160.0 | 58.0 | 5.34 | 64.0 |
+| 2nd: drift + NIFTY fund, stop 2 ATR | 117.8 | 97.4 to 144.1 | 22.0 | 16.15 | 1.33 | 108.0 | 234.5 | 45.0 | 3.69 | 61.0 |
+| 2nd: drift + NIFTY fund, any volume and close | 85.8 | 65.8 to 103.6 | 17.15 | 20.55 | 1.06 | 94.1 | 191.0 | 51.0 | 3.58 | 62.0 |
+| 2nd: drift + NIFTY fund, 15 stocks | 101.2 | 85.9 to 117.5 | 19.55 | 18.7 | 1.21 | 87.7 | 281.0 | 54.0 | 3.92 | 60.0 |
+| 2nd: drift + NIFTY fund, 6 stocks | 94.25 | 63.6 to 146.4 | 18.5 | 21.5 | 1.08 | 105.9 | 118.5 | 50.5 | 3.63 | 65.0 |
 | Quality: the rule | 0.0 | 0.0 to 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |  |  | 0.0 |
 | Quality, double costs | 0.0 | 0.0 to 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |  |  | 0.0 |
 | Quality, 10 stocks | 0.0 | 0.0 to 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |  |  | 0.0 |
@@ -112,6 +136,6 @@ With Vision: {"Drift: the rule": {"corr": 0.31, "in_visions_worst_months": -1.3,
 | NIFTY 50 | 39.9 | 39.9 to 39.9 | 9.0 | 15.8 | 0.74 | 39.9 |  |  |  |  |
 | Whole list, equal amounts | 113.5 | 113.5 to 113.5 | 21.4 | 22.4 | 1.24 | 113.5 |  |  |  |  |
 
-Years: Drift: the rule {'2023': np.float64(20.0), '2024': np.float64(4.5), '2025': np.float64(11.2), '2026': np.float64(1.9)}; Quality: the rule {'2023': 0.0, '2024': 0.0, '2025': 0.0, '2026': 0.0}; Vision today {'2023': np.float64(70.9), '2024': np.float64(21.9), '2025': np.float64(6.7), '2026': np.float64(14.7)}; NIFTY 50 {'2023': 19.4, '2024': 8.8, '2025': 10.5, '2026': -2.5}; Whole list, equal amounts {'2023': np.float64(48.8), '2024': np.float64(32.3), '2025': np.float64(4.1), '2026': np.float64(4.2)}
+Years: Drift: the rule {"2023": 20.0, "2024": 4.5, "2025": 11.2, "2026": 1.9}; 2nd: drift + NIFTY fund {"2023": 55.9, "2024": 11.2, "2025": 8.4, "2026": -11.6}; Quality: the rule {"2023": 0.0, "2024": 0.0, "2025": 0.0, "2026": 0.0}; Low swings only (no accounts) {"2023": 23.1, "2024": 8.1, "2025": 7.4, "2026": -0.9}; Vision today {"2023": 70.9, "2024": 21.9, "2025": 6.7, "2026": 14.7}; NIFTY 50 {"2023": 19.4, "2024": 8.8, "2025": 10.5, "2026": -2.5}; Whole list, equal amounts {"2023": 48.8, "2024": 32.3, "2025": 4.1, "2026": 4.2}
 
-With Vision: {"Drift: the rule": {"corr": 0.28, "in_visions_worst_months": 0.2, "vision_then": -7.6, "half_half": [94.1, 17.9, 1.19]}, "Quality: the rule": {"corr": NaN, "in_visions_worst_months": 0.0, "vision_then": -7.6, "half_half": [63.8, 13.4, 1.09]}, "Low swings only (no accounts)": {"corr": 0.11, "in_visions_worst_months": 0.6, "vision_then": -7.6, "half_half": [93.9, 17.2, 1.24]}, "Quality, strongest 6-12 months first": {"corr": NaN, "in_visions_worst_months": 0.0, "vision_then": -7.6, "half_half": [63.8, 13.4, 1.09]}, "NIFTY 50": {"corr": 0.13, "in_visions_worst_months": 0.4, "vision_then": -7.6, "half_half": [92.7, 17.9, 1.13]}}
+With Vision: {"Drift: the rule": {"corr": 0.28, "in_visions_worst_months": 0.2, "vision_then": -7.6, "half_half": [94.1, 17.9, 1.19]}, "2nd: drift + NIFTY fund": {"corr": 0.25, "in_visions_worst_months": -0.2, "vision_then": -7.6, "half_half": [109.4, 17.6, 1.17]}, "Quality: the rule": {"corr": NaN, "in_visions_worst_months": 0.0, "vision_then": -7.6, "half_half": [63.8, 13.4, 1.09]}, "Low swings only (no accounts)": {"corr": 0.11, "in_visions_worst_months": 0.6, "vision_then": -7.6, "half_half": [93.9, 17.2, 1.24]}, "Quality, strongest 6-12 months first": {"corr": NaN, "in_visions_worst_months": 0.0, "vision_then": -7.6, "half_half": [63.8, 13.4, 1.09]}, "NIFTY 50": {"corr": 0.13, "in_visions_worst_months": 0.4, "vision_then": -7.6, "half_half": [92.7, 17.9, 1.13]}}
