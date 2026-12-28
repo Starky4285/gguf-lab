@@ -373,6 +373,8 @@ def rotate(cfg, period, seed=0):
                 o = M["o"][k, t]
                 if k in hold or not o > 0:
                     continue
+                if cfg.get("bad") and G["blocked"](G["names"][k], t - 1, cfg["bad"]):      # engine/badresults_bt.py
+                    continue
                 q = int(min(eq / top, cash / (1 + cost)) / o)
                 if q > 0:
                     hold[k] = q

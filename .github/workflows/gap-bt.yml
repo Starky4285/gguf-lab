@@ -5,7 +5,7 @@ name: Paper trader results-drift and quality test
 on:
   push:
     branches: [claude/project-thread-p1ga6m]
-    paths: [engine/gap_bt.py, .github/workflows/gap-bt.yml]
+    paths: [engine/badresults_bt.py, .github/workflows/gap-bt.yml]
 
 permissions:
   contents: write
@@ -31,7 +31,7 @@ jobs:
           run-id: 51045223925
           github-token: ${{ github.token }}
       - run: '[ -f gap-test/accounts.json.gz ] || python -m engine.gap_data accounts gap-test/filings.json.gz gap-test/accounts.json.gz'
-      - run: time python -m engine.gap_bt candles.json.gz gap-test/filings.json.gz gap-test/result.json
+      - run: time python -m engine.badresults_bt candles.json.gz gap-test/filings.json.gz gap-test/badresults.json
       - name: Save the numbers
         run: |
           git config user.name "paper-trader-bot"
