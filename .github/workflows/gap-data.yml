@@ -1,0 +1,54 @@
+name: Paper trader results filings (past data)
+
+# Collects past results filings from NSE for the test in engine/gap_bt.py. It does not touch the bots or their accounts.
+on:
+  push:
+    branches: [claude/project-thread-p1ga6m]
+    paths: [engine/gap_data.py]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trader-gap-data
+  cancel-in-progress: true
+
+jobs:
+  year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        y: [2026, 2022, 2019, 2025, 2018, 2024, 2023, 2021, 2020, 2017]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: python -m engine.gap_data year ${{ matrix.y }} part-${{ matrix.y }}.json.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: filings-${{ matrix.y }}
+          path: part-${{ matrix.y }}.json.gz
+  merge:
+    needs: year
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: filings-*
+          path: parts
+      - run: mkdir -p gap-test && python -m engine.gap_data merge parts gap-test/filings.json.gz && ls -l gap-test
+      - run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gap-test && git commit -q -m "Past results filings [skip ci]" && git pull -q --rebase origin ${GITHUB_REF_NAME} && git push -q origin HEAD:${GITHUB_REF_NAME}
