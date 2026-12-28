@@ -5,8 +5,7 @@
     python -m engine.gap_data accounts gap-test/filings.json.gz gap-test/accounts.json.gz
 
 For every stock of today's lists it keeps: when a board met on results, when the results first came out (the exchange
-announcement, usually hours before the detailed filing), and the figures of the detailed filing (XBRL): profit, sales,
-shareholders' funds, borrowings and operating cash flow, each with the moment it became public. Read-only.
+announcement, usually hours before the detailed filing), and yearly profit, shareholders' funds and debt. Read-only.
 """
 import csv
 import datetime as dt
@@ -16,7 +15,7 @@ import json
 import re
 import sys
 import time
-import xml.etree.ElementTree as ET
+import urllib.parse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -25,14 +24,6 @@ from . import news_finder as nf
 from .calls import NSE, Nse
 from .config import WATCHLIST_CSV
 
-WANT = {
-    "ProfitLossForPeriod": "np", "ProfitLossForThePeriod": "np", "ProfitLossFromOrdinaryActivitiesAfterTax": "np2",
-    "ProfitOrLossAttributableToOwnersOfParent": "npo", "ProfitLossAfterTaxesMinorityInterestAndShareOfProfitLossOfAssociates": "npo",
-    "RevenueFromOperations": "rev", "InterestEarned": "rev", "ProfitBeforeTax": "pbt", "ProfitLossFromOrdinaryActivitiesBeforeTax": "pbt",
-    "ProfitBeforeExceptionalItemsAndTax": "pbx",
-    "EquityAttributableToOwnersOfParent": "eqo", "Equity": "eq", "Capital": "cap", "ReservesAndSurplus": "res", "ReserveAndSurplus": "res",
-    "Assets": "assets", "BorrowingsCurrent": "debtc", "BorrowingsNoncurrent": "debtn", "Borrowings": "debt",
-    "CashFlowsFromUsedInOperatingActivities": "cfo", "DebtEquityRatio": "de"}
 RESULT = re.compile(r"financial\s+result|audited\s+result|quarterly\s+result", re.I)
 OUTCOME = re.compile(r"outcome of board|financial result|result", re.I)
 
@@ -64,27 +55,6 @@ def when(s):
 def day(s):
     w = when((s or "").title())
     return w[:10] if w else None
-
-
-def facts(xml_bytes):
-    """{short name: [[start, end, value], ...]} of the figures we want; only the company totals, no segments."""
-    root, ctx, out = ET.fromstring(xml_bytes), {}, {}
-    for c in root:
-        if c.tag.endswith("}context"):
-            if any(e.tag.rsplit("}", 1)[-1] in ("explicitMember", "typedMember") for e in c.iter()):
-                continue
-            d = {e.tag.rsplit("}", 1)[-1]: (e.text or "").strip() for e in c.iter()}
-            ctx[c.get("id")] = (d.get("startDate"), d.get("endDate") or d.get("instant"))
-    for el in root:
-        k = WANT.get(el.tag.rsplit("}", 1)[-1])
-        if k and el.get("contextRef") in ctx:
-            try:
-                row = [*ctx[el.get("contextRef")], float(el.text)]
-            except (TypeError, ValueError):
-                continue
-            if row not in out.setdefault(k, []):
-                out[k].append(row)
-    return out
 
 
 def windows(year, n):
@@ -171,31 +141,49 @@ def merge(folder, out):
     Path(out).with_suffix("").with_suffix(".log.txt").write_text("\n".join(map(json.dumps, doc["log"])))
 
 
-def accounts(filings, out, minutes=100, pause=1.0):
-    """The yearly accounts (March filings) of every stock, one slow request at a time. NSE's file server refuses quick
-    bulk downloads, so this never hurries, and it stops altogether when the server keeps saying no."""
+def accounts(filings, out):
+    """Yearly profit, shareholders' funds and debt from Yahoo, which keeps only the last four years (March 2023 on).
+    NSE's file server refuses its old detailed filings, but its list still tells when each year's accounts came out."""
     with gzip.open(filings, "rt", encoding="utf-8") as f:
         fil = json.load(f)["fil"]
-    first = {}                                              # per stock and year: the first consolidated filing, else the first
-    for s, t, q, con, u in fil:
-        if q and q[5:7] == "03" and ((s, q) not in first or (con, first[s, q][1]) > (first[s, q][3], t)):
-            first[s, q] = [s, t, q, con, u]
-    todo = sorted(first.values(), key=lambda r: (r[2][:4] not in ("2022", "2017"), r[2], r[0]))
-    got, log, refused, t0 = [], Counter(), 0, time.time()
-    for s, t, q, con, u in todo:
-        if time.time() - t0 > 60 * float(minutes) or refused >= 25:
-            break
+    public = {}
+    for s, t, q, _, _ in fil:
+        if q and (s, q) not in public:
+            public[s, q] = t
+    tick = {s.symbol: s.yahoo for s in nf.load_watchlist(WATCHLIST_CSV, set(), include_inactive=False) if s.type == "stock"}
+    tick.update({s: s + ".NS" for s in symbols()[0] if s not in tick})
+    kinds = {"annualNetIncomeCommonStockholders": "np", "annualStockholdersEquity": "eqo", "annualTotalDebt": "debt"}
+
+    def one(x):
+        url = (f"https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{urllib.parse.quote(x[1])}"
+               f"?type={','.join(kinds)}&period1=1500000000&period2={int(time.time())}")
         try:
-            got.append([s, t, q, con, facts(nf.http_get(u.replace("nsearchives.nseindia.in", "nsearchives.nseindia.com"), tries=1))])
-            refused = 0
-            log["read " + q[:4]] += 1
+            return x[0], json.loads(nf.http_get(url, tries=3))["timeseries"]["result"]
         except Exception as e:                              # noqa: BLE001
-            log[f"{q[:4]} {str(e)[:40]}"] += 1
-            refused += "403" in str(e)
-        time.sleep(pause)
+            return x[0], str(e)[:60]
+    rows, log = [], Counter()
+    with ThreadPoolExecutor(3) as ex:
+        for s, res in ex.map(one, sorted(tick.items())):
+            if isinstance(res, str):
+                log[res] += 1
+                continue
+            by = {}
+            for r in res:
+                k = r["meta"]["type"][0]
+                for v in r.get(k) or []:
+                    if v:
+                        by.setdefault(v["asOfDate"], {})[kinds[k]] = float(v["reportedValue"]["raw"])
+            for q, f in by.items():
+                if "np" in f and "eqo" in f:
+                    start = (dt.date.fromisoformat(q) - dt.timedelta(days=364)).isoformat()
+                    late = (dt.date.fromisoformat(q) + dt.timedelta(days=120)).isoformat() + "T00:00"
+                    log["publication time known" if (s, q) in public else "assumed 120 days later"] += 1
+                    rows.append([s, public.get((s, q), late), q, 1, {"np": [[start, q, f["np"]]], "eqo": [[None, q, f["eqo"]]],
+                                                                    **({"debt": [[None, q, f["debt"]]]} if "debt" in f else {})}])
+                    log[q] += 1
     with gzip.open(out, "wt", encoding="utf-8") as f:
-        json.dump({"fil": got}, f, separators=(",", ":"))
-    Path(out).with_suffix("").with_suffix(".log.txt").write_text(json.dumps({"wanted": len(todo), "read": len(got), "stopped_early": refused >= 25, **log}, indent=0))
+        json.dump({"fil": rows}, f, separators=(",", ":"))
+    Path(out).with_suffix("").with_suffix(".log.txt").write_text(json.dumps(log, indent=0))
 
 
 if __name__ == "__main__":

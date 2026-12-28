@@ -30,6 +30,7 @@ jobs:
           name: candles
           run-id: 51045223925
           github-token: ${{ github.token }}
+      - run: '[ -f gap-test/accounts.json.gz ] || python -m engine.gap_data accounts gap-test/filings.json.gz gap-test/accounts.json.gz'
       - run: time python -m engine.gap_bt candles.json.gz gap-test/filings.json.gz gap-test/result.json
       - name: Save the numbers
         run: |

@@ -29,7 +29,8 @@ from .backtest import Series, curve_stats
 from .config import COST_PCT
 from .lineup_bt import clean, sharpe
 
-PERIODS = {"2018-22": ("2018-01-01", "2022-12-31"), "2023-26": ("2023-01-01", "9999")}
+PERIODS = {"2018-22": ("2018-01-01", "2022-12-31"), "2023-26": ("2023-01-01", "9999"),
+           "Aug 2023-26": ("2023-08-01", "9999")}              # company accounts are only available from here
 CAPITAL = 100_000.0
 FIN = {"Financial Services"}
 G = {}
@@ -333,14 +334,15 @@ def rank(cfg, t, skip):
                 out.append((-mom, k))
             continue
         if cfg["kind"] == "lowvol":
-            out.append((sd, k))
+            if not cfg.get("up") or c >= M["e200"][k, t]:
+                out.append((sd, k))
             continue
         a = accounts(s, t)
         if not a:
             continue
         roe, de, grew, _ = a
         fin = G["sector"].get(s) in FIN
-        if roe < cfg["roe"] or roe > 2 or (not fin and de > cfg["de"]) or (cfg.get("grew") and grew is False):
+        if roe < cfg["roe"] or roe > 2 or (not fin and (de > cfg["de"] or not a[3])) or (cfg.get("grew") and grew is False):
             continue
         if cfg.get("up") and not c >= M["e200"][k, t]:
             continue
@@ -427,7 +429,11 @@ def rows():
         ("10 stocks", {"top": 10, "keep": 20}), ("20 stocks", {"top": 20, "keep": 40}), ("ROE 12%", {"roe": .12}), ("ROE 20%", {"roe": .20}),
         ("debt up to 1x", {"de": 1.0}), ("debt under 0.2x", {"de": .2}), ("profit must have grown", {"grew": True}), ("above 200-day average", {"up": True}),
         ("cash below NIFTY 200-day", {"market": 200}))]
-    A += [("rotate", "Low swings only (no accounts)", dict(Q, kind="lowvol")), ("rotate", "Highest ROE first", dict(Q, kind="roe")),
+    L = dict(Q, kind="lowvol")
+    A += [("rotate", "Low swings, " + n, dict(L, **c)) for n, c in (
+        ("double costs", {"cost": 2 * COST_PCT}), ("10 stocks", {"top": 10, "keep": 20}), ("20 stocks", {"top": 20, "keep": 40}), ("30 stocks", {"top": 30, "keep": 60}),
+        ("above 200-day average", {"up": True}), ("cash below NIFTY 200-day", {"market": 200}))]
+    A += [("rotate", "Low swings only (no accounts)", L), ("rotate", "Highest ROE first", dict(Q, kind="roe")),
           ("rotate", "Quality, strongest 6-12 months first", dict(Q, kind="qmom")), ("rotate", "Vision today", V)]
     return A
 

@@ -1,7 +1,0 @@
-{
-"wanted": 3691,
-"read": 0,
-"stopped_early": true,
-"2017 HTTPError: HTTP Error 403: Forbidden": 8,
-"2022 HTTPError: HTTP Error 403: Forbidden": 17
-}
