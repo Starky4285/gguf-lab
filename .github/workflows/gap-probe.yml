@@ -1,0 +1,22 @@
+name: Paper trader source check
+on:
+  push:
+    branches: [claude/project-thread-p1ga6m]
+    paths: [engine/gap_probe.py]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: mkdir -p gap-test && python -m engine.gap_probe gap-test/probe.txt
+      - run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gap-test && git commit -q -m "Source check [skip ci]" && git push -q origin HEAD:${GITHUB_REF_NAME}
