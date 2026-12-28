@@ -251,6 +251,7 @@ def drift(cfg, period, seed=0):
                 and not (cfg["market"] and not G["mkt"][cfg["market"]][x["e"]]) and not (seed and rnd.random() < 0.2):
             by.setdefault(x["e"], []).append(x)
     cash, pos, curve, trades, sell, busy = CAPITAL, {}, [], [], set(), 0.0
+    park, fund = cfg.get("park"), 0.0                       # park: money waiting for a trade sits in a NIFTY fund (units held)
 
     def close(k, px, t, why):
         nonlocal cash
@@ -262,16 +263,24 @@ def drift(cfg, period, seed=0):
             if M["o"][k, t] > 0:
                 sell.discard(k)
                 close(k, M["o"][k, t], t, "time")
-        eq = cash + sum(p[0] * ff[k, t - 1] for k, p in pos.items())
+        eq = cash + fund * G["nc"][t - 1] + sum(p[0] * ff[k, t - 1] for k, p in pos.items())
+        n0 = G["no"][t]
         for x in sorted(by.get(t - 1, []), key=lambda x: -x["jump"]):
             k, o = x["k"], M["o"][x["k"], t]
             if k in pos or not o > 0 or len(pos) >= slots:
                 continue
+            short = eq / slots * (1 + cost) - cash
+            if fund and short > 0:                          # sell part of the fund to pay for it
+                u = min(fund, short / (n0 * (1 - cost)))
+                fund, cash = fund - u, cash + u * n0 * (1 - cost)
             q = int(min(eq / slots, cash / (1 + cost)) / o)
             if q * o < 0.03 * eq:
                 continue
             cash -= q * o * (1 + cost)
             pos[k] = (q, o, t, o - cfg["stop"] * M["atr"][k, t - 1] if cfg["stop"] else 0)
+        if park and cash > 0.02 * eq:
+            u = cash / (n0 * (1 + cost))
+            fund, cash = fund + u, cash - u * n0 * (1 + cost)
         for k in list(pos):
             q, inn, t0, stop = pos[k]
             if not M["c"][k, t] > 0:
@@ -282,8 +291,9 @@ def drift(cfg, period, seed=0):
             elif t - t0 >= cfg["hold"]:
                 sell.add(k)
         val = sum(p[0] * ff[k, t] for k, p in pos.items())
-        busy += val / (cash + val)
-        curve.append((G["days"][t], cash + val))
+        rest = cash + fund * G["nc"][t]
+        busy += val / (rest + val)
+        curve.append((G["days"][t], rest + val))
     for k in list(pos):
         close(k, ff[k, T0[1]], T0[1], "open")
     s = stats(curve)
@@ -405,6 +415,13 @@ def rows():
         ("jump 3%", {"jump": .03}), ("jump 8%", {"jump": .08}), ("hold 20", {"hold": 20}), ("hold 60", {"hold": 60}), ("no stop", {"stop": None}),
         ("stop 2 ATR", {"stop": 2.0}), ("no market filter", {"market": None}), ("NIFTY 200-day filter", {"market": 200}), ("any volume", {"volx": 0}),
         ("any close", {"top_half": False}), ("profit ignored", {"profit": False}), ("15 stocks", {"slots": 15}), ("6 stocks", {"slots": 6}))]
+    # Second round, thought of only after the rule above had failed (its money sat idle 60% of the time), so less
+    # trustworthy: the same buys, with waiting money in a NIFTY fund. The question is whether the trades beat NIFTY.
+    P = dict(D, park=True, market=None)
+    A += [("drift", "2nd: drift + NIFTY fund" + n, dict(P, **c)) for n, c in (
+        ("", {}), (", double costs", {"cost": 2 * COST_PCT}), (", 50-day filter", {"market": 50}), (", jump 3%", {"jump": .03}), (", jump 8%", {"jump": .08}),
+        (", hold 20", {"hold": 20}), (", hold 60", {"hold": 60}), (", no stop", {"stop": None}), (", stop 2 ATR", {"stop": 2.0}), (", any volume and close", {"volx": 0, "top_half": False}),
+        (", 15 stocks", {"slots": 15}), (", 6 stocks", {"slots": 6}))]
     A += [("rotate", "Quality: the rule", Q), ("rotate", "Quality, double costs", dict(Q, cost=2 * COST_PCT))]
     A += [("rotate", "Quality, " + n, dict(Q, **c)) for n, c in (
         ("10 stocks", {"top": 10, "keep": 20}), ("20 stocks", {"top": 20, "keep": 40}), ("ROE 12%", {"roe": .12}), ("ROE 20%", {"roe": .20}),
@@ -459,7 +476,7 @@ def mixes(c, p):
     V = month(c["Vision today"], m)
     worst = np.argsort(V)[:max(5, len(V) // 6)]
     out = {}
-    for n in ("Drift: the rule", "Quality: the rule", "Low swings only (no accounts)", "Quality, strongest 6-12 months first", "NIFTY 50"):
+    for n in ("Drift: the rule", "2nd: drift + NIFTY fund", "Quality: the rule", "Low swings only (no accounts)", "Quality, strongest 6-12 months first", "NIFTY 50"):
         x = month(c[n], m)
         half = np.cumprod(1 + (rets(c[n]) + rets(c["Vision today"])) / 2)
         s = stats([(d, float(v)) for d, v in zip(days[1:], half)])
@@ -478,7 +495,7 @@ def text(r):
         for n, x in d.items():
             m = x["mid"]
             L.append(f"| {n} | {m['total_pct']} | {x['low']} to {x['high']} | {m['per_year_pct']} | {m['max_drop_pct']} | {m['sharpe']} | {x['full']['total_pct']} | {m.get('trades', '')} | {m.get('win', '')} | {m.get('avg', '')} | {m.get('invested', m.get('eligible', ''))} |")
-        L += ["", "Years: " + "; ".join(f"{n} {d[n]['full']['years']}" for n in ("Drift: the rule", "Quality: the rule", "Vision today", "NIFTY 50", "Whole list, equal amounts")), "", "With Vision: " + json.dumps(r["mix"][p]), ""]
+        L += ["", "Years: " + "; ".join(f"{n} {json.dumps(d[n]['full']['years'])}" for n in ("Drift: the rule", "2nd: drift + NIFTY fund", "Quality: the rule", "Low swings only (no accounts)", "Vision today", "NIFTY 50", "Whole list, equal amounts")), "", "With Vision: " + json.dumps(r["mix"][p]), ""]
     return "\n".join(L)
 
 
