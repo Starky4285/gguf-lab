@@ -207,21 +207,31 @@ def score(bars_by_sym: dict, bench_bars: list, meetings: dict, model_dir=MODELS)
 
 
 # -- orders ----------------------------------------------------------------------------------------
+def sell_due(book, day: str) -> list:
+    """Queue the sale of every holding that has had its VERONICA_HOLD sessions. `pos["days"]` must be up to date (the
+    end-of-day run sets it). Done before anything that can fail, so a sale never waits for the model."""
+    st = book.a.setdefault("state", {})
+    if (st.get("sold_day") or "") >= day:
+        return st.get("sold") or []
+    selling = {o["symbol"] for o in book.open_orders() if o["side"] == "SELL"}
+    sold = []
+    for sym, p in book.a["positions"].items():
+        if sym not in selling and (p.get("days") or 0) >= VERONICA_HOLD - 1:      # bought at an open, so the day of the buy is session 1
+            book.add_order(sym, "SELL", qty=p["qty"], source="bot", note=f"Sold after {VERONICA_HOLD} sessions, as planned")
+            sold.append(sym)
+    st.update(sold_day=day, sold=sold)
+    return sold
+
+
 def trade(book, result: dict, closes: dict, log=print) -> dict:
-    """Queue the sells of holdings that have had their VERONICA_HOLD sessions and the buys of the best scores.
-    `pos["days"]` must be up to date (the end-of-day run sets it). Returns what it did."""
+    """Queue the buys of the best scores (after sell_due). Returns what it did."""
     day, a = result["day"], book.a
     st = a.setdefault("state", {})
     if (st.get("day") or "") >= day:
         return {}
     pos = a["positions"]
+    sold = sell_due(book, day)
     selling = {o["symbol"] for o in book.open_orders() if o["side"] == "SELL"}
-    sold = []
-    for sym, p in pos.items():
-        if sym not in selling and (p.get("days") or 0) >= VERONICA_HOLD - 1:      # bought at an open, so the day of the buy is session 1
-            book.add_order(sym, "SELL", qty=p["qty"], source="bot", note=f"Sold after {VERONICA_HOLD} sessions, as planned")
-            sold.append(sym)
-            selling.add(sym)
     buying = {o["symbol"] for o in book.open_orders() if o["side"] == "BUY"}
     equity = a["cash"] + sum((closes.get(s) or p.get("ltp") or p["avg"]) * p["qty"] for s, p in pos.items())
     amount = round(0.98 * equity / VERONICA_SLOTS / (1 + COST_PCT), 2)   # a little room for a higher open
@@ -256,6 +266,7 @@ def run(book, day: str, have: dict, bench_bars: list, fetch_bars, log=print, not
     notes = notes if notes is not None else []
     if ((book.a.get("state") or {}).get("day") or "") >= day:
         return {}
+    sell_due(book, day)
     box = refresh_list(day, log=log)
     syms = sorted(set(box.get("stocks") or {}) | set(book.a["positions"]))
     if len(syms) < 200:
@@ -264,7 +275,10 @@ def run(book, day: str, have: dict, bench_bars: list, fetch_bars, log=print, not
     more = fetch_bars([s for s in syms if s not in bars])
     bars.update(more)
     bars = {s: [x for x in b if x[0] <= day] for s, b in bars.items()}
+    recent = [s for s, b in bars.items() if b and b[-1][0] >= bench_bars[-min(4, len(bench_bars))][0]]
     bars = {s: b for s, b in bars.items() if len(b) > 60 and b[-1][0] == day}
+    if len(bars) < 0.9 * len(recent):                   # Yahoo is sometimes a day behind for many stocks, which would skew the ranking
+        raise RuntimeError(f"prices of {day} are missing for {len(recent) - len(bars)} of {len(recent)} stocks; no new buys today")
     try:
         meetings = results_days(day)
     except Exception as e:                              # noqa: BLE001

@@ -1,0 +1,42 @@
+name: Paper trader, Veronica dry run
+
+# Runs the end-of-day engine of this branch against the real sources and shows what Veronica would do. Nothing is saved.
+on:
+  push:
+    branches: [claude/project-thread-z11oq7]
+    paths: [.github/workflows/veronica-dryrun.yml, engine/veronica.py, engine/run.py]
+
+permissions:
+  contents: read
+
+jobs:
+  dryrun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PT_NOW: "2026-12-30T08:30:00"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: NSE sources
+        run: |
+          python - <<'PY'
+          import datetime as dt, time
+          from engine import veronica as v
+          t = time.time(); v.libraries(); print("libraries ready in", round(time.time() - t), "s")
+          rows = v.day_file(dt.date(2026, 12, 29)); print("price file 29 Dec:", len(rows), "shares,", sum(r[2] >= 25e7 for r in rows), "traded Rs 25 crore+", rows[:2])
+          m = v.results_days("2026-12-29"); print("results meetings:", len(m), list(m.items())[:5])
+          import json; box = json.load(open("docs/data/veronica_universe.json")); box["read"] = ["2026-12-26"]; json.dump(box, open("docs/data/veronica_universe.json", "w"))
+          PY
+      - name: End-of-day run (nothing is saved)
+        run: |
+          time python -m engine.run --mode eod
+          python - <<'PY'
+          import json
+          m = json.load(open("docs/data/meta.json")); print("notes:", m["notes"])
+          a = json.load(open("docs/data/accounts/veronica.json")); print(json.dumps(a.get("state"))[:1200]); print([(o["symbol"], o["side"], o["status"]) for o in a["orders"]])
+          u = json.load(open("docs/data/veronica_universe.json")); print(len(u["stocks"]), u["read"][-4:], [x for x in u["stocks"].items() if x[1]["name"] != x[0]][:3])
+          PY
