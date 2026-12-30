@@ -1,0 +1,182 @@
+{
+"parts": [
+{
+"year": 2011,
+"days": 247,
+"rows": 164495,
+"acts": 1808,
+"news": 0,
+"meet": 0,
+"failed": 0,
+"first": []
+},
+{
+"year": 2012,
+"days": 247,
+"rows": 157817,
+"acts": 1816,
+"news": 0,
+"meet": 0,
+"failed": 0,
+"first": []
+},
+{
+"year": 2013,
+"days": 248,
+"rows": 140644,
+"acts": 1898,
+"news": 0,
+"meet": 0,
+"failed": 0,
+"first": []
+},
+{
+"year": 2014,
+"days": 243,
+"rows": 192053,
+"acts": 1931,
+"news": 0,
+"meet": 0,
+"failed": 0,
+"first": []
+},
+{
+"year": 2015,
+"days": 247,
+"rows": 214469,
+"acts": 1911,
+"news": 0,
+"meet": 0,
+"failed": 0,
+"first": []
+},
+{
+"year": 2016,
+"days": 246,
+"rows": 236923,
+"acts": 2106,
+"news": 0,
+"meet": 0,
+"failed": 0,
+"first": []
+},
+{
+"year": 2017,
+"days": 248,
+"rows": 275110,
+"acts": 2025,
+"news": 39788,
+"meet": 6933,
+"failed": 0,
+"first": []
+},
+{
+"year": 2018,
+"days": 246,
+"rows": 256840,
+"acts": 2012,
+"news": 47473,
+"meet": 6918,
+"failed": 0,
+"first": []
+},
+{
+"year": 2019,
+"days": 244,
+"rows": 214449,
+"acts": 2148,
+"news": 57545,
+"meet": 6865,
+"failed": 0,
+"first": []
+},
+{
+"year": 2020,
+"days": 250,
+"rows": 240481,
+"acts": 2208,
+"news": 62779,
+"meet": 6958,
+"failed": 0,
+"first": []
+},
+{
+"year": 2021,
+"days": 248,
+"rows": 320393,
+"acts": 2324,
+"news": 70944,
+"meet": 7044,
+"failed": 0,
+"first": []
+},
+{
+"year": 2022,
+"days": 248,
+"rows": 350817,
+"acts": 2482,
+"news": 84405,
+"meet": 7582,
+"failed": 0,
+"first": []
+},
+{
+"year": 2023,
+"days": 245,
+"rows": 365695,
+"acts": 2586,
+"news": 102731,
+"meet": 7729,
+"failed": 0,
+"first": []
+},
+{
+"year": 2024,
+"days": 246,
+"rows": 420469,
+"acts": 2692,
+"news": 118320,
+"meet": 8487,
+"failed": 0,
+"first": []
+},
+{
+"year": 2025,
+"days": 248,
+"rows": 423233,
+"acts": 1927,
+"news": 115937,
+"meet": 9049,
+"failed": 0,
+"first": []
+},
+{
+"year": 2026,
+"days": 243,
+"rows": 443747,
+"acts": 2101,
+"news": 119330,
+"meet": 9730,
+"failed": 0,
+"first": []
+}
+],
+"stocks": 2282,
+"not_in_todays_lists": 1774,
+"todays_missing": [
+"ANTGRAPHIC",
+"HAVISHA",
+"IIFLSEC",
+"NSDL",
+"SPICEJET-Z",
+"SUDARSHAN"
+],
+"days": 3944,
+"actions_used": 1336,
+"unexplained_falls": 576,
+"news": 727417,
+"meet": 62760,
+"yahoo_close_moves_agree_pct": 99.81,
+"yahoo_open_same_pct": 99.9,
+"yahoo_open_off_over_half_pct": 0.1
+}
