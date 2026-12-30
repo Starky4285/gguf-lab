@@ -62,6 +62,15 @@ KAREN_MIN_TURNOVER = 5e7                  # Rs 5 crore a day (20 sessions)
 KAREN_STOP_ATR = 3.0                      # wider stop than Jarvis: these trades need room
 KAREN_HOLD_DAYS = 20                      # sold after this many sessions
 
+# Veronica (engine/veronica.py): a model picks the stocks it expects to do best over the next 5 sessions.
+# These numbers are the ones of the past-data test of 30 Dec 2026 (engine/nextday_check.py); change them and the
+# test no longer describes the bot.
+VERONICA_BUYS = 5                         # new buys a day, best scores first
+VERONICA_HOLD = 5                         # sessions held; sold at the open after them
+VERONICA_SLOTS = 25                       # most stocks held; each buy gets 1/25 of the account
+VERONICA_MIN_TURNOVER = 25e7              # Rs 25 crore a day, 20-session average
+VERONICA_MIN_PRICE = 50.0
+
 # Wider stock list (engine/universe.py): besides the watchlist, the bots scan every NIFTY 500 stock that is
 # liquid enough on the day. The app's watchlist and the morning news stay on the watchlist.
 UNIVERSE = True

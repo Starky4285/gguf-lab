@@ -31,6 +31,8 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
+from .veronica import features
+
 PERIODS = {"2018-22": ("2018-01-01", "2022-12-31"), "2023-26": ("2023-01-01", "9999")}
 WAYS = {"open to close": 0.0010, "open to next open": 0.0024, "close to close": 0.0024, "close to open": 0.0024, "hold 5 from open": 0.0024, "hold 5 from close": 0.0024}
 N, TOP = 5, 10
@@ -59,21 +61,7 @@ def load(path):
     o, h, l, c, v = (pd.DataFrame(a) for a in A)
     nc = np.array([b[4] for b in doc["nifty"]], float)
     no = np.array([b[1] for b in doc["nifty"]], float)
-    pc = c.shift(1)
-    r = c / pc - 1
     yr = np.array([int(d[:4]) for d in days])
-    turn = (c * v).rolling(20, min_periods=15).mean()
-    ok = (turn.ge(pd.Series(np.where(yr < 2018, 5e7, 25e7)), axis=0) & pd.DataFrame(raw >= 50) & c.shift(60).notna()).values
-    tr = np.maximum(h - l, np.maximum((h - pc).abs(), (l - pc).abs()))
-    atr = tr.rolling(14, min_periods=10).mean() / c
-    vx = v / v.shift(1).rolling(20, min_periods=15).mean()
-    F = {f"r{n}": c / c.shift(n) - 1 for n in (1, 2, 3, 5, 10, 20, 60, 126, 252)}
-    F |= {"gap": o / pc - 1, "body": c / o - 1, "range": (h - l) / c, "where": (c - l) / (h - l).where(h > l), "atr": atr, "volx": vx,
-          "volx5": v.rolling(5).mean() / v.rolling(60, min_periods=40).mean(), "logturn": np.log(turn.where(turn > 0)), "price": pd.DataFrame(np.log(raw)),
-          "quiet": tr.rolling(5).mean() / tr.rolling(60, min_periods=40).mean(), "high52": c / h.rolling(252, min_periods=60).max() - 1,
-          "low52": c / l.rolling(252, min_periods=60).min() - 1, "high20": c / h.rolling(20).max() - 1, "vol20": r.rolling(20).std(), "vol60": r.rolling(60, min_periods=40).std(),
-          "jumps60": (r > 0.05).rolling(60).sum(), "drops60": (r < -0.05).rolling(60).sum(), "max20": r.rolling(20).max(), "skew60": r.rolling(60, min_periods=40).skew(),
-          "night20": (o / pc - 1).rolling(20).mean(), "day20": (c / o - 1).rolling(20).mean(), "e20": c / c.ewm(span=20).mean() - 1, "e50": c / c.ewm(span=50).mean() - 1}
     m = np.zeros((T + 1, K), bool)
     nm = {x: k for k, x in enumerate(names)}
     for x, d in doc["meet"]:
@@ -81,15 +69,8 @@ def load(path):
         if x in nm and i <= T and d <= "2027":
             m[i, nm[x]] = True
     m = m[:T]
-    lead = lambda n: np.vstack([m[n:], np.zeros((n, K), bool)])           # noqa: E731
-    F["res_today"], F["res_next"] = pd.DataFrame(m.astype(float)), pd.DataFrame(lead(1).astype(float))
-    F["res_3"] = pd.DataFrame((lead(1) | lead(2) | lead(3)).astype(float))
-    r1 = r.where(pd.DataFrame(ok))
-    wide = lambda a: pd.DataFrame(np.repeat(np.asarray(a, float)[:, None], K, 1))      # noqa: E731
-    ns = pd.Series(nc)
-    F |= {"mkt1": wide(ns / ns.shift(1) - 1), "mkt20": wide(ns / ns.shift(20) - 1), "mktvol": wide((ns / ns.shift(1) - 1).rolling(20).std()), "breadth": wide((r1 > 0).sum(axis=1) / r1.notna().sum(axis=1))}
-    for q in ("r1", "r5", "r20", "r126", "atr", "volx", "high52"):
-        F["rank_" + q] = F[q].where(pd.DataFrame(ok)).rank(axis=1, pct=True)
+    F, ok, X = features(o, h, l, c, v, raw, nc, m, np.where(yr < 2018, 5e7, 25e7))       # the same code the live bot uses (engine/veronica.py)
+    r, turn, atr, lead, wide = X["r"], X["turn"], X["atr"], X["lead"], X["wide"]
     up = lambda x, n=1: x.shift(-n)                                      # noqa: E731
     ret = {"open to close": up(c) / up(o) - 1, "open to next open": up(o, 2) / up(o) - 1, "close to close": up(c) / c - 1,
            "close to open": up(o) / c - 1, "hold 5 from open": up(c, 5) / up(o) - 1, "hold 5 from close": up(c, 6) / up(c) - 1}
