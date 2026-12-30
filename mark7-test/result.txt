@@ -1,0 +1,41 @@
+{"NIFTY 50": {"2018-22": {"ret": 71.9, "fall": 38.4, "vol": 19.5, "ret_per_vol": 0.67},
+ "2023-26": {"ret": 40.2, "fall": 15.8, "vol": 12.8, "ret_per_vol": 0.74},
+ "2018-26": {"ret": 141.1, "fall": 38.4, "vol": 16.8, "ret_per_vol": 0.68},
+ "y": {"2018": 3.2, "2019": 12.0, "2020": 14.9, "2021": 24.1, "2022": 4.3, "2023": 20.0, "2024": 8.8, "2025": 10.5, "2026": -2.8}},
+ "mark7": {"2018-22": {"ret": 106.3, "fall": 27.4, "vol": 17.8, "ret_per_vol": 0.92, "buys": 313, "sells": 302, "invested_avg": 83, "turnover_x_per_year": 2.9},
+ "2023-26": {"ret": 137.1, "fall": 21.7, "vol": 18.4, "ret_per_vol": 1.3, "buys": 287, "sells": 297, "invested_avg": 82, "turnover_x_per_year": 3.5},
+ "2018-26": {"ret": 389.2, "fall": 27.4, "vol": 18.0, "ret_per_vol": 1.09, "buys": 600, "sells": 599, "invested_avg": 82, "turnover_x_per_year": 3.2},
+ "y": {"2018": -11.5, "2019": 6.1, "2020": 35.7, "2021": 54.1, "2022": 5.2, "2023": 57.1, "2024": 49.6, "2025": -6.4, "2026": 7.8}},
+ "mark7, double costs": {"2018-22": {"ret": 94.2, "fall": 27.7, "vol": 17.8, "ret_per_vol": 0.85, "buys": 316, "sells": 306, "invested_avg": 83, "turnover_x_per_year": 2.9},
+ "2023-26": {"ret": 131.2, "fall": 22.1, "vol": 18.2, "ret_per_vol": 1.27, "buys": 285, "sells": 301, "invested_avg": 81, "turnover_x_per_year": 3.5},
+ "2018-26": {"ret": 348.9, "fall": 27.7, "vol": 18.0, "ret_per_vol": 1.04, "buys": 601, "sells": 607, "invested_avg": 82, "turnover_x_per_year": 3.2},
+ "y": {"2018": -12.3, "2019": 5.8, "2020": 33.6, "2021": 50.4, "2022": 4.1, "2023": 55.0, "2024": 48.9, "2025": -7.2, "2026": 8.0}},
+ "vision": {"2018-22": {"ret": 131.9, "fall": 45.6, "vol": 23.3, "ret_per_vol": 0.85, "buys": 160, "sells": 151, "invested_avg": 78, "turnover_x_per_year": 3.0},
+ "2023-26": {"ret": 33.9, "fall": 35.0, "vol": 23.4, "ret_per_vol": 0.44, "buys": 137, "sells": 136, "invested_avg": 68, "turnover_x_per_year": 3.3},
+ "2018-26": {"ret": 210.5, "fall": 45.6, "vol": 23.4, "ret_per_vol": 0.67, "buys": 297, "sells": 287, "invested_avg": 74, "turnover_x_per_year": 3.1},
+ "y": {"2018": -5.0, "2019": 14.6, "2020": 45.4, "2021": 81.9, "2022": -19.5, "2023": 47.2, "2024": 9.2, "2025": -7.6, "2026": -9.9}},
+ "vision, double costs": {"2018-22": {"ret": 116.2, "fall": 45.8, "vol": 23.3, "ret_per_vol": 0.79, "buys": 161, "sells": 152, "invested_avg": 78, "turnover_x_per_year": 3.0},
+ "2023-26": {"ret": 39.1, "fall": 32.2, "vol": 23.2, "ret_per_vol": 0.48, "buys": 136, "sells": 135, "invested_avg": 68, "turnover_x_per_year": 3.3},
+ "2018-26": {"ret": 200.8, "fall": 46.5, "vol": 23.3, "ret_per_vol": 0.66, "buys": 297, "sells": 287, "invested_avg": 74, "turnover_x_per_year": 3.1},
+ "y": {"2018": -5.7, "2019": 13.7, "2020": 43.4, "2021": 80.8, "2022": -22.2, "2023": 47.6, "2024": 15.0, "2025": -8.7, "2026": -10.2}}}
+mark7: today's lists only [[174.8, 24.5], [173.7, 23.6], [652.3, 24.5]]
+mark7: Rs 1 crore account [[101.5, 28.3], [129.6, 24.2], [362.6, 28.3]]
+mark7: fractional shares [[101.8, 28.2], [129.4, 24.2], [362.8, 28.2]]
+mark7: no buying a stock locked at its upper limit [[106.3, 27.4], [137.1, 21.7], [389.2, 27.4]]
+mark7: no charges [[107.5, 26.7], [143.6, 21.1], [405.7, 26.7]]
+mark7: fresh start in 2023 [None, [131.5, 20.1]]
+vision: today's lists only [[218.8, 37.5], [101.5, 39.6], [542.5, 40.1]]
+vision: Rs 1 crore account [[128.2, 45.7], [38.0, 34.4], [214.9, 45.7]]
+vision: fractional shares [[128.3, 45.7], [38.0, 34.4], [214.9, 45.7]]
+vision: no buying a stock locked at its upper limit [[136.4, 46.0], [36.2, 34.1], [221.9, 46.4]]
+vision: no charges [[139.6, 45.4], [41.3, 33.1], [238.6, 45.4]]
+vision: fresh start in 2023 [None, [45.4, 30.0]]
+mark7: halve on the day NIFTY crosses [[134.1, 26.6], [137.4, 23.1], [455.8, 26.6]]
+mark7: skip entries under 2% too [[103.9, 25.3], [136.6, 21.3], [382.4, 25.3]]
+mark7: never halved [[112.1, 37.9], [163.3, 27.4], [458.5, 37.9]]
+mark7: all cash when NIFTY is weak [[86.1, 28.6], [104.1, 22.5], [279.8, 28.6]]
+vision: short of cash buys what it can [[156.2, 45.6], [47.7, 31.5], [278.4, 46.4]]
+mark7 by rank day [[106.3, 106.5, 84.4, 104.6, 115.7, 146.6, 116.5, 93.6, 89.3, 80.3, 120.9, 67.7, 83.0, 111.7, 97.5, 80.2, 115.9, 106.9], [137.1, 132.6, 155.1, 211.2, 156.6, 133.1, 129.6, 130.0, 99.1, 110.6, 110.4, 105.5, 84.6, 110.6, 98.8, 74.1, 108.1, 97.7], [389.2, 380.2, 370.5, 536.7, 453.4, 474.7, 397.0, 345.2, 276.9, 279.9, 364.6, 244.6, 237.7, 345.8, 292.6, 213.7, 349.3, 309.0]]
+vision by rank day [[131.9, 126.2, 144.9, 102.9, 49.8, 59.9, 28.5, 56.5, 78.8, 22.9, 44.8, 5.7, 27.0, 49.8, 67.4, 56.6, 130.3, 91.6], [33.9, 36.5, 50.7, 117.9, 73.4, 112.7, 97.3, 44.2, 24.6, 35.1, 13.5, 7.5, 52.8, 42.6, 54.0, 46.1, 80.9, 57.3], [210.5, 208.8, 269.1, 342.2, 159.8, 240.1, 153.5, 125.6, 122.7, 66.1, 64.4, 13.6, 94.0, 113.6, 157.8, 128.9, 316.5, 201.2]]
+{'corr_mark7_vision': 0.74, 'corr_mark7_nifty': 0.62, 'corr_vision_nifty': 0.35, 'names_in_common_avg': 4.9, 'mark7_names_avg': 14.9, 'vision_names_avg': 7.1, 'weak_market_months': 25, 'months': 108, 'eligible_avg': 209}
+{'stocks': 2282, 'first': '2011-01-03', 'last': '2026-12-28', 'rises_rescaled': [], 'one_day_moves_over_35pct': 844} {'mark7': ([], 0, [(37321, 'LAURUSLABS'), (34131, 'CUPID'), (21184, 'PFC'), (16355, 'TATAELXSI'), (16225, 'ANANDRATHI'), (15768, 'RECLTD'), (14383, 'ATHERENERG'), (14377, 'PCJEWELLER')], [(-12731, 'ORIENTCEM'), (-9515, 'BSOFT'), (-9396, 'RATNAVEER'), (-8760, 'ADANIPOWER'), (-7385, 'MOTILALOFS')], []), 'vision': ([], 56, [(43162, 'MAZDOCK'), (40284, 'JINDALSAW'), (29510, 'CUPID'), (29221, 'ADANIGREEN'), (26159, 'IRFC'), (24574, 'APARINDS'), (20063, 'TITAGARH'), (17426, 'INDIAMART')], [(-13119, 'RATNAVEER'), (-12979, 'BSE'), (-10964, 'RPOWER'), (-10915, 'GRWRHITECH'), (-10486, 'WEBELSOLAR')], [])}

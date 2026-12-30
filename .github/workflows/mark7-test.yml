@@ -1,0 +1,39 @@
+name: Paper trader Mark 7 past-data test
+
+# Tests the monthly "Mark 7" idea against Vision and NIFTY (mark7-test/mark7_bt.py) and saves the numbers in mark7-test/.
+# It does not touch the bots or their accounts.
+on:
+  push:
+    branches: [claude/project-thread-fyu15x]
+    paths: [mark7-test/rerun.txt]      # change this file to run it again
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy
+      - name: Latest NSE data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=nextday-doc&per_page=1" --jq '.artifacts[0].id')
+          mkdir -p "$RUNNER_TEMP/nse"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/doc.zip"
+          unzip -q "$RUNNER_TEMP/doc.zip" -d "$RUNNER_TEMP/nse"
+      - run: python -W ignore mark7-test/mark7_bt.py "$RUNNER_TEMP/nse/nse.json.gz" mark7-test/result.json | tee mark7-test/result.txt
+      - run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mark7-test
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Mark 7 test numbers [skip ci]"
+          git pull -q --rebase origin ${GITHUB_REF_NAME} && git push -q origin HEAD:${GITHUB_REF_NAME}

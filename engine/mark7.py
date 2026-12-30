@@ -8,7 +8,7 @@ ranks in the top MARK7_KEEP. Calmer stocks get more money (inverse volatility), 
 MARK7_INVEST in all. While NIFTY is below its 200-day EMA on ranking day every size is halved. Orders fill at the next open.
 No stop-loss, news check or self-correction: that is how it was tested.
 
-Past-data test of 30 Dec 2026 (mark7-test/ on branch claude/project-thread-fyu15x, every NSE stock, after charges):
+Past-data test of 30 Dec 2026 (mark7-test/, every NSE stock, after charges):
 +106% in 2018-22 and +137% in 2023-26, against Vision's +132% and +34% and NIFTY's +72% and +40%.
 """
 import math
