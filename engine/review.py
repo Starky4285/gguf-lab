@@ -22,7 +22,8 @@ FILE = DATA / "review.json"
 REVIEW_AFTER = 10                         # sessions a sold stock is followed
 MIN_PATTERN = 3                           # a pattern needs this many trades before it becomes a suggestion
 KEEP = {"day": 30, "week": 26, "month": 24}
-BOTS = ("bot", "every", "friday", "vision", "karen")
+BOTS = ("bot", "every", "friday", "vision", "karen", "veronica")
+TRADES_KEPT = 300                         # post-mortems kept per bot (Veronica alone closes about 25 trades a week)
 
 TAGS = {
     "market": "The market fell while it was held",
@@ -299,7 +300,9 @@ def build(books, day, bars_by_sym, bench):
             tid = f"{key}:{sell.get('order') or sell['time']}"
             trades.append(done.get(tid) or trade_review(key, sell, buy, bars_by_sym.get(sell["symbol"]) or [], bench))
     trades.sort(key=lambda t: (t["out"], t["id"]), reverse=True)
-    out = {"updated": stamp(), "date": day, "tags": TAGS, "trades": trades[:500],
+    seen = {}
+    trades = [t for t in trades if seen.setdefault(t["account"], []).append(1) or len(seen[t["account"]]) <= TRADES_KEPT]
+    out = {"updated": stamp(), "date": day, "tags": TAGS, "trades": trades,
            "day": old.get("day", []), "week": old.get("week", []), "month": old.get("month", [])}
     for kind, (pid, start, end, label) in _periods(day).items():
         row = {"id": pid, "label": label, "from": start, "to": end, "nifty_pct": _nifty_ret(bench, start, end),

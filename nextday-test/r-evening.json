@@ -1,0 +1,3349 @@
+{
+"passed_2018_22": {
+"Model: best open to close | open to close": {
+"held_up": true,
+"total": [
+1781.8,
+489.8
+],
+"net2": [
+0.164,
+0.104
+],
+"t": [
+11.7,
+7.8
+]
+},
+"Model: best open to close | open to next open": {
+"held_up": true,
+"total": [
+2483.4,
+1320.6
+],
+"net2": [
+0.061,
+0.066
+],
+"t": [
+9.1,
+6.6
+]
+},
+"Model: best open to close | hold 5 from open": {
+"held_up": true,
+"total": [
+141.6,
+162.3
+],
+"net2": [
+0.145,
+0.276
+],
+"t": [
+6.6,
+5.4
+]
+},
+"Model: best close to close | open to close": {
+"held_up": false,
+"total": [
+282.6,
+-67.9
+],
+"net2": [
+0.038,
+-0.189
+],
+"t": [
+9.1,
+3.7
+]
+},
+"Model: best close to close | open to next open": {
+"held_up": false,
+"total": [
+1791.1,
+307.8
+],
+"net2": [
+0.039,
+-0.06
+],
+"t": [
+9.1,
+5.4
+]
+},
+"Model: best close to close | close to close": {
+"held_up": false,
+"total": [
+2238.0,
+421.8
+],
+"net2": [
+0.05,
+-0.041
+],
+"t": [
+10.9,
+6.8
+]
+},
+"Model: best 5 sessions | hold 5 from open": {
+"held_up": true,
+"total": [
+176.0,
+177.1
+],
+"net2": [
+0.199,
+0.3
+],
+"t": [
+6.0,
+5.2
+]
+},
+"Model: best 5 sessions | hold 5 from close": {
+"held_up": true,
+"total": [
+172.6,
+128.6
+],
+"net2": [
+0.195,
+0.202
+],
+"t": [
+4.0,
+2.2
+]
+}
+},
+"last_day": "2026-12-28",
+"yard": {
+"2018-22": {
+"nifty": 71.9,
+"whole_list": 36.3,
+"days": 1232,
+"stocks_a_day": 238,
+"top10_avg_gain": 6.0,
+"top10_part_at_open": 0.7
+},
+"2023-26": {
+"nifty": 40.2,
+"whole_list": 84.8,
+"days": 981,
+"stocks_a_day": 500,
+"top10_avg_gain": 7.9,
+"top10_part_at_open": 1.0
+}
+},
+"pickers": {
+"Today's top gainers": {
+"2018-22": {
+"hits_pct": 14.0,
+"bottom10_pct": 13.6,
+"chance_pct": 4.2,
+"days_with_hit_pct": 52,
+"ways": {
+"open to close": {
+"gross": -0.238,
+"net": -0.338,
+"net2": -0.438,
+"vs_alike": -0.064,
+"t": -1.5,
+"total": -98.9,
+"total_free": -96.1,
+"total2": -99.7,
+"drop": 99,
+"win": 42,
+"trades": 6160
+},
+"open to next open": {
+"gross": -0.058,
+"net": -0.298,
+"net2": -0.538,
+"vs_alike": -0.094,
+"t": -1.7,
+"total": -98.3,
+"total_free": -67.9,
+"total2": -99.9,
+"drop": 98,
+"win": 42,
+"trades": 6155
+},
+"close to close": {
+"gross": 0.172,
+"net": -0.068,
+"net2": -0.308,
+"vs_alike": 0.155,
+"t": 2.2,
+"total": -70.1,
+"total_free": 476.0,
+"total2": -98.5,
+"drop": 90,
+"win": 44,
+"trades": 6160
+},
+"close to open": {
+"gross": 0.399,
+"net": 0.159,
+"net2": -0.081,
+"vs_alike": 0.208,
+"t": 2.5,
+"total": 540.0,
+"total_free": 12117.0,
+"total2": -66.7,
+"drop": 46,
+"win": 56,
+"trades": 6160
+},
+"hold 5 from open": {
+"gross": -0.565,
+"net": -0.805,
+"net2": -1.045,
+"vs_alike": -0.426,
+"t": -3.7,
+"total": -86.9,
+"total_free": -76.4,
+"total2": -92.8,
+"drop": 87,
+"win": 41,
+"trades": 6140
+},
+"hold 5 from close": {
+"gross": -0.35,
+"net": -0.59,
+"net2": -0.83,
+"vs_alike": -0.394,
+"t": -3.7,
+"total": -77.9,
+"total_free": -60.1,
+"total2": -87.7,
+"drop": 79,
+"win": 44,
+"trades": 6135
+}
+}
+},
+"2023-26": {
+"hits_pct": 11.0,
+"bottom10_pct": 13.6,
+"chance_pct": 2.0,
+"days_with_hit_pct": 44,
+"ways": {
+"open to close": {
+"gross": -0.218,
+"net": -0.318,
+"net2": -0.418,
+"vs_alike": -0.039,
+"t": -0.3,
+"total": -96.7,
+"total_free": -91.2,
+"total2": -98.8,
+"drop": 97,
+"win": 42,
+"trades": 4905
+},
+"open to next open": {
+"gross": -0.152,
+"net": -0.392,
+"net2": -0.632,
+"vs_alike": -0.225,
+"t": -2.6,
+"total": -98.5,
+"total_free": -84.5,
+"total2": -99.9,
+"drop": 99,
+"win": 40,
+"trades": 4900
+},
+"close to close": {
+"gross": -0.099,
+"net": -0.339,
+"net2": -0.579,
+"vs_alike": -0.155,
+"t": -1.6,
+"total": -97.3,
+"total_free": -71.7,
+"total2": -99.7,
+"drop": 98,
+"win": 41,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.228,
+"net": -0.012,
+"net2": -0.252,
+"vs_alike": -0.009,
+"t": -0.1,
+"total": -16.1,
+"total_free": 781.8,
+"total2": -92.1,
+"drop": 79,
+"win": 48,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": -0.434,
+"net": -0.674,
+"net2": -0.914,
+"vs_alike": -0.563,
+"t": -5.4,
+"total": -74.4,
+"total_free": -59.0,
+"total2": -84.0,
+"drop": 76,
+"win": 42,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": -0.236,
+"net": -0.476,
+"net2": -0.716,
+"vs_alike": -0.62,
+"t": -5.6,
+"total": -62.1,
+"total_free": -39.4,
+"total2": -76.3,
+"drop": 71,
+"win": 43,
+"trades": 4880
+}
+}
+}
+},
+"Today's gainers on 3x volume": {
+"2018-22": {
+"hits_pct": 12.2,
+"bottom10_pct": 12.0,
+"chance_pct": 4.2,
+"days_with_hit_pct": 42,
+"ways": {
+"open to close": {
+"gross": -0.174,
+"net": -0.274,
+"net2": -0.374,
+"vs_alike": -0.009,
+"t": -0.6,
+"total": -95.9,
+"total_free": -88.1,
+"total2": -98.6,
+"drop": 96,
+"win": 43,
+"trades": 5377
+},
+"open to next open": {
+"gross": 0.005,
+"net": -0.235,
+"net2": -0.475,
+"vs_alike": -0.029,
+"t": -0.9,
+"total": -94.3,
+"total_free": -24.0,
+"total2": -99.6,
+"drop": 94,
+"win": 44,
+"trades": 5372
+},
+"close to close": {
+"gross": 0.231,
+"net": -0.009,
+"net2": -0.249,
+"vs_alike": 0.21,
+"t": 3.0,
+"total": -30.0,
+"total_free": 820.0,
+"total2": -94.7,
+"drop": 70,
+"win": 45,
+"trades": 5369
+},
+"close to open": {
+"gross": 0.385,
+"net": 0.145,
+"net2": -0.095,
+"vs_alike": 0.199,
+"t": 2.5,
+"total": 342.6,
+"total_free": 5691.3,
+"total2": -66.4,
+"drop": 50,
+"win": 55,
+"trades": 5370
+},
+"hold 5 from open": {
+"gross": -0.415,
+"net": -0.655,
+"net2": -0.895,
+"vs_alike": -0.341,
+"t": -3.0,
+"total": -76.5,
+"total_free": -60.6,
+"total2": -85.9,
+"drop": 77,
+"win": 43,
+"trades": 5358
+},
+"hold 5 from close": {
+"gross": -0.325,
+"net": -0.565,
+"net2": -0.805,
+"vs_alike": -0.408,
+"t": -3.9,
+"total": -71.4,
+"total_free": -52.2,
+"total2": -82.9,
+"drop": 72,
+"win": 44,
+"trades": 5353
+}
+}
+},
+"2023-26": {
+"hits_pct": 9.5,
+"bottom10_pct": 12.0,
+"chance_pct": 2.0,
+"days_with_hit_pct": 38,
+"ways": {
+"open to close": {
+"gross": -0.165,
+"net": -0.265,
+"net2": -0.365,
+"vs_alike": 0.004,
+"t": -0.5,
+"total": -94.2,
+"total_free": -84.5,
+"total2": -97.8,
+"drop": 94,
+"win": 42,
+"trades": 4886
+},
+"open to next open": {
+"gross": -0.122,
+"net": -0.362,
+"net2": -0.602,
+"vs_alike": -0.195,
+"t": -3.4,
+"total": -97.9,
+"total_free": -77.9,
+"total2": -99.8,
+"drop": 98,
+"win": 40,
+"trades": 4881
+},
+"close to close": {
+"gross": -0.046,
+"net": -0.286,
+"net2": -0.526,
+"vs_alike": -0.105,
+"t": -2.0,
+"total": -95.3,
+"total_free": -50.8,
+"total2": -99.6,
+"drop": 96,
+"win": 42,
+"trades": 4886
+},
+"close to open": {
+"gross": 0.208,
+"net": -0.032,
+"net2": -0.272,
+"vs_alike": -0.022,
+"t": -0.4,
+"total": -31.0,
+"total_free": 618.7,
+"total2": -93.4,
+"drop": 80,
+"win": 48,
+"trades": 4886
+},
+"hold 5 from open": {
+"gross": -0.355,
+"net": -0.595,
+"net2": -0.835,
+"vs_alike": -0.5,
+"t": -4.2,
+"total": -69.8,
+"total_free": -51.8,
+"total2": -81.1,
+"drop": 76,
+"win": 43,
+"trades": 4866
+},
+"hold 5 from close": {
+"gross": -0.197,
+"net": -0.437,
+"net2": -0.677,
+"vs_alike": -0.584,
+"t": -4.6,
+"total": -58.8,
+"total_free": -34.3,
+"total2": -74.2,
+"drop": 72,
+"win": 44,
+"trades": 4861
+}
+}
+}
+},
+"Today's worst losers": {
+"2018-22": {
+"hits_pct": 9.1,
+"bottom10_pct": 15.7,
+"chance_pct": 4.2,
+"days_with_hit_pct": 36,
+"ways": {
+"open to close": {
+"gross": -0.159,
+"net": -0.259,
+"net2": -0.359,
+"vs_alike": 0.046,
+"t": 1.4,
+"total": -97.1,
+"total_free": -89.9,
+"total2": -99.1,
+"drop": 97,
+"win": 43,
+"trades": 6160
+},
+"open to next open": {
+"gross": 0.015,
+"net": -0.225,
+"net2": -0.465,
+"vs_alike": 0.013,
+"t": 0.7,
+"total": -96.1,
+"total_free": -23.9,
+"total2": -99.8,
+"drop": 97,
+"win": 45,
+"trades": 6155
+},
+"close to close": {
+"gross": -0.288,
+"net": -0.528,
+"net2": -0.768,
+"vs_alike": -0.258,
+"t": -5.0,
+"total": -99.9,
+"total_free": -98.1,
+"total2": -100.0,
+"drop": 100,
+"win": 44,
+"trades": 6160
+},
+"close to open": {
+"gross": -0.108,
+"net": -0.348,
+"net2": -0.588,
+"vs_alike": -0.286,
+"t": -8.4,
+"total": -98.8,
+"total_free": -76.6,
+"total2": -99.9,
+"drop": 99,
+"win": 50,
+"trades": 6160
+},
+"hold 5 from open": {
+"gross": -0.278,
+"net": -0.518,
+"net2": -0.758,
+"vs_alike": -0.157,
+"t": -1.4,
+"total": -73.9,
+"total_free": -52.8,
+"total2": -85.5,
+"drop": 77,
+"win": 44,
+"trades": 6140
+},
+"hold 5 from close": {
+"gross": -0.1,
+"net": -0.34,
+"net2": -0.58,
+"vs_alike": -0.209,
+"t": -1.5,
+"total": -59.4,
+"total_free": -26.8,
+"total2": -77.5,
+"drop": 75,
+"win": 46,
+"trades": 6135
+}
+}
+},
+"2023-26": {
+"hits_pct": 5.2,
+"bottom10_pct": 10.7,
+"chance_pct": 2.0,
+"days_with_hit_pct": 23,
+"ways": {
+"open to close": {
+"gross": -0.294,
+"net": -0.394,
+"net2": -0.494,
+"vs_alike": -0.11,
+"t": -2.1,
+"total": -98.3,
+"total_free": -95.5,
+"total2": -99.4,
+"drop": 98,
+"win": 41,
+"trades": 4905
+},
+"open to next open": {
+"gross": -0.022,
+"net": -0.262,
+"net2": -0.502,
+"vs_alike": -0.102,
+"t": -2.0,
+"total": -94.4,
+"total_free": -40.6,
+"total2": -99.5,
+"drop": 94,
+"win": 43,
+"trades": 4900
+},
+"close to close": {
+"gross": -0.368,
+"net": -0.608,
+"net2": -0.848,
+"vs_alike": -0.411,
+"t": -5.4,
+"total": -99.8,
+"total_free": -98.0,
+"total2": -100.0,
+"drop": 100,
+"win": 42,
+"trades": 4905
+},
+"close to open": {
+"gross": -0.079,
+"net": -0.319,
+"net2": -0.559,
+"vs_alike": -0.312,
+"t": -5.3,
+"total": -96.1,
+"total_free": -58.3,
+"total2": -99.6,
+"drop": 96,
+"win": 49,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": -0.387,
+"net": -0.627,
+"net2": -0.867,
+"vs_alike": -0.507,
+"t": -4.2,
+"total": -71.9,
+"total_free": -55.1,
+"total2": -82.4,
+"drop": 72,
+"win": 42,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": -0.037,
+"net": -0.277,
+"net2": -0.517,
+"vs_alike": -0.424,
+"t": -2.6,
+"total": -44.2,
+"total_free": -10.8,
+"total2": -65.1,
+"drop": 52,
+"win": 46,
+"trades": 4880
+}
+}
+}
+},
+"5-day losers": {
+"2018-22": {
+"hits_pct": 10.4,
+"bottom10_pct": 12.2,
+"chance_pct": 4.2,
+"days_with_hit_pct": 40,
+"ways": {
+"open to close": {
+"gross": -0.057,
+"net": -0.157,
+"net2": -0.257,
+"vs_alike": 0.141,
+"t": 2.5,
+"total": -90.2,
+"total_free": -66.3,
+"total2": -97.2,
+"drop": 91,
+"win": 44,
+"trades": 6160
+},
+"open to next open": {
+"gross": 0.174,
+"net": -0.066,
+"net2": -0.306,
+"vs_alike": 0.16,
+"t": 2.2,
+"total": -74.5,
+"total_free": 390.1,
+"total2": -98.7,
+"drop": 93,
+"win": 46,
+"trades": 6155
+},
+"close to close": {
+"gross": -0.039,
+"net": -0.279,
+"net2": -0.519,
+"vs_alike": -0.009,
+"t": -0.7,
+"total": -98.0,
+"total_free": -60.9,
+"total2": -99.9,
+"drop": 98,
+"win": 46,
+"trades": 6160
+},
+"close to open": {
+"gross": 0.006,
+"net": -0.234,
+"net2": -0.474,
+"vs_alike": -0.17,
+"t": -4.7,
+"total": -95.0,
+"total_free": -4.1,
+"total2": -99.7,
+"drop": 95,
+"win": 52,
+"trades": 6160
+},
+"hold 5 from open": {
+"gross": -0.109,
+"net": -0.349,
+"net2": -0.589,
+"vs_alike": 0.039,
+"t": -0.2,
+"total": -60.8,
+"total_free": -29.2,
+"total2": -78.3,
+"drop": 77,
+"win": 47,
+"trades": 6140
+},
+"hold 5 from close": {
+"gross": -0.103,
+"net": -0.343,
+"net2": -0.583,
+"vs_alike": -0.166,
+"t": -1.6,
+"total": -60.1,
+"total_free": -28.1,
+"total2": -77.9,
+"drop": 78,
+"win": 47,
+"trades": 6135
+}
+}
+},
+"2023-26": {
+"hits_pct": 4.9,
+"bottom10_pct": 9.2,
+"chance_pct": 2.0,
+"days_with_hit_pct": 21,
+"ways": {
+"open to close": {
+"gross": -0.173,
+"net": -0.273,
+"net2": -0.373,
+"vs_alike": 0.013,
+"t": -0.3,
+"total": -94.4,
+"total_free": -85.0,
+"total2": -97.9,
+"drop": 94,
+"win": 42,
+"trades": 4905
+},
+"open to next open": {
+"gross": 0.141,
+"net": -0.099,
+"net2": -0.339,
+"vs_alike": 0.054,
+"t": 0.3,
+"total": -71.6,
+"total_free": 198.9,
+"total2": -97.3,
+"drop": 75,
+"win": 45,
+"trades": 4900
+},
+"close to close": {
+"gross": -0.161,
+"net": -0.401,
+"net2": -0.641,
+"vs_alike": -0.209,
+"t": -3.3,
+"total": -98.5,
+"total_free": -84.1,
+"total2": -99.9,
+"drop": 99,
+"win": 43,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.014,
+"net": -0.226,
+"net2": -0.466,
+"vs_alike": -0.226,
+"t": -3.4,
+"total": -90.1,
+"total_free": 4.9,
+"total2": -99.1,
+"drop": 90,
+"win": 51,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": 0.008,
+"net": -0.232,
+"net2": -0.472,
+"vs_alike": -0.121,
+"t": -0.7,
+"total": -39.3,
+"total_free": -3.0,
+"total2": -62.1,
+"drop": 56,
+"win": 45,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": 0.219,
+"net": -0.021,
+"net2": -0.261,
+"vs_alike": -0.182,
+"t": -1.0,
+"total": -8.3,
+"total_free": 46.4,
+"total2": -42.6,
+"drop": 53,
+"win": 46,
+"trades": 4880
+}
+}
+}
+},
+"Jumpiest stocks": {
+"2018-22": {
+"hits_pct": 13.4,
+"bottom10_pct": 17.3,
+"chance_pct": 4.2,
+"days_with_hit_pct": 49,
+"ways": {
+"open to close": {
+"gross": -0.343,
+"net": -0.443,
+"net2": -0.543,
+"vs_alike": -0.114,
+"t": -2.8,
+"total": -99.7,
+"total_free": -99.1,
+"total2": -99.9,
+"drop": 100,
+"win": 41,
+"trades": 6160
+},
+"open to next open": {
+"gross": -0.079,
+"net": -0.319,
+"net2": -0.559,
+"vs_alike": -0.077,
+"t": -1.5,
+"total": -99.0,
+"total_free": -81.5,
+"total2": -100.0,
+"drop": 99,
+"win": 43,
+"trades": 6155
+},
+"close to close": {
+"gross": -0.248,
+"net": -0.488,
+"net2": -0.728,
+"vs_alike": -0.205,
+"t": -3.4,
+"total": -99.9,
+"total_free": -97.4,
+"total2": -100.0,
+"drop": 100,
+"win": 42,
+"trades": 6160
+},
+"close to open": {
+"gross": 0.119,
+"net": -0.121,
+"net2": -0.361,
+"vs_alike": -0.071,
+"t": -2.0,
+"total": -80.7,
+"total_free": 271.8,
+"total2": -99.0,
+"drop": 91,
+"win": 55,
+"trades": 6160
+},
+"hold 5 from open": {
+"gross": -0.888,
+"net": -1.128,
+"net2": -1.368,
+"vs_alike": -0.642,
+"t": -3.4,
+"total": -94.4,
+"total_free": -89.9,
+"total2": -96.9,
+"drop": 95,
+"win": 42,
+"trades": 6140
+},
+"hold 5 from close": {
+"gross": -0.702,
+"net": -0.942,
+"net2": -1.182,
+"vs_alike": -0.69,
+"t": -3.3,
+"total": -91.1,
+"total_free": -84.0,
+"total2": -95.1,
+"drop": 95,
+"win": 43,
+"trades": 6135
+}
+}
+},
+"2023-26": {
+"hits_pct": 6.8,
+"bottom10_pct": 10.9,
+"chance_pct": 2.0,
+"days_with_hit_pct": 28,
+"ways": {
+"open to close": {
+"gross": -0.407,
+"net": -0.507,
+"net2": -0.607,
+"vs_alike": -0.198,
+"t": -3.8,
+"total": -99.5,
+"total_free": -98.6,
+"total2": -99.8,
+"drop": 99,
+"win": 38,
+"trades": 4905
+},
+"open to next open": {
+"gross": -0.031,
+"net": -0.271,
+"net2": -0.511,
+"vs_alike": -0.113,
+"t": -2.2,
+"total": -95.1,
+"total_free": -48.1,
+"total2": -99.5,
+"drop": 95,
+"win": 42,
+"trades": 4900
+},
+"close to close": {
+"gross": -0.278,
+"net": -0.518,
+"net2": -0.758,
+"vs_alike": -0.315,
+"t": -3.8,
+"total": -99.5,
+"total_free": -95.2,
+"total2": -100.0,
+"drop": 100,
+"win": 41,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.142,
+"net": -0.098,
+"net2": -0.338,
+"vs_alike": -0.112,
+"t": -1.8,
+"total": -64.3,
+"total_free": 275.4,
+"total2": -96.6,
+"drop": 65,
+"win": 54,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": -0.447,
+"net": -0.687,
+"net2": -0.927,
+"vs_alike": -0.538,
+"t": -2.6,
+"total": -75.4,
+"total_free": -60.7,
+"total2": -84.6,
+"drop": 77,
+"win": 41,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": -0.006,
+"net": -0.246,
+"net2": -0.486,
+"vs_alike": -0.392,
+"t": -1.9,
+"total": -41.8,
+"total_free": -7.0,
+"total2": -63.6,
+"drop": 62,
+"win": 43,
+"trades": 4880
+}
+}
+}
+},
+"Most jumps of 5%+ in 60 days": {
+"2018-22": {
+"hits_pct": 11.9,
+"bottom10_pct": 15.1,
+"chance_pct": 4.2,
+"days_with_hit_pct": 46,
+"ways": {
+"open to close": {
+"gross": -0.334,
+"net": -0.434,
+"net2": -0.534,
+"vs_alike": -0.112,
+"t": -3.5,
+"total": -99.7,
+"total_free": -98.9,
+"total2": -99.9,
+"drop": 100,
+"win": 40,
+"trades": 6160
+},
+"open to next open": {
+"gross": -0.067,
+"net": -0.307,
+"net2": -0.547,
+"vs_alike": -0.067,
+"t": -1.6,
+"total": -98.7,
+"total_free": -74.9,
+"total2": -99.9,
+"drop": 99,
+"win": 42,
+"trades": 6155
+},
+"close to close": {
+"gross": -0.146,
+"net": -0.386,
+"net2": -0.626,
+"vs_alike": -0.109,
+"t": -1.6,
+"total": -99.5,
+"total_free": -89.4,
+"total2": -100.0,
+"drop": 100,
+"win": 42,
+"trades": 6160
+},
+"close to open": {
+"gross": 0.191,
+"net": -0.049,
+"net2": -0.289,
+"vs_alike": 0.002,
+"t": 0.9,
+"total": -51.0,
+"total_free": 841.4,
+"total2": -97.5,
+"drop": 77,
+"win": 56,
+"trades": 6160
+},
+"hold 5 from open": {
+"gross": -0.699,
+"net": -0.939,
+"net2": -1.179,
+"vs_alike": -0.473,
+"t": -2.6,
+"total": -90.9,
+"total_free": -83.7,
+"total2": -95.0,
+"drop": 92,
+"win": 41,
+"trades": 6140
+},
+"hold 5 from close": {
+"gross": -0.463,
+"net": -0.703,
+"net2": -0.943,
+"vs_alike": -0.467,
+"t": -2.3,
+"total": -83.9,
+"total_free": -70.9,
+"total2": -91.0,
+"drop": 90,
+"win": 42,
+"trades": 6135
+}
+}
+},
+"2023-26": {
+"hits_pct": 6.8,
+"bottom10_pct": 9.8,
+"chance_pct": 2.0,
+"days_with_hit_pct": 30,
+"ways": {
+"open to close": {
+"gross": -0.352,
+"net": -0.452,
+"net2": -0.552,
+"vs_alike": -0.147,
+"t": -2.9,
+"total": -99.1,
+"total_free": -97.6,
+"total2": -99.7,
+"drop": 99,
+"win": 40,
+"trades": 4905
+},
+"open to next open": {
+"gross": -0.024,
+"net": -0.264,
+"net2": -0.504,
+"vs_alike": -0.109,
+"t": -2.1,
+"total": -94.8,
+"total_free": -45.5,
+"total2": -99.5,
+"drop": 95,
+"win": 44,
+"trades": 4900
+},
+"close to close": {
+"gross": -0.107,
+"net": -0.347,
+"net2": -0.587,
+"vs_alike": -0.149,
+"t": -3.1,
+"total": -97.5,
+"total_free": -73.3,
+"total2": -99.8,
+"drop": 98,
+"win": 43,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.257,
+"net": 0.017,
+"net2": -0.223,
+"vs_alike": 0.004,
+"t": 0.1,
+"total": 12.0,
+"total_free": 1076.5,
+"total2": -89.4,
+"drop": 47,
+"win": 55,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": -0.275,
+"net": -0.515,
+"net2": -0.755,
+"vs_alike": -0.377,
+"t": -1.3,
+"total": -65.5,
+"total_free": -44.9,
+"total2": -78.4,
+"drop": 70,
+"win": 43,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": 0.091,
+"net": -0.149,
+"net2": -0.389,
+"vs_alike": -0.301,
+"t": -0.9,
+"total": -29.5,
+"total_free": 12.6,
+"total2": -55.9,
+"drop": 64,
+"win": 44,
+"trades": 4880
+}
+}
+}
+},
+"6-month strongest": {
+"2018-22": {
+"hits_pct": 10.6,
+"bottom10_pct": 11.8,
+"chance_pct": 4.2,
+"days_with_hit_pct": 41,
+"ways": {
+"open to close": {
+"gross": -0.207,
+"net": -0.307,
+"net2": -0.407,
+"vs_alike": -0.012,
+"t": 0.4,
+"total": -98.3,
+"total_free": -94.0,
+"total2": -99.5,
+"drop": 98,
+"win": 41,
+"trades": 6160
+},
+"open to next open": {
+"gross": 0.089,
+"net": -0.151,
+"net2": -0.391,
+"vs_alike": 0.067,
+"t": 1.6,
+"total": -89.5,
+"total_free": 101.3,
+"total2": -99.5,
+"drop": 92,
+"win": 44,
+"trades": 6155
+},
+"close to close": {
+"gross": -0.087,
+"net": -0.327,
+"net2": -0.567,
+"vs_alike": -0.077,
+"t": -0.1,
+"total": -98.7,
+"total_free": -74.4,
+"total2": -99.9,
+"drop": 99,
+"win": 43,
+"trades": 6160
+},
+"close to open": {
+"gross": 0.146,
+"net": -0.094,
+"net2": -0.334,
+"vs_alike": -0.042,
+"t": -0.6,
+"total": -71.3,
+"total_free": 451.1,
+"total2": -98.5,
+"drop": 74,
+"win": 54,
+"trades": 6160
+},
+"hold 5 from open": {
+"gross": 0.138,
+"net": -0.102,
+"net2": -0.342,
+"vs_alike": 0.276,
+"t": 1.6,
+"total": -27.1,
+"total_free": 31.4,
+"total2": -59.6,
+"drop": 66,
+"win": 45,
+"trades": 6140
+},
+"hold 5 from close": {
+"gross": 0.418,
+"net": 0.178,
+"net2": -0.062,
+"vs_alike": 0.348,
+"t": 1.8,
+"total": 44.6,
+"total_free": 160.5,
+"total2": -19.8,
+"drop": 64,
+"win": 48,
+"trades": 6135
+}
+}
+},
+"2023-26": {
+"hits_pct": 6.5,
+"bottom10_pct": 8.8,
+"chance_pct": 2.0,
+"days_with_hit_pct": 28,
+"ways": {
+"open to close": {
+"gross": -0.251,
+"net": -0.351,
+"net2": -0.451,
+"vs_alike": -0.052,
+"t": -1.5,
+"total": -97.5,
+"total_free": -93.2,
+"total2": -99.1,
+"drop": 97,
+"win": 42,
+"trades": 4905
+},
+"open to next open": {
+"gross": 0.076,
+"net": -0.164,
+"net2": -0.404,
+"vs_alike": -0.005,
+"t": -0.9,
+"total": -86.0,
+"total_free": 47.7,
+"total2": -98.7,
+"drop": 86,
+"win": 45,
+"trades": 4900
+},
+"close to close": {
+"gross": -0.044,
+"net": -0.284,
+"net2": -0.524,
+"vs_alike": -0.087,
+"t": -1.6,
+"total": -95.2,
+"total_free": -49.1,
+"total2": -99.5,
+"drop": 95,
+"win": 44,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.208,
+"net": -0.032,
+"net2": -0.272,
+"vs_alike": -0.041,
+"t": -0.8,
+"total": -31.1,
+"total_free": 624.4,
+"total2": -93.5,
+"drop": 68,
+"win": 53,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": 0.217,
+"net": -0.023,
+"net2": -0.263,
+"vs_alike": 0.123,
+"t": 0.2,
+"total": -9.8,
+"total_free": 44.2,
+"total2": -43.6,
+"drop": 53,
+"win": 46,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": 0.594,
+"net": 0.354,
+"net2": 0.114,
+"vs_alike": 0.216,
+"t": 0.7,
+"total": 88.2,
+"total_free": 200.6,
+"total2": 17.8,
+"drop": 39,
+"win": 48,
+"trades": 4880
+}
+}
+}
+},
+"New 52-week high, busiest": {
+"2018-22": {
+"hits_pct": 7.8,
+"bottom10_pct": 6.1,
+"chance_pct": 4.2,
+"days_with_hit_pct": 20,
+"ways": {
+"open to close": {
+"gross": -0.176,
+"net": -0.276,
+"net2": -0.376,
+"vs_alike": -0.039,
+"t": -0.9,
+"total": -87.5,
+"total_free": -74.0,
+"total2": -94.0,
+"drop": 88,
+"win": 42,
+"trades": 3633
+},
+"open to next open": {
+"gross": 0.035,
+"net": -0.205,
+"net2": -0.445,
+"vs_alike": -0.035,
+"t": -0.6,
+"total": -79.4,
+"total_free": 17.7,
+"total2": -96.4,
+"drop": 81,
+"win": 41,
+"trades": 3631
+},
+"close to close": {
+"gross": 0.111,
+"net": -0.129,
+"net2": -0.369,
+"vs_alike": 0.016,
+"t": 0.3,
+"total": -62.2,
+"total_free": 106.1,
+"total2": -93.1,
+"drop": 65,
+"win": 42,
+"trades": 3536
+},
+"close to open": {
+"gross": 0.291,
+"net": 0.051,
+"net2": -0.189,
+"vs_alike": 0.075,
+"t": 2.1,
+"total": 41.6,
+"total_free": 671.1,
+"total2": -74.1,
+"drop": 34,
+"win": 49,
+"trades": 3536
+},
+"hold 5 from open": {
+"gross": -0.065,
+"net": -0.305,
+"net2": -0.545,
+"vs_alike": -0.083,
+"t": -1.9,
+"total": -36.8,
+"total_free": -10.4,
+"total2": -55.4,
+"drop": 37,
+"win": 44,
+"trades": 3626
+},
+"hold 5 from close": {
+"gross": 0.048,
+"net": -0.192,
+"net2": -0.432,
+"vs_alike": -0.107,
+"t": -1.9,
+"total": -25.5,
+"total_free": 5.5,
+"total2": -47.4,
+"drop": 31,
+"win": 46,
+"trades": 3626
+}
+}
+},
+"2023-26": {
+"hits_pct": 4.1,
+"bottom10_pct": 4.5,
+"chance_pct": 2.0,
+"days_with_hit_pct": 16,
+"ways": {
+"open to close": {
+"gross": -0.23,
+"net": -0.33,
+"net2": -0.43,
+"vs_alike": -0.094,
+"t": -1.7,
+"total": -93.9,
+"total_free": -86.2,
+"total2": -97.3,
+"drop": 94,
+"win": 42,
+"trades": 4092
+},
+"open to next open": {
+"gross": -0.032,
+"net": -0.272,
+"net2": -0.512,
+"vs_alike": -0.093,
+"t": -1.5,
+"total": -90.5,
+"total_free": -32.6,
+"total2": -98.7,
+"drop": 90,
+"win": 42,
+"trades": 4087
+},
+"close to close": {
+"gross": 0.084,
+"net": -0.156,
+"net2": -0.396,
+"vs_alike": 0.017,
+"t": -0.9,
+"total": -74.4,
+"total_free": 79.7,
+"total2": -96.4,
+"drop": 75,
+"win": 44,
+"trades": 4059
+},
+"close to open": {
+"gross": 0.328,
+"net": 0.088,
+"net2": -0.152,
+"vs_alike": 0.127,
+"t": 4.8,
+"total": 100.4,
+"total_free": 1300.5,
+"total2": -71.5,
+"drop": 15,
+"win": 51,
+"trades": 4059
+},
+"hold 5 from open": {
+"gross": -0.088,
+"net": -0.328,
+"net2": -0.568,
+"vs_alike": -0.143,
+"t": -2.4,
+"total": -42.5,
+"total_free": -14.9,
+"total2": -61.1,
+"drop": 47,
+"win": 46,
+"trades": 4071
+},
+"hold 5 from close": {
+"gross": 0.168,
+"net": -0.072,
+"net2": -0.312,
+"vs_alike": -0.067,
+"t": -1.8,
+"total": -12.8,
+"total_free": 28.8,
+"total2": -41.0,
+"drop": 33,
+"win": 48,
+"trades": 4065
+}
+}
+}
+},
+"Quiet coil near its high": {
+"2018-22": {
+"hits_pct": 3.5,
+"bottom10_pct": 3.4,
+"chance_pct": 4.2,
+"days_with_hit_pct": 16,
+"ways": {
+"open to close": {
+"gross": -0.096,
+"net": -0.196,
+"net2": -0.296,
+"vs_alike": 0.029,
+"t": -0.3,
+"total": -91.0,
+"total_free": -70.4,
+"total2": -97.3,
+"drop": 91,
+"win": 43,
+"trades": 5937
+},
+"open to next open": {
+"gross": 0.085,
+"net": -0.155,
+"net2": -0.395,
+"vs_alike": 0.046,
+"t": 0.6,
+"total": -85.8,
+"total_free": 145.7,
+"total2": -99.2,
+"drop": 86,
+"win": 44,
+"trades": 5932
+},
+"close to close": {
+"gross": 0.053,
+"net": -0.187,
+"net2": -0.427,
+"vs_alike": 0.011,
+"t": -0.4,
+"total": -90.1,
+"total_free": 71.4,
+"total2": -99.4,
+"drop": 90,
+"win": 43,
+"trades": 5937
+},
+"close to open": {
+"gross": 0.155,
+"net": -0.085,
+"net2": -0.325,
+"vs_alike": -0.013,
+"t": 0.1,
+"total": -64.3,
+"total_free": 516.9,
+"total2": -97.9,
+"drop": 65,
+"win": 43,
+"trades": 5937
+},
+"hold 5 from open": {
+"gross": 0.13,
+"net": -0.11,
+"net2": -0.35,
+"vs_alike": 0.089,
+"t": 0.2,
+"total": -24.6,
+"total_free": 33.0,
+"total2": -57.3,
+"drop": 50,
+"win": 47,
+"trades": 5917
+},
+"hold 5 from close": {
+"gross": 0.27,
+"net": 0.03,
+"net2": -0.21,
+"vs_alike": 0.073,
+"t": 0.4,
+"total": 5.0,
+"total_free": 85.2,
+"total2": -40.5,
+"drop": 41,
+"win": 49,
+"trades": 5913
+}
+}
+},
+"2023-26": {
+"hits_pct": 1.3,
+"bottom10_pct": 1.4,
+"chance_pct": 2.0,
+"days_with_hit_pct": 7,
+"ways": {
+"open to close": {
+"gross": -0.053,
+"net": -0.153,
+"net2": -0.253,
+"vs_alike": 0.042,
+"t": 1.5,
+"total": -79.0,
+"total_free": -44.1,
+"total2": -92.2,
+"drop": 79,
+"win": 44,
+"trades": 4902
+},
+"open to next open": {
+"gross": 0.106,
+"net": -0.134,
+"net2": -0.374,
+"vs_alike": 0.052,
+"t": 1.8,
+"total": -75.8,
+"total_free": 154.0,
+"total2": -97.7,
+"drop": 76,
+"win": 44,
+"trades": 4897
+},
+"close to close": {
+"gross": 0.075,
+"net": -0.165,
+"net2": -0.405,
+"vs_alike": 0.023,
+"t": 1.1,
+"total": -81.6,
+"total_free": 93.5,
+"total2": -98.3,
+"drop": 82,
+"win": 44,
+"trades": 4902
+},
+"close to open": {
+"gross": 0.132,
+"net": -0.108,
+"net2": -0.348,
+"vs_alike": -0.017,
+"t": -1.1,
+"total": -65.8,
+"total_free": 259.2,
+"total2": -96.8,
+"drop": 67,
+"win": 40,
+"trades": 4902
+},
+"hold 5 from open": {
+"gross": 0.076,
+"net": -0.164,
+"net2": -0.404,
+"vs_alike": -0.017,
+"t": 0.1,
+"total": -28.6,
+"total_free": 14.1,
+"total2": -55.3,
+"drop": 50,
+"win": 49,
+"trades": 4882
+},
+"hold 5 from close": {
+"gross": 0.163,
+"net": -0.077,
+"net2": -0.317,
+"vs_alike": -0.071,
+"t": -0.4,
+"total": -15.5,
+"total_free": 34.9,
+"total2": -47.1,
+"drop": 49,
+"win": 50,
+"trades": 4877
+}
+}
+}
+},
+"Volume rush, price flat": {
+"2018-22": {
+"hits_pct": 5.5,
+"bottom10_pct": 5.6,
+"chance_pct": 4.2,
+"days_with_hit_pct": 25,
+"ways": {
+"open to close": {
+"gross": -0.184,
+"net": -0.284,
+"net2": -0.384,
+"vs_alike": -0.039,
+"t": -1.5,
+"total": -97.4,
+"total_free": -91.0,
+"total2": -99.2,
+"drop": 97,
+"win": 42,
+"trades": 6152
+},
+"open to next open": {
+"gross": 0.011,
+"net": -0.229,
+"net2": -0.469,
+"vs_alike": -0.027,
+"t": -1.1,
+"total": -95.2,
+"total_free": -7.2,
+"total2": -99.7,
+"drop": 95,
+"win": 43,
+"trades": 6147
+},
+"close to close": {
+"gross": 0.033,
+"net": -0.207,
+"net2": -0.447,
+"vs_alike": 0.006,
+"t": -0.0,
+"total": -93.4,
+"total_free": 26.0,
+"total2": -99.7,
+"drop": 94,
+"win": 43,
+"trades": 6152
+},
+"close to open": {
+"gross": 0.223,
+"net": -0.017,
+"net2": -0.257,
+"vs_alike": 0.049,
+"t": 4.6,
+"total": -22.2,
+"total_free": 1386.7,
+"total2": -96.0,
+"drop": 60,
+"win": 51,
+"trades": 6152
+},
+"hold 5 from open": {
+"gross": -0.008,
+"net": -0.248,
+"net2": -0.488,
+"vs_alike": -0.041,
+"t": -0.5,
+"total": -47.6,
+"total_free": -5.5,
+"total2": -70.9,
+"drop": 52,
+"win": 46,
+"trades": 6132
+},
+"hold 5 from close": {
+"gross": 0.271,
+"net": 0.031,
+"net2": -0.209,
+"vs_alike": 0.045,
+"t": 0.9,
+"total": 4.2,
+"total_free": 87.5,
+"total2": -42.2,
+"drop": 49,
+"win": 49,
+"trades": 6127
+}
+}
+},
+"2023-26": {
+"hits_pct": 2.9,
+"bottom10_pct": 3.5,
+"chance_pct": 2.0,
+"days_with_hit_pct": 14,
+"ways": {
+"open to close": {
+"gross": -0.178,
+"net": -0.278,
+"net2": -0.378,
+"vs_alike": -0.06,
+"t": -1.8,
+"total": -94.0,
+"total_free": -84.0,
+"total2": -97.8,
+"drop": 94,
+"win": 41,
+"trades": 4905
+},
+"open to next open": {
+"gross": 0.015,
+"net": -0.225,
+"net2": -0.465,
+"vs_alike": -0.055,
+"t": -1.7,
+"total": -90.3,
+"total_free": 2.5,
+"total2": -99.1,
+"drop": 90,
+"win": 42,
+"trades": 4900
+},
+"close to close": {
+"gross": 0.068,
+"net": -0.172,
+"net2": -0.412,
+"vs_alike": 0.003,
+"t": 0.0,
+"total": -83.4,
+"total_free": 75.4,
+"total2": -98.4,
+"drop": 84,
+"win": 43,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.244,
+"net": 0.004,
+"net2": -0.236,
+"vs_alike": 0.058,
+"t": 4.4,
+"total": 1.5,
+"total_free": 965.8,
+"total2": -90.4,
+"drop": 38,
+"win": 48,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": -0.066,
+"net": -0.306,
+"net2": -0.546,
+"vs_alike": -0.193,
+"t": -2.8,
+"total": -46.1,
+"total_free": -13.9,
+"total2": -66.3,
+"drop": 57,
+"win": 45,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": 0.219,
+"net": -0.021,
+"net2": -0.261,
+"vs_alike": -0.091,
+"t": -1.3,
+"total": -5.9,
+"total_free": 50.4,
+"total2": -41.1,
+"drop": 43,
+"win": 48,
+"trades": 4880
+}
+}
+}
+},
+"Results tomorrow, strongest": {
+"2018-22": {
+"hits_pct": 7.0,
+"bottom10_pct": 10.5,
+"chance_pct": 4.2,
+"days_with_hit_pct": 12,
+"ways": {
+"open to close": {
+"gross": -0.512,
+"net": -0.612,
+"net2": -0.712,
+"vs_alike": -0.325,
+"t": -5.4,
+"total": -95.2,
+"total_free": -92.3,
+"total2": -97.1,
+"drop": 95,
+"win": 41,
+"trades": 2424
+},
+"open to next open": {
+"gross": -0.291,
+"net": -0.531,
+"net2": -0.771,
+"vs_alike": -0.327,
+"t": -4.0,
+"total": -93.4,
+"total_free": -78.8,
+"total2": -98.0,
+"drop": 94,
+"win": 44,
+"trades": 2424
+},
+"close to close": {
+"gross": -0.139,
+"net": -0.379,
+"net2": -0.619,
+"vs_alike": -0.164,
+"t": -2.3,
+"total": -85.4,
+"total_free": -53.1,
+"total2": -95.5,
+"drop": 87,
+"win": 43,
+"trades": 2427
+},
+"close to open": {
+"gross": 0.385,
+"net": 0.145,
+"net2": -0.095,
+"vs_alike": 0.174,
+"t": 1.1,
+"total": 98.9,
+"total_free": 535.9,
+"total2": -37.9,
+"drop": 12,
+"win": 60,
+"trades": 2427
+},
+"hold 5 from open": {
+"gross": -0.666,
+"net": -0.906,
+"net2": -1.146,
+"vs_alike": -0.612,
+"t": -3.4,
+"total": -59.3,
+"total_free": -48.7,
+"total2": -67.8,
+"drop": 64,
+"win": 43,
+"trades": 2424
+},
+"hold 5 from close": {
+"gross": -0.236,
+"net": -0.476,
+"net2": -0.716,
+"vs_alike": -0.355,
+"t": -1.8,
+"total": -38.1,
+"total_free": -21.9,
+"total2": -51.0,
+"drop": 48,
+"win": 43,
+"trades": 2424
+}
+}
+},
+"2023-26": {
+"hits_pct": 4.2,
+"bottom10_pct": 7.8,
+"chance_pct": 2.0,
+"days_with_hit_pct": 8,
+"ways": {
+"open to close": {
+"gross": -0.418,
+"net": -0.518,
+"net2": -0.618,
+"vs_alike": -0.202,
+"t": -1.1,
+"total": -88.9,
+"total_free": -83.2,
+"total2": -92.7,
+"drop": 89,
+"win": 43,
+"trades": 2051
+},
+"open to next open": {
+"gross": -0.053,
+"net": -0.293,
+"net2": -0.533,
+"vs_alike": -0.04,
+"t": -0.4,
+"total": -73.7,
+"total_free": -29.5,
+"total2": -90.2,
+"drop": 79,
+"win": 47,
+"trades": 2051
+},
+"close to close": {
+"gross": -0.096,
+"net": -0.336,
+"net2": -0.576,
+"vs_alike": -0.079,
+"t": -0.3,
+"total": -76.6,
+"total_free": -37.2,
+"total2": -91.3,
+"drop": 78,
+"win": 46,
+"trades": 2050
+},
+"close to open": {
+"gross": 0.33,
+"net": 0.09,
+"net2": -0.15,
+"vs_alike": 0.126,
+"t": 3.0,
+"total": 42.1,
+"total_free": 279.4,
+"total2": -46.9,
+"drop": 11,
+"win": 57,
+"trades": 2050
+},
+"hold 5 from open": {
+"gross": -0.59,
+"net": -0.83,
+"net2": -1.07,
+"vs_alike": -0.548,
+"t": -3.0,
+"total": -50.3,
+"total_free": -39.5,
+"total2": -59.2,
+"drop": 52,
+"win": 42,
+"trades": 2051
+},
+"hold 5 from close": {
+"gross": -0.203,
+"net": -0.443,
+"net2": -0.683,
+"vs_alike": -0.438,
+"t": -2.5,
+"total": -31.6,
+"total_free": -16.7,
+"total2": -43.8,
+"drop": 39,
+"win": 45,
+"trades": 2051
+}
+}
+}
+},
+"Closed at the high, up 3-8%": {
+"2018-22": {
+"hits_pct": 10.0,
+"bottom10_pct": 6.5,
+"chance_pct": 4.2,
+"days_with_hit_pct": 23,
+"ways": {
+"open to close": {
+"gross": -0.122,
+"net": -0.222,
+"net2": -0.322,
+"vs_alike": -0.046,
+"t": -0.1,
+"total": -77.5,
+"total_free": -57.3,
+"total2": -88.1,
+"drop": 79,
+"win": 43,
+"trades": 3191
+},
+"open to next open": {
+"gross": 0.2,
+"net": -0.04,
+"net2": -0.28,
+"vs_alike": 0.049,
+"t": 1.1,
+"total": -30.6,
+"total_free": 220.3,
+"total2": -85.0,
+"drop": 42,
+"win": 43,
+"trades": 3189
+},
+"close to close": {
+"gross": 0.117,
+"net": -0.123,
+"net2": -0.363,
+"vs_alike": -0.07,
+"t": -0.0,
+"total": -53.9,
+"total_free": 82.0,
+"total2": -88.4,
+"drop": 57,
+"win": 42,
+"trades": 2862
+},
+"close to open": {
+"gross": 0.252,
+"net": 0.012,
+"net2": -0.228,
+"vs_alike": 0.025,
+"t": 2.1,
+"total": 5.3,
+"total_free": 315.5,
+"total2": -73.4,
+"drop": 31,
+"win": 53,
+"trades": 2862
+},
+"hold 5 from open": {
+"gross": 0.075,
+"net": -0.165,
+"net2": -0.405,
+"vs_alike": -0.031,
+"t": -0.2,
+"total": -20.4,
+"total_free": 7.9,
+"total2": -41.3,
+"drop": 24,
+"win": 46,
+"trades": 3174
+},
+"hold 5 from close": {
+"gross": 0.065,
+"net": -0.175,
+"net2": -0.415,
+"vs_alike": -0.135,
+"t": -1.1,
+"total": -21.5,
+"total_free": 6.5,
+"total2": -42.1,
+"drop": 29,
+"win": 46,
+"trades": 3174
+}
+}
+},
+"2023-26": {
+"hits_pct": 4.1,
+"bottom10_pct": 3.5,
+"chance_pct": 2.0,
+"days_with_hit_pct": 14,
+"ways": {
+"open to close": {
+"gross": -0.175,
+"net": -0.275,
+"net2": -0.375,
+"vs_alike": -0.041,
+"t": -1.3,
+"total": -88.5,
+"total_free": -75.4,
+"total2": -94.6,
+"drop": 89,
+"win": 42,
+"trades": 3789
+},
+"open to next open": {
+"gross": 0.08,
+"net": -0.16,
+"net2": -0.4,
+"vs_alike": 0.027,
+"t": -0.9,
+"total": -73.5,
+"total_free": 63.4,
+"total2": -95.7,
+"drop": 77,
+"win": 43,
+"trades": 3786
+},
+"close to close": {
+"gross": 0.147,
+"net": -0.093,
+"net2": -0.333,
+"vs_alike": 0.032,
+"t": 0.9,
+"total": -52.5,
+"total_free": 162.8,
+"total2": -91.5,
+"drop": 59,
+"win": 44,
+"trades": 3566
+},
+"close to open": {
+"gross": 0.316,
+"net": 0.076,
+"net2": -0.164,
+"vs_alike": 0.08,
+"t": 4.1,
+"total": 69.6,
+"total_free": 836.5,
+"total2": -69.4,
+"drop": 21,
+"win": 52,
+"trades": 3566
+},
+"hold 5 from open": {
+"gross": -0.062,
+"net": -0.302,
+"net2": -0.542,
+"vs_alike": -0.115,
+"t": -2.0,
+"total": -38.0,
+"total_free": -10.8,
+"total2": -56.8,
+"drop": 45,
+"win": 44,
+"trades": 3775
+},
+"hold 5 from close": {
+"gross": 0.161,
+"net": -0.079,
+"net2": -0.319,
+"vs_alike": -0.077,
+"t": -1.8,
+"total": -13.1,
+"total_free": 24.8,
+"total2": -39.5,
+"drop": 36,
+"win": 46,
+"trades": 3770
+}
+}
+}
+},
+"Model: chance of top 10": {
+"2018-22": {
+"hits_pct": 19.6,
+"bottom10_pct": 19.9,
+"chance_pct": 4.2,
+"days_with_hit_pct": 66,
+"ways": {
+"open to close": {
+"gross": -0.114,
+"net": -0.214,
+"net2": -0.314,
+"vs_alike": 0.093,
+"t": 1.7,
+"total": -95.7,
+"total_free": -85.4,
+"total2": -98.8,
+"drop": 96,
+"win": 45,
+"trades": 6155
+},
+"open to next open": {
+"gross": 0.164,
+"net": -0.076,
+"net2": -0.316,
+"vs_alike": 0.149,
+"t": 2.3,
+"total": -81.9,
+"total_free": 248.2,
+"total2": -99.1,
+"drop": 94,
+"win": 46,
+"trades": 6150
+},
+"close to close": {
+"gross": 0.086,
+"net": -0.154,
+"net2": -0.394,
+"vs_alike": 0.11,
+"t": 1.7,
+"total": -92.0,
+"total_free": 54.7,
+"total2": -99.6,
+"drop": 97,
+"win": 45,
+"trades": 6155
+},
+"close to open": {
+"gross": 0.179,
+"net": -0.061,
+"net2": -0.301,
+"vs_alike": -0.009,
+"t": -0.1,
+"total": -60.0,
+"total_free": 667.8,
+"total2": -97.9,
+"drop": 88,
+"win": 55,
+"trades": 6155
+},
+"hold 5 from open": {
+"gross": -0.546,
+"net": -0.786,
+"net2": -1.026,
+"vs_alike": -0.346,
+"t": -2.0,
+"total": -86.9,
+"total_free": -76.3,
+"total2": -92.7,
+"drop": 88,
+"win": 43,
+"trades": 6135
+},
+"hold 5 from close": {
+"gross": -0.505,
+"net": -0.745,
+"net2": -0.985,
+"vs_alike": -0.518,
+"t": -3.2,
+"total": -85.5,
+"total_free": -73.8,
+"total2": -91.9,
+"drop": 88,
+"win": 44,
+"trades": 6130
+}
+}
+},
+"2023-26": {
+"hits_pct": 13.5,
+"bottom10_pct": 14.0,
+"chance_pct": 2.0,
+"days_with_hit_pct": 50,
+"ways": {
+"open to close": {
+"gross": -0.186,
+"net": -0.286,
+"net2": -0.386,
+"vs_alike": 0.01,
+"t": 0.5,
+"total": -95.7,
+"total_free": -88.5,
+"total2": -98.4,
+"drop": 96,
+"win": 44,
+"trades": 4905
+},
+"open to next open": {
+"gross": 0.178,
+"net": -0.062,
+"net2": -0.302,
+"vs_alike": 0.092,
+"t": 1.7,
+"total": -66.6,
+"total_free": 251.6,
+"total2": -96.8,
+"drop": 79,
+"win": 45,
+"trades": 4900
+},
+"close to close": {
+"gross": 0.073,
+"net": -0.167,
+"net2": -0.407,
+"vs_alike": 0.024,
+"t": 1.0,
+"total": -86.5,
+"total_free": 42.7,
+"total2": -98.7,
+"drop": 91,
+"win": 45,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.324,
+"net": 0.084,
+"net2": -0.156,
+"vs_alike": 0.076,
+"t": 2.1,
+"total": 110.5,
+"total_free": 2107.0,
+"total2": -80.0,
+"drop": 42,
+"win": 54,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": -0.23,
+"net": -0.47,
+"net2": -0.71,
+"vs_alike": -0.342,
+"t": -2.0,
+"total": -62.6,
+"total_free": -40.2,
+"total2": -76.6,
+"drop": 63,
+"win": 44,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": -0.014,
+"net": -0.254,
+"net2": -0.494,
+"vs_alike": -0.408,
+"t": -2.4,
+"total": -42.8,
+"total_free": -8.5,
+"total2": -64.2,
+"drop": 49,
+"win": 44,
+"trades": 4880
+}
+}
+}
+},
+"Model: chance of top 10 minus bottom 10": {
+"2018-22": {
+"hits_pct": 13.8,
+"bottom10_pct": 8.4,
+"chance_pct": 4.2,
+"days_with_hit_pct": 52,
+"ways": {
+"open to close": {
+"gross": -0.015,
+"net": -0.115,
+"net2": -0.215,
+"vs_alike": 0.156,
+"t": 4.1,
+"total": -82.3,
+"total_free": -39.2,
+"total2": -94.8,
+"drop": 85,
+"win": 45,
+"trades": 6155
+},
+"open to next open": {
+"gross": 0.323,
+"net": 0.083,
+"net2": -0.157,
+"vs_alike": 0.283,
+"t": 6.1,
+"total": 74.9,
+"total_free": 3235.8,
+"total2": -90.9,
+"drop": 69,
+"win": 47,
+"trades": 6150
+},
+"close to close": {
+"gross": 0.317,
+"net": 0.077,
+"net2": -0.163,
+"vs_alike": 0.296,
+"t": 7.2,
+"total": 76.9,
+"total_free": 3281.0,
+"total2": -90.8,
+"drop": 72,
+"win": 46,
+"trades": 6155
+},
+"close to open": {
+"gross": 0.287,
+"net": 0.047,
+"net2": -0.193,
+"vs_alike": 0.094,
+"t": 5.9,
+"total": 61.3,
+"total_free": 2982.5,
+"total2": -91.6,
+"drop": 57,
+"win": 56,
+"trades": 6155
+},
+"hold 5 from open": {
+"gross": 0.061,
+"net": -0.179,
+"net2": -0.419,
+"vs_alike": 0.165,
+"t": 1.3,
+"total": -40.0,
+"total_free": 8.1,
+"total2": -66.7,
+"drop": 67,
+"win": 45,
+"trades": 6135
+},
+"hold 5 from close": {
+"gross": 0.075,
+"net": -0.165,
+"net2": -0.405,
+"vs_alike": -0.018,
+"t": -0.1,
+"total": -38.2,
+"total_free": 11.4,
+"total2": -65.7,
+"drop": 72,
+"win": 45,
+"trades": 6130
+}
+}
+},
+"2023-26": {
+"hits_pct": 9.6,
+"bottom10_pct": 5.6,
+"chance_pct": 2.0,
+"days_with_hit_pct": 38,
+"ways": {
+"open to close": {
+"gross": -0.055,
+"net": -0.155,
+"net2": -0.255,
+"vs_alike": 0.128,
+"t": 2.1,
+"total": -82.9,
+"total_free": -54.3,
+"total2": -93.6,
+"drop": 86,
+"win": 45,
+"trades": 4905
+},
+"open to next open": {
+"gross": 0.401,
+"net": 0.161,
+"net2": -0.079,
+"vs_alike": 0.311,
+"t": 3.6,
+"total": 231.2,
+"total_free": 3363.4,
+"total2": -68.5,
+"drop": 47,
+"win": 48,
+"trades": 4900
+},
+"close to close": {
+"gross": 0.326,
+"net": 0.086,
+"net2": -0.154,
+"vs_alike": 0.266,
+"t": 5.3,
+"total": 81.3,
+"total_free": 1802.9,
+"total2": -82.8,
+"drop": 65,
+"win": 47,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.419,
+"net": 0.179,
+"net2": -0.061,
+"vs_alike": 0.177,
+"t": 11.7,
+"total": 449.4,
+"total_free": 5646.7,
+"total2": -47.8,
+"drop": 24,
+"win": 58,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": 0.228,
+"net": -0.012,
+"net2": -0.252,
+"vs_alike": 0.096,
+"t": 0.6,
+"total": -7.1,
+"total_free": 48.5,
+"total2": -41.9,
+"drop": 44,
+"win": 46,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": 0.298,
+"net": 0.058,
+"net2": -0.182,
+"vs_alike": -0.1,
+"t": -0.8,
+"total": 6.8,
+"total_free": 70.5,
+"total2": -33.2,
+"drop": 34,
+"win": 46,
+"trades": 4880
+}
+}
+}
+},
+"Model: best open to close": {
+"2018-22": {
+"hits_pct": 10.9,
+"bottom10_pct": 9.4,
+"chance_pct": 4.2,
+"days_with_hit_pct": 42,
+"ways": {
+"open to close": {
+"gross": 0.364,
+"net": 0.264,
+"net2": 0.164,
+"vs_alike": 0.512,
+"t": 11.7,
+"total": 1781.8,
+"total_free": 6323.8,
+"total2": 450.6,
+"drop": 31,
+"win": 49,
+"trades": 6155
+},
+"open to next open": {
+"gross": 0.541,
+"net": 0.301,
+"net2": 0.061,
+"vs_alike": 0.486,
+"t": 9.1,
+"total": 2483.4,
+"total_free": 48853.3,
+"total2": 35.4,
+"drop": 44,
+"win": 49,
+"trades": 6150
+},
+"close to close": {
+"gross": 0.226,
+"net": -0.014,
+"net2": -0.254,
+"vs_alike": 0.196,
+"t": 4.6,
+"total": -41.0,
+"total_free": 1030.2,
+"total2": -96.9,
+"drop": 80,
+"win": 47,
+"trades": 6155
+},
+"close to open": {
+"gross": -0.123,
+"net": -0.363,
+"net2": -0.603,
+"vs_alike": -0.302,
+"t": -8.1,
+"total": -99.0,
+"total_free": -80.0,
+"total2": -99.9,
+"drop": 99,
+"win": 45,
+"trades": 6155
+},
+"hold 5 from open": {
+"gross": 0.625,
+"net": 0.385,
+"net2": 0.145,
+"vs_alike": 0.673,
+"t": 6.6,
+"total": 141.6,
+"total_free": 335.2,
+"total2": 34.1,
+"drop": 44,
+"win": 50,
+"trades": 6135
+},
+"hold 5 from close": {
+"gross": 0.295,
+"net": 0.055,
+"net2": -0.185,
+"vs_alike": 0.16,
+"t": 1.5,
+"total": 7.4,
+"total_free": 93.4,
+"total2": -40.4,
+"drop": 57,
+"win": 48,
+"trades": 6130
+}
+}
+},
+"2023-26": {
+"hits_pct": 6.1,
+"bottom10_pct": 9.8,
+"chance_pct": 2.0,
+"days_with_hit_pct": 25,
+"ways": {
+"open to close": {
+"gross": 0.304,
+"net": 0.204,
+"net2": 0.104,
+"vs_alike": 0.458,
+"t": 7.8,
+"total": 489.8,
+"total_free": 1469.7,
+"total2": 121.4,
+"drop": 26,
+"win": 48,
+"trades": 4905
+},
+"open to next open": {
+"gross": 0.546,
+"net": 0.306,
+"net2": 0.066,
+"vs_alike": 0.448,
+"t": 6.6,
+"total": 1320.6,
+"total_free": 14701.9,
+"total2": 35.6,
+"drop": 25,
+"win": 49,
+"trades": 4900
+},
+"close to close": {
+"gross": -0.044,
+"net": -0.284,
+"net2": -0.524,
+"vs_alike": -0.101,
+"t": -1.6,
+"total": -95.3,
+"total_free": -50.6,
+"total2": -99.6,
+"drop": 95,
+"win": 45,
+"trades": 4905
+},
+"close to open": {
+"gross": -0.321,
+"net": -0.561,
+"net2": -0.801,
+"vs_alike": -0.541,
+"t": -7.5,
+"total": -99.6,
+"total_free": -96.2,
+"total2": -100.0,
+"drop": 100,
+"win": 43,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": 0.756,
+"net": 0.516,
+"net2": 0.276,
+"vs_alike": 0.604,
+"t": 5.4,
+"total": 162.3,
+"total_free": 319.0,
+"total2": 64.2,
+"drop": 23,
+"win": 49,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": 0.548,
+"net": 0.308,
+"net2": 0.068,
+"vs_alike": 0.166,
+"t": 1.4,
+"total": 74.5,
+"total_free": 178.7,
+"total2": 9.3,
+"drop": 24,
+"win": 48,
+"trades": 4880
+}
+}
+}
+},
+"Model: best close to close": {
+"2018-22": {
+"hits_pct": 13.8,
+"bottom10_pct": 8.7,
+"chance_pct": 4.2,
+"days_with_hit_pct": 52,
+"ways": {
+"open to close": {
+"gross": 0.238,
+"net": 0.138,
+"net2": 0.038,
+"vs_alike": 0.399,
+"t": 9.1,
+"total": 282.6,
+"total_free": 1208.2,
+"total2": 11.8,
+"drop": 46,
+"win": 48,
+"trades": 6155
+},
+"open to next open": {
+"gross": 0.519,
+"net": 0.279,
+"net2": 0.039,
+"vs_alike": 0.471,
+"t": 9.1,
+"total": 1791.1,
+"total_free": 35766.0,
+"total2": -1.0,
+"drop": 54,
+"win": 49,
+"trades": 6150
+},
+"close to close": {
+"gross": 0.53,
+"net": 0.29,
+"net2": 0.05,
+"vs_alike": 0.512,
+"t": 10.9,
+"total": 2238.0,
+"total_free": 44315.5,
+"total2": 22.2,
+"drop": 46,
+"win": 50,
+"trades": 6155
+},
+"close to open": {
+"gross": 0.309,
+"net": 0.069,
+"net2": -0.171,
+"vs_alike": 0.126,
+"t": 7.4,
+"total": 114.7,
+"total_free": 3999.4,
+"total2": -88.8,
+"drop": 61,
+"win": 57,
+"trades": 6155
+},
+"hold 5 from open": {
+"gross": 0.262,
+"net": 0.022,
+"net2": -0.218,
+"vs_alike": 0.361,
+"t": 3.4,
+"total": -2.0,
+"total_free": 76.6,
+"total2": -45.6,
+"drop": 63,
+"win": 47,
+"trades": 6135
+},
+"hold 5 from close": {
+"gross": 0.073,
+"net": -0.167,
+"net2": -0.407,
+"vs_alike": -0.016,
+"t": -0.1,
+"total": -38.4,
+"total_free": 11.0,
+"total2": -65.8,
+"drop": 71,
+"win": 46,
+"trades": 6130
+}
+}
+},
+"2023-26": {
+"hits_pct": 8.4,
+"bottom10_pct": 6.3,
+"chance_pct": 2.0,
+"days_with_hit_pct": 34,
+"ways": {
+"open to close": {
+"gross": 0.011,
+"net": -0.089,
+"net2": -0.189,
+"vs_alike": 0.184,
+"t": 3.7,
+"total": -67.9,
+"total_free": -14.4,
+"total2": -88.0,
+"drop": 85,
+"win": 45,
+"trades": 4905
+},
+"open to next open": {
+"gross": 0.42,
+"net": 0.18,
+"net2": -0.06,
+"vs_alike": 0.32,
+"t": 5.4,
+"total": 307.8,
+"total_free": 4161.6,
+"total2": -61.2,
+"drop": 60,
+"win": 48,
+"trades": 4900
+},
+"close to close": {
+"gross": 0.439,
+"net": 0.199,
+"net2": -0.041,
+"vs_alike": 0.374,
+"t": 6.8,
+"total": 421.8,
+"total_free": 5362.4,
+"total2": -50.4,
+"drop": 55,
+"win": 48,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.461,
+"net": 0.221,
+"net2": -0.019,
+"vs_alike": 0.218,
+"t": 9.4,
+"total": 727.7,
+"total_free": 8549.7,
+"total2": -21.2,
+"drop": 24,
+"win": 59,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": 0.457,
+"net": 0.217,
+"net2": -0.023,
+"vs_alike": 0.311,
+"t": 2.6,
+"total": 45.6,
+"total_free": 132.7,
+"total2": -8.9,
+"drop": 31,
+"win": 48,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": 0.612,
+"net": 0.372,
+"net2": 0.132,
+"vs_alike": 0.207,
+"t": 1.4,
+"total": 97.2,
+"total_free": 215.0,
+"total2": 23.5,
+"drop": 27,
+"win": 48,
+"trades": 4880
+}
+}
+}
+},
+"Model: best 5 sessions": {
+"2018-22": {
+"hits_pct": 7.5,
+"bottom10_pct": 6.8,
+"chance_pct": 4.2,
+"days_with_hit_pct": 31,
+"ways": {
+"open to close": {
+"gross": 0.158,
+"net": 0.058,
+"net2": -0.042,
+"vs_alike": 0.307,
+"t": 7.6,
+"total": 57.8,
+"total_free": 439.8,
+"total2": -54.0,
+"drop": 56,
+"win": 46,
+"trades": 6155
+},
+"open to next open": {
+"gross": 0.336,
+"net": 0.096,
+"net2": -0.144,
+"vs_alike": 0.299,
+"t": 6.4,
+"total": 118.1,
+"total_free": 4057.6,
+"total2": -88.6,
+"drop": 77,
+"win": 47,
+"trades": 6150
+},
+"close to close": {
+"gross": 0.168,
+"net": -0.072,
+"net2": -0.312,
+"vs_alike": 0.15,
+"t": 3.7,
+"total": -69.6,
+"total_free": 484.3,
+"total2": -98.4,
+"drop": 84,
+"win": 45,
+"trades": 6155
+},
+"close to open": {
+"gross": 0.023,
+"net": -0.217,
+"net2": -0.457,
+"vs_alike": -0.144,
+"t": -5.9,
+"total": -93.6,
+"total_free": 23.7,
+"total2": -99.7,
+"drop": 94,
+"win": 46,
+"trades": 6155
+},
+"hold 5 from open": {
+"gross": 0.679,
+"net": 0.439,
+"net2": 0.199,
+"vs_alike": 0.68,
+"t": 6.0,
+"total": 176.0,
+"total_free": 397.1,
+"total2": 53.2,
+"drop": 44,
+"win": 51,
+"trades": 6135
+},
+"hold 5 from close": {
+"gross": 0.675,
+"net": 0.435,
+"net2": 0.195,
+"vs_alike": 0.47,
+"t": 4.0,
+"total": 172.6,
+"total_free": 390.7,
+"total2": 51.4,
+"drop": 46,
+"win": 51,
+"trades": 6130
+}
+}
+},
+"2023-26": {
+"hits_pct": 4.2,
+"bottom10_pct": 4.3,
+"chance_pct": 2.0,
+"days_with_hit_pct": 18,
+"ways": {
+"open to close": {
+"gross": 0.229,
+"net": 0.129,
+"net2": 0.029,
+"vs_alike": 0.372,
+"t": 7.1,
+"total": 193.2,
+"total_free": 681.0,
+"total2": 10.0,
+"drop": 36,
+"win": 47,
+"trades": 4905
+},
+"open to next open": {
+"gross": 0.457,
+"net": 0.217,
+"net2": -0.023,
+"vs_alike": 0.364,
+"t": 6.4,
+"total": 540.1,
+"total_free": 6580.8,
+"total2": -39.0,
+"drop": 33,
+"win": 49,
+"trades": 4900
+},
+"close to close": {
+"gross": 0.264,
+"net": 0.024,
+"net2": -0.216,
+"vs_alike": 0.205,
+"t": 2.7,
+"total": 3.3,
+"total_free": 985.4,
+"total2": -90.2,
+"drop": 56,
+"win": 47,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.048,
+"net": -0.192,
+"net2": -0.432,
+"vs_alike": -0.162,
+"t": -4.5,
+"total": -85.6,
+"total_free": 52.4,
+"total2": -98.6,
+"drop": 86,
+"win": 45,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": 0.78,
+"net": 0.54,
+"net2": 0.3,
+"vs_alike": 0.602,
+"t": 5.2,
+"total": 177.1,
+"total_free": 342.6,
+"total2": 73.4,
+"drop": 26,
+"win": 50,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": 0.682,
+"net": 0.442,
+"net2": 0.202,
+"vs_alike": 0.277,
+"t": 2.2,
+"total": 128.6,
+"total_free": 265.0,
+"total2": 43.1,
+"drop": 27,
+"win": 50,
+"trades": 4880
+}
+}
+}
+},
+"Model: best close to close, jumpy only": {
+"2018-22": {
+"hits_pct": 14.5,
+"bottom10_pct": 9.7,
+"chance_pct": 4.2,
+"days_with_hit_pct": 53,
+"ways": {
+"open to close": {
+"gross": 0.171,
+"net": 0.071,
+"net2": -0.029,
+"vs_alike": 0.399,
+"t": 9.1,
+"total": 65.6,
+"total_free": 466.6,
+"total2": -51.7,
+"drop": 47,
+"win": 47,
+"trades": 6155
+},
+"open to next open": {
+"gross": 0.456,
+"net": 0.216,
+"net2": -0.024,
+"vs_alike": 0.457,
+"t": 8.8,
+"total": 739.8,
+"total_free": 15859.2,
+"total2": -56.1,
+"drop": 70,
+"win": 49,
+"trades": 6150
+},
+"close to close": {
+"gross": 0.449,
+"net": 0.209,
+"net2": -0.031,
+"vs_alike": 0.492,
+"t": 10.8,
+"total": 736.4,
+"total_free": 15829.3,
+"total2": -56.4,
+"drop": 60,
+"win": 49,
+"trades": 6155
+},
+"close to open": {
+"gross": 0.292,
+"net": 0.052,
+"net2": -0.188,
+"vs_alike": 0.102,
+"t": 6.6,
+"total": 70.4,
+"total_free": 3155.9,
+"total2": -91.1,
+"drop": 59,
+"win": 56,
+"trades": 6155
+},
+"hold 5 from open": {
+"gross": 0.113,
+"net": -0.127,
+"net2": -0.367,
+"vs_alike": 0.362,
+"t": 3.7,
+"total": -32.4,
+"total_free": 21.8,
+"total2": -62.5,
+"drop": 66,
+"win": 47,
+"trades": 6135
+},
+"hold 5 from close": {
+"gross": -0.016,
+"net": -0.256,
+"net2": -0.496,
+"vs_alike": -0.001,
+"t": 0.1,
+"total": -50.8,
+"total_free": -11.4,
+"total2": -72.7,
+"drop": 71,
+"win": 46,
+"trades": 6130
+}
+}
+},
+"2023-26": {
+"hits_pct": 8.5,
+"bottom10_pct": 6.7,
+"chance_pct": 2.0,
+"days_with_hit_pct": 34,
+"ways": {
+"open to close": {
+"gross": 0.015,
+"net": -0.085,
+"net2": -0.185,
+"vs_alike": 0.224,
+"t": 4.1,
+"total": -66.9,
+"total_free": -11.7,
+"total2": -87.6,
+"drop": 85,
+"win": 46,
+"trades": 4905
+},
+"open to next open": {
+"gross": 0.444,
+"net": 0.204,
+"net2": -0.036,
+"vs_alike": 0.362,
+"t": 5.9,
+"total": 406.9,
+"total_free": 5194.5,
+"total2": -51.7,
+"drop": 59,
+"win": 48,
+"trades": 4900
+},
+"close to close": {
+"gross": 0.423,
+"net": 0.183,
+"net2": -0.057,
+"vs_alike": 0.387,
+"t": 6.5,
+"total": 350.6,
+"total_free": 4618.5,
+"total2": -57.2,
+"drop": 63,
+"win": 48,
+"trades": 4905
+},
+"close to open": {
+"gross": 0.435,
+"net": 0.195,
+"net2": -0.045,
+"vs_alike": 0.181,
+"t": 8.3,
+"total": 536.5,
+"total_free": 6556.0,
+"total2": -39.5,
+"drop": 26,
+"win": 58,
+"trades": 4905
+},
+"hold 5 from open": {
+"gross": 0.354,
+"net": 0.114,
+"net2": -0.126,
+"vs_alike": 0.263,
+"t": 2.5,
+"total": 18.8,
+"total_free": 89.8,
+"total2": -25.7,
+"drop": 38,
+"win": 47,
+"trades": 4885
+},
+"hold 5 from close": {
+"gross": 0.487,
+"net": 0.247,
+"net2": 0.007,
+"vs_alike": 0.1,
+"t": 1.1,
+"total": 54.2,
+"total_free": 146.2,
+"total2": -3.5,
+"drop": 31,
+"win": 47,
+"trades": 4880
+}
+}
+}
+}
+},
+"importance": {
+"top": {
+"rank_atr": 29375.0,
+"vol60": 21814.0,
+"atr": 10240.0,
+"rank_r1": 8731.0,
+"res_today": 6311.0,
+"vol20": 5304.0,
+"rank_r126": 5250.0,
+"range": 5059.0,
+"rank_r5": 4925.0,
+"where": 4644.0,
+"volx": 4514.0,
+"logturn": 4450.0
+},
+"bot": {
+"rank_atr": 33429.0,
+"range": 21575.0,
+"rank_r5": 14548.0,
+"res_today": 13967.0,
+"atr": 12095.0,
+"vol20": 10691.0,
+"vol60": 10102.0,
+"where": 8868.0,
+"rank_r1": 8248.0,
+"rank_r20": 7067.0,
+"rank_volx": 6158.0,
+"volx": 5472.0
+},
+"open to close": {
+"range": 3.0,
+"where": 3.0,
+"r1": 2.0,
+"r2": 2.0,
+"r3": 2.0,
+"r5": 2.0,
+"gap": 2.0,
+"logturn": 2.0,
+"vol60": 2.0,
+"mkt1": 2.0,
+"mkt20": 2.0,
+"breadth": 2.0
+},
+"close to close": {
+"where": 9.0,
+"r1": 2.0,
+"r2": 2.0,
+"range": 2.0,
+"vol60": 2.0,
+"mkt1": 2.0,
+"mkt20": 2.0,
+"breadth": 2.0,
+"rank_r1": 2.0,
+"rank_high52": 2.0,
+"r3": 1.0,
+"r5": 1.0
+},
+"hold 5 from open": {
+"vol60": 14.0,
+"mkt20": 12.0,
+"mktvol": 12.0,
+"rank_high52": 12.0,
+"price": 9.0,
+"rank_r1": 8.0,
+"r5": 7.0,
+"r252": 7.0,
+"high52": 7.0,
+"vol20": 7.0,
+"breadth": 7.0,
+"rank_r5": 7.0
+}
+}
+}

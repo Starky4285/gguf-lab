@@ -1,8 +1,17 @@
 {
  "shell": 2,
  "apk": "https://github.com/Starky4285/gguf-lab/releases/download/paper-trader-app/PaperTrader.apk",
- "app": "3.4.1",
+ "app": "3.5.0",
  "log": [
+  {
+   "v": "3.5.0",
+   "date": "2026-12-30",
+   "notes": [
+    "New paper bot Veronica: a model picks 5 stocks after each close, buys them at the next open and sells each after 5 sessions",
+    "See her on Bots, with the model's latest ranking and her rules",
+    "Her first picks come after the close of 30 Dec, and her first buys at the open of 31 Dec"
+   ]
+  },
   {
    "v": "3.4.1",
    "date": "2026-12-23",

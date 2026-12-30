@@ -1,0 +1,7243 @@
+{
+"last_day": "2026-12-28",
+"nifty": {
+"2018-22": {
+"ret": 71.9,
+"drop": 38.4,
+"years": {
+"2018": 3.2,
+"2019": 12.0,
+"2020": 14.9,
+"2021": 24.1,
+"2022": 4.3
+}
+},
+"2023-26": {
+"ret": 40.2,
+"drop": 15.8,
+"years": {
+"2023": 20.0,
+"2024": 8.8,
+"2025": 10.5,
+"2026": -2.8
+}
+}
+},
+"random": {
+"2018-22": {
+"middle": -29.6,
+"best_tenth": -19.5
+},
+"2023-26": {
+"middle": 21.1,
+"best_tenth": 46.9
+}
+},
+"accounts": {
+"2018-22": {
+"Base": {
+"ret": 151.8,
+"drop": 44.7,
+"trades": 5305,
+"win": 52.5,
+"avg": 0.55,
+"top1pct_share": 53,
+"lost": 2,
+"stuck_open": 19,
+"years": {
+"2018": 10.3,
+"2019": -5.7,
+"2020": 14.8,
+"2021": 94.4,
+"2022": 8.5
+},
+"months": [
+-2.15,
+4.86,
+-1.31,
+8.92,
+-6.07,
+0.2,
+2.05,
+4.01,
+-15.34,
+7.76,
+8.62,
+1.01,
+-4.29,
+1.31,
+2.96,
+1.47,
+-1.28,
+0.54,
+-2.86,
+-1.68,
+-7.67,
+6.37,
+-1.47,
+1.49,
+3.63,
+-2.32,
+-34.89,
+14.21,
+-0.86,
+10.01,
+5.66,
+5.19,
+11.91,
+0.16,
+4.46,
+7.45,
+-0.46,
+8.99,
+3.21,
+5.19,
+10.14,
+3.23,
+5.13,
+6.9,
+7.36,
+1.67,
+3.74,
+14.06,
+1.73,
+-7.81,
+6.6,
+1.73,
+-2.58,
+-5.06,
+1.76,
+6.03,
+0.52,
+1.51,
+5.97,
+-1.17
+]
+},
+"Double charges": {
+"ret": 54.9,
+"drop": 52.3,
+"trades": 5179,
+"win": 50.9,
+"avg": 0.3,
+"top1pct_share": 96,
+"lost": 2,
+"stuck_open": 19,
+"years": {
+"2018": 0.0,
+"2019": -15.2,
+"2020": 6.7,
+"2021": 73.3,
+"2022": -1.2
+},
+"months": [
+-2.88,
+4.08,
+-2.03,
+8.23,
+-6.99,
+-0.37,
+1.02,
+2.57,
+-15.76,
+7.1,
+7.44,
+0.25,
+-5.11,
+0.66,
+2.37,
+0.69,
+-1.99,
+-0.58,
+-3.84,
+-3.12,
+-7.98,
+4.42,
+-1.91,
+0.69,
+1.87,
+-1.66,
+-34.27,
+13.06,
+-1.45,
+8.95,
+4.51,
+5.11,
+9.79,
+-0.35,
+3.78,
+7.01,
+-0.62,
+8.72,
+2.29,
+4.06,
+8.55,
+2.46,
+4.57,
+4.51,
+6.52,
+0.82,
+2.5,
+12.63,
+1.06,
+-8.55,
+5.57,
+1.06,
+-3.08,
+-5.81,
+0.91,
+4.94,
+-0.59,
+0.85,
+5.24,
+-1.78
+]
+},
+"Buys at the day's close": {
+"ret": 45.8,
+"drop": 44.5,
+"trades": 5114,
+"win": 51.8,
+"avg": 0.3,
+"top1pct_share": 80,
+"lost": 2,
+"stuck_open": 19,
+"years": {
+"2018": -0.3,
+"2019": -6.2,
+"2020": 6.1,
+"2021": 45.8,
+"2022": 0.8
+},
+"months": [
+-1.82,
+1.16,
+-2.1,
+6.79,
+-4.12,
+0.06,
+0.98,
+1.87,
+-12.88,
+4.8,
+5.72,
+0.79,
+-2.67,
+1.19,
+2.29,
+1.4,
+0.22,
+0.48,
+-3.3,
+-1.82,
+-5.81,
+4.08,
+-2.28,
+0.28,
+1.96,
+-1.23,
+-33.76,
+13.91,
+-0.72,
+8.51,
+3.75,
+5.0,
+7.04,
+0.37,
+3.37,
+7.11,
+0.8,
+6.43,
+3.77,
+2.5,
+6.35,
+2.91,
+1.63,
+1.26,
+6.72,
+0.11,
+-0.81,
+7.05,
+1.17,
+-7.91,
+5.74,
+1.48,
+-3.49,
+-5.46,
+1.5,
+3.96,
+-1.57,
+2.92,
+3.86,
+-0.51
+]
+},
+"Seed 7": {
+"ret": 81.7,
+"drop": 47.6,
+"trades": 5306,
+"win": 52.1,
+"avg": 0.38,
+"top1pct_share": 71,
+"lost": 2,
+"stuck_open": 20,
+"years": {
+"2018": 1.8,
+"2019": -8.8,
+"2020": 15.6,
+"2021": 77.6,
+"2022": -4.6
+},
+"months": [
+-3.29,
+3.13,
+-0.92,
+8.26,
+-5.94,
+-0.48,
+2.31,
+5.65,
+-16.52,
+4.68,
+6.54,
+0.96,
+-5.66,
+0.81,
+1.49,
+0.8,
+0.7,
+-1.72,
+-2.87,
+-0.64,
+-8.08,
+6.01,
+-0.5,
+1.2,
+3.79,
+-1.21,
+-34.85,
+14.02,
+0.43,
+8.29,
+4.69,
+4.83,
+10.56,
+0.43,
+6.4,
+7.57,
+-1.13,
+9.87,
+2.05,
+8.0,
+8.39,
+1.3,
+4.36,
+6.5,
+6.32,
+3.49,
+-0.74,
+11.28,
+-0.48,
+-10.65,
+6.18,
+1.99,
+-7.2,
+-5.33,
+2.55,
+4.33,
+1.18,
+2.49,
+2.5,
+-0.8
+]
+},
+"Seed 8": {
+"ret": 136.2,
+"drop": 42.6,
+"trades": 5321,
+"win": 51.6,
+"avg": 0.51,
+"top1pct_share": 60,
+"lost": 0,
+"stuck_open": 20,
+"years": {
+"2018": -1.0,
+"2019": -0.2,
+"2020": 26.2,
+"2021": 77.7,
+"2022": 6.5
+},
+"months": [
+-1.58,
+1.22,
+-2.96,
+5.91,
+-4.81,
+-1.15,
+3.27,
+2.05,
+-14.85,
+5.19,
+7.84,
+0.98,
+-3.76,
+1.52,
+7.46,
+2.01,
+0.11,
+0.01,
+-2.8,
+-2.87,
+-6.08,
+7.38,
+-3.15,
+0.94,
+5.84,
+-3.35,
+-31.61,
+15.69,
+-2.3,
+11.55,
+6.08,
+6.65,
+10.66,
+0.33,
+5.13,
+8.38,
+-1.24,
+8.4,
+3.26,
+5.88,
+9.56,
+3.05,
+7.01,
+5.26,
+4.57,
+1.38,
+1.89,
+10.53,
+-0.02,
+-7.17,
+5.14,
+-0.39,
+-4.32,
+-5.88,
+5.41,
+7.52,
+0.75,
+0.89,
+6.78,
+-1.1
+]
+},
+"Seed 9": {
+"ret": 116.5,
+"drop": 44.7,
+"trades": 5332,
+"win": 52.0,
+"avg": 0.48,
+"top1pct_share": 60,
+"lost": 1,
+"stuck_open": 21,
+"years": {
+"2018": 4.6,
+"2019": -2.2,
+"2020": 12.7,
+"2021": 82.4,
+"2022": 3.0
+},
+"months": [
+-2.65,
+3.02,
+-4.13,
+9.56,
+-3.33,
+-2.06,
+2.64,
+2.53,
+-15.83,
+7.2,
+8.54,
+1.72,
+-4.87,
+-1.29,
+7.89,
+2.66,
+-1.01,
+1.51,
+-4.04,
+-2.16,
+-6.3,
+6.78,
+-1.19,
+0.82,
+4.08,
+-2.38,
+-34.91,
+14.42,
+-2.23,
+8.45,
+6.18,
+5.39,
+8.81,
+0.0,
+6.48,
+8.3,
+-2.03,
+11.1,
+1.89,
+7.95,
+8.58,
+1.23,
+2.36,
+6.16,
+7.47,
+1.77,
+5.09,
+10.99,
+2.41,
+-9.47,
+4.59,
+1.54,
+-5.6,
+-4.69,
+3.58,
+5.62,
+-1.52,
+1.87,
+6.83,
+-0.82
+]
+},
+"3 buys a day": {
+"ret": 223.0,
+"drop": 46.7,
+"trades": 3372,
+"win": 52.6,
+"avg": 0.65,
+"top1pct_share": 49,
+"lost": 1,
+"stuck_open": 12,
+"years": {
+"2018": 9.0,
+"2019": 2.6,
+"2020": 29.1,
+"2021": 116.5,
+"2022": 3.3
+},
+"months": [
+-1.01,
+7.3,
+-0.63,
+10.03,
+-8.02,
+-1.05,
+2.33,
+3.25,
+-16.41,
+7.24,
+7.44,
+1.36,
+-4.48,
+3.05,
+7.4,
+1.61,
+0.86,
+-0.24,
+-4.77,
+-0.75,
+-8.97,
+9.98,
+-2.57,
+2.97,
+3.37,
+-1.33,
+-38.37,
+19.82,
+0.54,
+9.93,
+7.71,
+8.73,
+13.99,
+-0.34,
+6.93,
+9.0,
+2.88,
+7.72,
+3.96,
+8.08,
+10.86,
+1.72,
+2.99,
+8.76,
+7.62,
+3.78,
+3.07,
+19.6,
+3.52,
+-8.87,
+3.14,
+2.24,
+-4.04,
+-4.94,
+-1.12,
+5.83,
+0.51,
+3.13,
+6.44,
+-1.39
+]
+},
+"2 buys a day": {
+"ret": 207.0,
+"drop": 51.5,
+"trades": 2300,
+"win": 53.2,
+"avg": 0.61,
+"top1pct_share": 50,
+"lost": 0,
+"stuck_open": 10,
+"years": {
+"2018": -1.4,
+"2019": 2.9,
+"2020": 15.6,
+"2021": 129.0,
+"2022": 14.2
+},
+"months": [
+1.4,
+5.4,
+-7.81,
+12.14,
+-7.48,
+0.91,
+3.23,
+5.61,
+-20.06,
+2.13,
+6.78,
+0.55,
+-7.12,
+5.4,
+9.16,
+2.71,
+0.41,
+0.76,
+-3.39,
+-0.17,
+-10.91,
+8.12,
+-2.96,
+2.83,
+4.15,
+-5.76,
+-41.14,
+18.36,
+-0.7,
+6.96,
+6.69,
+8.56,
+15.16,
+-0.56,
+9.02,
+10.1,
+2.89,
+8.71,
+1.4,
+11.85,
+9.66,
+0.38,
+0.8,
+8.43,
+9.03,
+4.04,
+6.82,
+23.83,
+3.51,
+-7.64,
+2.63,
+0.24,
+-3.99,
+-4.48,
+4.41,
+7.32,
+2.03,
+3.25,
+7.35,
+-0.05
+]
+},
+"10 buys a day": {
+"ret": 43.7,
+"drop": 40.7,
+"trades": 8228,
+"win": 51.1,
+"avg": 0.32,
+"top1pct_share": 88,
+"lost": 2,
+"stuck_open": 37,
+"years": {
+"2018": -0.6,
+"2019": -6.6,
+"2020": 5.0,
+"2021": 47.8,
+"2022": -0.4
+},
+"months": [
+-2.24,
+1.38,
+-2.18,
+5.94,
+-3.36,
+-0.6,
+1.17,
+1.78,
+-11.61,
+5.4,
+5.31,
+-0.25,
+-3.62,
+0.12,
+2.95,
+0.11,
+0.46,
+-0.47,
+-3.22,
+-2.77,
+-4.22,
+3.95,
+-0.65,
+0.95,
+1.86,
+-2.33,
+-28.08,
+9.79,
+0.53,
+6.22,
+4.07,
+4.45,
+4.98,
+0.93,
+3.56,
+4.98,
+-0.92,
+7.81,
+-0.06,
+4.07,
+5.55,
+3.03,
+2.1,
+4.02,
+4.86,
+0.14,
+1.16,
+8.44,
+1.04,
+-7.14,
+3.98,
+-0.41,
+-3.72,
+-5.02,
+2.53,
+3.57,
+-0.29,
+1.12,
+4.34,
+0.34
+]
+},
+"Hold 10": {
+"ret": 74.4,
+"drop": 35.5,
+"trades": 4080,
+"win": 53.4,
+"avg": 0.92,
+"top1pct_share": 49,
+"lost": 2,
+"stuck_open": 36,
+"years": {
+"2018": -0.3,
+"2019": -0.8,
+"2020": 9.5,
+"2021": 41.6,
+"2022": 13.8
+},
+"months": [
+-2.79,
+0.49,
+-4.34,
+5.8,
+-3.34,
+-0.29,
+1.82,
+1.66,
+-8.72,
+4.06,
+5.72,
+0.66,
+-3.77,
+-0.24,
+3.82,
+0.7,
+2.21,
+-0.52,
+-2.96,
+-3.02,
+-3.27,
+4.78,
+0.78,
+1.1,
+2.32,
+-1.4,
+-26.14,
+10.73,
+-0.62,
+6.27,
+3.91,
+5.72,
+5.55,
+0.75,
+3.8,
+3.58,
+-0.43,
+8.07,
+-1.04,
+2.92,
+5.53,
+2.16,
+2.7,
+1.91,
+3.76,
+-0.24,
+2.58,
+7.88,
+1.33,
+-7.17,
+5.48,
+1.48,
+-1.55,
+-2.58,
+4.6,
+5.44,
+1.17,
+1.57,
+3.73,
+0.23
+]
+},
+"Hold 3": {
+"ret": 243.2,
+"drop": 49.1,
+"trades": 5710,
+"win": 50.7,
+"avg": 0.39,
+"top1pct_share": 58,
+"lost": 1,
+"stuck_open": 15,
+"years": {
+"2018": 20.1,
+"2019": -17.9,
+"2020": 42.4,
+"2021": 124.9,
+"2022": 8.8
+},
+"months": [
+-0.67,
+4.87,
+-4.05,
+8.12,
+-6.36,
+-1.4,
+5.03,
+3.56,
+-14.1,
+15.28,
+10.11,
+1.48,
+-6.98,
+0.75,
+-0.26,
+0.41,
+-1.54,
+-2.92,
+-1.73,
+-3.45,
+-14.13,
+7.62,
+-0.48,
+4.83,
+4.59,
+-1.99,
+-32.59,
+15.62,
+-1.45,
+15.36,
+6.48,
+5.82,
+14.93,
+1.38,
+6.86,
+11.76,
+0.78,
+9.84,
+5.21,
+10.97,
+15.68,
+2.46,
+6.47,
+6.92,
+6.32,
+2.98,
+4.77,
+12.42,
+2.46,
+-5.93,
+2.76,
+2.06,
+-5.18,
+-6.47,
+5.87,
+6.38,
+1.16,
+0.32,
+8.07,
+-1.78
+]
+},
+"Turnover Rs 100 crore+": {
+"ret": 38.9,
+"drop": 46.7,
+"trades": 5004,
+"win": 51.5,
+"avg": 0.23,
+"top1pct_share": 111,
+"lost": 0,
+"stuck_open": 22,
+"years": {
+"2018": -4.2,
+"2019": -8.9,
+"2020": 17.1,
+"2021": 31.5,
+"2022": 3.3
+},
+"months": [
+2.67,
+1.31,
+-2.15,
+4.34,
+-2.21,
+-2.53,
+2.29,
+2.92,
+-13.52,
+2.27,
+1.61,
+0.05,
+-3.83,
+0.73,
+4.63,
+0.57,
+-0.93,
+-2.1,
+-5.09,
+-2.27,
+-5.49,
+5.42,
+-0.98,
+0.7,
+1.29,
+-2.58,
+-25.88,
+12.09,
+1.43,
+9.74,
+4.76,
+2.52,
+4.49,
+3.12,
+4.92,
+5.67,
+-2.92,
+6.87,
+-0.25,
+4.32,
+4.8,
+2.38,
+1.15,
+1.45,
+1.87,
+3.79,
+-2.18,
+6.98,
+-0.34,
+-5.89,
+7.34,
+-0.8,
+-2.46,
+-8.16,
+4.8,
+5.84,
+-1.46,
+1.86,
+5.47,
+-1.67
+]
+},
+"Buys only when NIFTY is above its 50-day average": {
+"ret": 81.0,
+"drop": 27.0,
+"trades": 3465,
+"win": 52.0,
+"avg": 0.5,
+"top1pct_share": 52,
+"lost": 2,
+"stuck_open": 0,
+"years": {
+"2018": -8.7,
+"2019": -8.3,
+"2020": 47.1,
+"2021": 48.7,
+"2022": -1.2
+},
+"months": [
+-2.15,
+-1.04,
+0.0,
+1.92,
+-6.16,
+-0.51,
+2.46,
+3.35,
+-5.81,
+0.0,
+0.05,
+-0.76,
+-4.26,
+2.05,
+3.24,
+1.49,
+-5.34,
+-0.0,
+-1.64,
+0.0,
+-9.38,
+6.01,
+-1.2,
+1.39,
+1.57,
+-0.9,
+0.0,
+0.0,
+1.34,
+7.57,
+6.07,
+5.96,
+7.04,
+-0.6,
+4.28,
+7.52,
+-0.43,
+7.36,
+1.33,
+-0.58,
+5.56,
+3.35,
+4.89,
+5.54,
+7.21,
+2.1,
+4.43,
+0.0,
+-1.65,
+-2.63,
+-0.18,
+2.78,
+-2.12,
+0.0,
+-2.06,
+5.68,
+-1.87,
+0.78,
+5.93,
+-5.21
+]
+},
+"6-month strongest, same trading": {
+"ret": -19.7,
+"drop": 51.2,
+"trades": 4417,
+"win": 46.9,
+"avg": -0.07,
+"top1pct_share": null,
+"lost": 0,
+"stuck_open": 25,
+"years": {
+"2018": -26.1,
+"2019": -10.1,
+"2020": 4.9,
+"2021": 27.5,
+"2022": -9.7
+},
+"months": [
+-3.85,
+-5.67,
+-5.6,
+6.49,
+-4.72,
+-3.83,
+2.18,
+2.27,
+-11.31,
+-3.61,
+0.14,
+-1.07,
+-4.35,
+-0.67,
+4.04,
+-3.11,
+-2.47,
+-2.26,
+-5.2,
+0.82,
+0.75,
+4.31,
+-1.89,
+-0.03,
+2.76,
+-5.51,
+-15.93,
+5.0,
+1.12,
+1.73,
+5.22,
+3.29,
+3.45,
+-2.67,
+6.82,
+1.8,
+-2.82,
+10.9,
+2.74,
+10.97,
+5.25,
+-1.24,
+-0.59,
+-1.59,
+2.97,
+-7.75,
+3.64,
+3.63,
+-0.3,
+-12.6,
+8.03,
+3.33,
+-12.28,
+-8.72,
+7.76,
+7.42,
+-4.21,
+0.47,
+4.12,
+0.0
+]
+}
+},
+"2023-26": {
+"Base": {
+"ret": 251.0,
+"drop": 22.1,
+"trades": 4541,
+"win": 53.0,
+"avg": 0.8,
+"top1pct_share": 32,
+"lost": 0,
+"stuck_open": 24,
+"years": {
+"2023": 58.4,
+"2024": 42.6,
+"2025": 8.0,
+"2026": 43.8
+},
+"months": [
+1.69,
+-7.05,
+8.04,
+5.44,
+3.12,
+2.89,
+6.62,
+10.85,
+3.34,
+-3.1,
+9.03,
+7.48,
+8.87,
+2.28,
+-1.04,
+10.32,
+2.86,
+7.96,
+3.37,
+1.44,
+3.38,
+-4.97,
+2.27,
+0.26,
+-9.43,
+-9.16,
+9.2,
+2.61,
+8.63,
+3.96,
+-1.22,
+-3.33,
+1.33,
+3.01,
+-1.23,
+5.39,
+-2.89,
+2.42,
+-10.73,
+25.29,
+5.81,
+10.62,
+2.56,
+10.45,
+0.09,
+-6.69,
+3.78,
+0.59
+]
+},
+"Double charges": {
+"ret": 127.8,
+"drop": 24.9,
+"trades": 4489,
+"win": 50.9,
+"avg": 0.56,
+"top1pct_share": 45,
+"lost": 0,
+"stuck_open": 23,
+"years": {
+"2023": 44.9,
+"2024": 26.4,
+"2025": -2.4,
+"2026": 27.4
+},
+"months": [
+1.05,
+-7.68,
+7.06,
+4.81,
+2.32,
+2.25,
+6.07,
+9.37,
+2.85,
+-3.67,
+8.07,
+6.51,
+7.67,
+1.12,
+-1.63,
+9.72,
+1.68,
+5.6,
+2.35,
+0.46,
+2.49,
+-5.76,
+1.52,
+-0.65,
+-10.03,
+-9.8,
+8.35,
+2.6,
+7.64,
+3.03,
+-1.9,
+-4.1,
+0.45,
+1.9,
+-2.16,
+3.6,
+-3.62,
+1.27,
+-11.69,
+23.76,
+4.72,
+9.23,
+1.5,
+9.22,
+-0.91,
+-7.35,
+2.96,
+-0.37
+]
+},
+"Buys at the day's close": {
+"ret": 129.0,
+"drop": 22.2,
+"trades": 4397,
+"win": 52.7,
+"avg": 0.54,
+"top1pct_share": 40,
+"lost": 0,
+"stuck_open": 22,
+"years": {
+"2023": 39.9,
+"2024": 27.5,
+"2025": 2.8,
+"2026": 25.0
+},
+"months": [
+1.47,
+-6.81,
+5.79,
+4.43,
+2.19,
+2.04,
+6.39,
+8.42,
+1.61,
+-2.73,
+6.79,
+5.45,
+9.05,
+0.18,
+1.79,
+8.02,
+0.3,
+5.7,
+2.77,
+3.03,
+2.39,
+-7.21,
+-0.67,
+0.18,
+-6.35,
+-8.47,
+7.83,
+1.52,
+5.62,
+2.13,
+-0.22,
+-4.11,
+1.94,
+1.74,
+-1.11,
+3.44,
+-1.9,
+1.71,
+-9.82,
+19.23,
+5.23,
+8.47,
+1.14,
+7.05,
+-0.86,
+-7.03,
+3.31,
+-0.97
+]
+},
+"Seed 7": {
+"ret": 267.5,
+"drop": 27.8,
+"trades": 4604,
+"win": 53.4,
+"avg": 0.81,
+"top1pct_share": 32,
+"lost": 0,
+"stuck_open": 25,
+"years": {
+"2023": 71.2,
+"2024": 41.4,
+"2025": 6.5,
+"2026": 42.6
+},
+"months": [
+0.98,
+-8.08,
+8.14,
+6.91,
+3.17,
+5.07,
+7.36,
+11.7,
+5.67,
+-1.66,
+9.43,
+7.88,
+8.88,
+2.87,
+-0.44,
+9.52,
+5.57,
+7.84,
+4.77,
+0.31,
+5.06,
+-7.09,
+1.61,
+-2.4,
+-9.88,
+-10.77,
+11.88,
+-0.36,
+6.2,
+3.5,
+-0.01,
+-2.32,
+1.94,
+3.26,
+-1.02,
+6.16,
+-3.25,
+3.8,
+-11.42,
+24.34,
+6.01,
+8.83,
+3.53,
+7.15,
+0.19,
+-5.68,
+7.52,
+-0.86
+]
+},
+"Seed 8": {
+"ret": 246.8,
+"drop": 26.7,
+"trades": 4482,
+"win": 52.5,
+"avg": 0.81,
+"top1pct_share": 32,
+"lost": 0,
+"stuck_open": 24,
+"years": {
+"2023": 51.1,
+"2024": 45.9,
+"2025": 8.6,
+"2026": 45.0
+},
+"months": [
+1.37,
+-8.59,
+8.23,
+4.61,
+3.82,
+3.47,
+4.33,
+9.41,
+2.97,
+0.36,
+7.01,
+6.22,
+9.91,
+3.55,
+-0.03,
+9.51,
+3.75,
+6.41,
+7.21,
+1.65,
+2.56,
+-5.09,
+1.33,
+-1.37,
+-11.07,
+-10.9,
+12.71,
+5.06,
+4.51,
+3.67,
+0.76,
+0.05,
+1.43,
+2.35,
+-1.24,
+3.32,
+-1.71,
+2.15,
+-11.55,
+27.13,
+5.98,
+11.03,
+2.63,
+9.49,
+1.62,
+-6.14,
+3.23,
+-1.39
+]
+},
+"Seed 9": {
+"ret": 246.5,
+"drop": 28.0,
+"trades": 4557,
+"win": 52.9,
+"avg": 0.79,
+"top1pct_share": 33,
+"lost": 0,
+"stuck_open": 24,
+"years": {
+"2023": 66.1,
+"2024": 32.9,
+"2025": 6.4,
+"2026": 47.6
+},
+"months": [
+-0.71,
+-7.96,
+7.1,
+6.03,
+2.3,
+6.42,
+8.77,
+12.62,
+4.33,
+-2.81,
+9.34,
+8.23,
+9.24,
+2.74,
+-1.12,
+8.88,
+4.14,
+5.12,
+3.95,
+0.7,
+1.5,
+-4.84,
+-0.63,
+0.01,
+-9.83,
+-13.23,
+10.94,
+5.95,
+8.78,
+3.43,
+-2.0,
+-1.23,
+2.28,
+2.97,
+-3.69,
+4.74,
+-1.28,
+3.14,
+-10.14,
+25.36,
+7.07,
+9.82,
+1.33,
+8.3,
+0.92,
+-3.93,
+4.81,
+-1.9
+]
+},
+"3 buys a day": {
+"ret": 284.7,
+"drop": 30.3,
+"trades": 2803,
+"win": 52.5,
+"avg": 0.82,
+"top1pct_share": 33,
+"lost": 0,
+"stuck_open": 15,
+"years": {
+"2023": 79.9,
+"2024": 38.8,
+"2025": 6.0,
+"2026": 45.4
+},
+"months": [
+1.69,
+-11.39,
+10.87,
+6.57,
+3.63,
+3.76,
+10.76,
+14.08,
+6.31,
+-0.39,
+8.81,
+7.96,
+11.41,
+1.92,
+0.75,
+13.01,
+4.13,
+2.89,
+3.52,
+1.1,
+-0.78,
+-4.29,
+1.29,
+-0.49,
+-13.88,
+-12.3,
+11.67,
+-0.91,
+7.48,
+5.59,
+1.82,
+-0.53,
+3.95,
+2.85,
+-2.05,
+5.33,
+-2.74,
+0.15,
+-12.07,
+22.83,
+8.52,
+11.4,
+2.49,
+14.12,
+1.37,
+-5.21,
+1.88,
+-0.13
+]
+},
+"2 buys a day": {
+"ret": 347.2,
+"drop": 33.1,
+"trades": 1881,
+"win": 53.4,
+"avg": 0.92,
+"top1pct_share": 29,
+"lost": 0,
+"stuck_open": 10,
+"years": {
+"2023": 90.6,
+"2024": 47.1,
+"2025": 13.5,
+"2026": 40.4
+},
+"months": [
+2.79,
+-14.68,
+12.42,
+7.39,
+1.91,
+6.64,
+12.66,
+17.62,
+7.46,
+-1.14,
+8.02,
+8.92,
+14.68,
+1.2,
+-1.93,
+15.63,
+7.14,
+6.46,
+6.54,
+2.16,
+-1.92,
+-5.35,
+-0.72,
+-2.3,
+-15.46,
+-9.33,
+13.67,
+0.01,
+9.85,
+7.77,
+2.24,
+-2.37,
+2.53,
+3.77,
+-2.21,
+5.99,
+-3.3,
+0.68,
+-13.73,
+24.02,
+8.69,
+13.15,
+2.2,
+18.96,
+-0.52,
+-7.05,
+-0.02,
+-2.47
+]
+},
+"10 buys a day": {
+"ret": 194.8,
+"drop": 18.5,
+"trades": 7927,
+"win": 53.5,
+"avg": 0.79,
+"top1pct_share": 32,
+"lost": 0,
+"stuck_open": 48,
+"years": {
+"2023": 37.2,
+"2024": 38.6,
+"2025": 11.0,
+"2026": 39.7
+},
+"months": [
+-0.11,
+-4.45,
+4.33,
+2.94,
+2.78,
+3.52,
+4.6,
+6.4,
+2.6,
+-0.99,
+5.35,
+5.63,
+6.43,
+3.35,
+-0.93,
+6.08,
+4.45,
+8.75,
+5.07,
+2.09,
+2.62,
+-4.01,
+1.17,
+-1.27,
+-5.63,
+-8.58,
+8.74,
+2.72,
+5.26,
+2.36,
+-0.44,
+0.44,
+1.34,
+4.26,
+-2.55,
+3.83,
+-0.89,
+4.16,
+-10.24,
+22.7,
+2.92,
+9.18,
+0.95,
+7.47,
+-1.15,
+-4.45,
+7.24,
+-0.49
+]
+},
+"Hold 10": {
+"ret": 135.0,
+"drop": 23.7,
+"trades": 3901,
+"win": 53.0,
+"avg": 1.31,
+"top1pct_share": 25,
+"lost": 1,
+"stuck_open": 48,
+"years": {
+"2023": 40.5,
+"2024": 29.0,
+"2025": 0.5,
+"2026": 29.0
+},
+"months": [
+0.19,
+-4.75,
+2.84,
+4.76,
+2.87,
+4.34,
+5.62,
+7.17,
+2.21,
+-1.42,
+6.41,
+4.89,
+8.48,
+0.9,
+-1.19,
+6.99,
+3.1,
+6.74,
+4.3,
+0.75,
+2.9,
+-3.76,
+-1.62,
+-1.02,
+-7.41,
+-10.64,
+6.02,
+1.71,
+5.34,
+3.3,
+-0.63,
+-0.61,
+1.14,
+2.45,
+-1.78,
+3.01,
+-2.23,
+2.8,
+-9.39,
+20.95,
+4.41,
+8.04,
+0.33,
+6.59,
+-1.48,
+-5.95,
+4.07,
+0.65
+]
+},
+"Hold 3": {
+"ret": 272.8,
+"drop": 31.1,
+"trades": 4704,
+"win": 51.7,
+"avg": 0.49,
+"top1pct_share": 41,
+"lost": 0,
+"stuck_open": 15,
+"years": {
+"2023": 70.4,
+"2024": 48.1,
+"2025": -5.2,
+"2026": 55.8
+},
+"months": [
+1.28,
+-11.95,
+5.87,
+6.53,
+2.62,
+2.61,
+10.26,
+19.35,
+7.18,
+-2.34,
+8.94,
+7.22,
+3.73,
+6.71,
+1.1,
+13.28,
+6.7,
+8.5,
+4.24,
+1.43,
+1.35,
+-6.63,
+0.59,
+0.24,
+-12.72,
+-12.87,
+10.78,
+1.01,
+6.13,
+6.16,
+-1.91,
+-1.99,
+-1.23,
+0.42,
+0.8,
+2.9,
+-1.27,
+1.44,
+-11.34,
+24.33,
+5.74,
+14.35,
+4.19,
+12.82,
+3.0,
+-7.72,
+5.2,
+-0.71
+]
+},
+"Turnover Rs 100 crore+": {
+"ret": 153.2,
+"drop": 15.7,
+"trades": 4212,
+"win": 52.5,
+"avg": 0.65,
+"top1pct_share": 35,
+"lost": 0,
+"stuck_open": 23,
+"years": {
+"2023": 29.0,
+"2024": 35.8,
+"2025": 11.5,
+"2026": 29.6
+},
+"months": [
+-1.91,
+-5.37,
+1.91,
+3.25,
+2.51,
+2.98,
+1.05,
+3.32,
+4.15,
+-0.13,
+7.47,
+7.16,
+4.54,
+3.01,
+1.74,
+5.03,
+2.97,
+6.08,
+6.99,
+0.75,
+1.27,
+-2.99,
+0.58,
+1.45,
+-7.54,
+-6.52,
+10.09,
+4.68,
+2.57,
+2.28,
+-2.33,
+2.72,
+2.98,
+0.05,
+-1.41,
+4.69,
+0.42,
+4.63,
+-9.87,
+22.23,
+0.36,
+9.1,
+0.84,
+6.64,
+-1.79,
+-4.03,
+2.83,
+-1.84
+]
+},
+"Buys only when NIFTY is above its 50-day average": {
+"ret": 91.1,
+"drop": 14.1,
+"trades": 2705,
+"win": 52.6,
+"avg": 0.7,
+"top1pct_share": 33,
+"lost": 0,
+"stuck_open": 23,
+"years": {
+"2023": 38.3,
+"2024": 22.6,
+"2025": 3.3,
+"2026": 9.1
+},
+"months": [
+0.0,
+0.0,
+0.0,
+3.57,
+3.26,
+2.87,
+6.77,
+8.68,
+2.87,
+-4.13,
+2.21,
+7.45,
+8.76,
+1.78,
+-2.77,
+8.25,
+-1.04,
+3.66,
+3.16,
+1.61,
+2.56,
+-4.24,
+0.0,
+-0.35,
+-1.19,
+0.0,
+-0.52,
+-5.05,
+8.45,
+3.91,
+-0.29,
+-1.75,
+-2.97,
+0.25,
+-1.29,
+4.45,
+-1.66,
+-2.03,
+0.0,
+0.59,
+-0.1,
+2.79,
+2.1,
+7.68,
+-0.37,
+0.0,
+-0.55,
+0.63
+]
+},
+"6-month strongest, same trading": {
+"ret": 48.4,
+"drop": 33.1,
+"trades": 4031,
+"win": 48.7,
+"avg": 0.36,
+"top1pct_share": 98,
+"lost": 0,
+"stuck_open": 23,
+"years": {
+"2023": 46.9,
+"2024": 9.9,
+"2025": -14.4,
+"2026": 7.3
+},
+"months": [
+-6.67,
+-9.66,
+1.43,
+7.47,
+1.35,
+8.96,
+12.52,
+7.34,
+1.19,
+2.02,
+9.22,
+6.28,
+15.87,
+-3.83,
+-10.08,
+6.99,
+0.78,
+1.89,
+-0.21,
+-1.18,
+5.28,
+-4.45,
+0.04,
+0.59,
+-13.15,
+-11.53,
+5.98,
+1.54,
+3.68,
+2.18,
+-1.53,
+-3.13,
+4.14,
+-0.44,
+-4.65,
+3.68,
+-5.8,
+0.95,
+-9.6,
+16.05,
+6.14,
+1.39,
+-6.47,
+12.17,
+6.25,
+-9.68,
+1.38,
+-2.04
+]
+}
+}
+},
+"checks": {
+"2018-22": {
+"beats NIFTY": true,
+"double charges": false,
+"buys at close": false,
+"beats 9 in 10 random": true,
+"without best year": false
+},
+"2023-26": {
+"beats NIFTY": true,
+"double charges": true,
+"buys at close": true,
+"beats 9 in 10 random": true,
+"without best year": true
+}
+},
+"passed": false,
+"picks_since_2024": {
+"2024-01-02": [
+"KALYANKJIL",
+"KESORAMIND",
+"CHENNPETRO",
+"NUVAMA",
+"MANKIND"
+],
+"2024-01-03": [
+"NUVAMA",
+"KESORAMIND",
+"KALYANKJIL",
+"CHENNPETRO",
+"POONAWALLA"
+],
+"2024-01-04": [
+"NUVAMA",
+"KESORAMIND",
+"NLCINDIA",
+"KALYANKJIL",
+"SCHNEIDER"
+],
+"2024-01-05": [
+"KESORAMIND",
+"NUVAMA",
+"HSCL",
+"ELECTCAST",
+"INOXWIND"
+],
+"2024-01-08": [
+"KESORAMIND",
+"NUVAMA",
+"HSCL",
+"CHENNPETRO",
+"COCHINSHIP"
+],
+"2024-01-09": [
+"MANGLMCEM",
+"KESORAMIND",
+"VIJAYA",
+"MRPL",
+"CHENNPETRO"
+],
+"2024-01-10": [
+"KESORAMIND",
+"INOXWIND",
+"HSCL",
+"CHENNPETRO",
+"MANGLMCEM"
+],
+"2024-01-11": [
+"INOXWIND",
+"MANGLMCEM",
+"HSCL",
+"KESORAMIND",
+"MRPL"
+],
+"2024-01-12": [
+"INOXWIND",
+"MANGLMCEM",
+"JKTYRE",
+"THERMAX",
+"KESORAMIND"
+],
+"2024-01-15": [
+"INOXWIND",
+"HBLENGINE",
+"TATAMTRDVR",
+"TORNTPOWER",
+"NCC"
+],
+"2024-01-16": [
+"VIJAYA",
+"TATAMTRDVR",
+"KPIL",
+"THERMAX",
+"TORNTPOWER"
+],
+"2024-01-17": [
+"SIGNATURE",
+"KESORAMIND",
+"VIJAYA",
+"BHARATWIRE",
+"MANINFRA"
+],
+"2024-01-18": [
+"SUBROS",
+"TATAMTRDVR",
+"SIGNATURE",
+"ITI",
+"WOCKPHARMA"
+],
+"2024-01-19": [
+"KESORAMIND",
+"SURYAROSNI",
+"HSCL",
+"HBLENGINE",
+"ANANDRATHI"
+],
+"2024-01-23": [
+"HBLENGINE",
+"KESORAMIND",
+"TATAMTRDVR",
+"HSCL",
+"MANINFRA"
+],
+"2024-01-24": [
+"PRESTIGE",
+"TARC",
+"ANGELONE",
+"NETWORK18",
+"AVANTIFEED"
+],
+"2024-01-25": [
+"TARC",
+"HSCL",
+"NAVKARCORP",
+"ANGELONE",
+"KESORAMIND"
+],
+"2024-01-29": [
+"ANGELONE",
+"TATAMTRDVR",
+"TORNTPOWER",
+"SONATSOFTW",
+"MANINFRA"
+],
+"2024-01-30": [
+"KESORAMIND",
+"HSCL",
+"SIGNATURE",
+"ACE",
+"RECLTD"
+],
+"2024-01-31": [
+"HSCL",
+"WELCORP",
+"HBLENGINE",
+"ZUARI",
+"APLLTD"
+],
+"2024-02-01": [
+"HBLENGINE",
+"HSCL",
+"KESORAMIND",
+"JINDALSAW",
+"CEMPRO"
+],
+"2024-02-02": [
+"HBLENGINE",
+"HSCL",
+"CEMPRO",
+"POONAWALLA",
+"ANANTRAJ"
+],
+"2024-02-05": [
+"HSCL",
+"ARVIND",
+"APARINDS",
+"PURVA",
+"IPCALAB"
+],
+"2024-02-06": [
+"NFL",
+"VISAKAIND",
+"PFS",
+"ADSL",
+"GSLSU"
+],
+"2024-02-07": [
+"TARIL",
+"HSCL",
+"SWANCORP",
+"ARVIND",
+"OSIAHYPER"
+],
+"2024-02-08": [
+"OSIAHYPER",
+"HSCL",
+"ELECON",
+"ARVIND",
+"SWANCORP"
+],
+"2024-02-09": [
+"GSFC",
+"MANINDS",
+"ARVIND",
+"PFS",
+"TIPSMUSIC"
+],
+"2024-02-12": [
+"JYOTHYLAB",
+"SCI",
+"PSB",
+"ENGINERSIN",
+"BEML"
+],
+"2024-02-13": [
+"IRB",
+"ITDC",
+"TEXRAIL",
+"GIPCL",
+"GMDCLTD"
+],
+"2024-02-14": [
+"IRB",
+"ITDC",
+"THOMASCOOK",
+"MOIL",
+"MMTC"
+],
+"2024-02-15": [
+"PRESTIGE",
+"MMTC",
+"RCF",
+"GSLSU",
+"WSTCSTPAPR"
+],
+"2024-02-16": [
+"INTELLECT",
+"TATAMTRDVR",
+"OSIAHYPER",
+"ADANIPORTS",
+"UTIAMC"
+],
+"2024-02-19": [
+"SHYAMMETL",
+"DIXON",
+"OSIAHYPER",
+"UTIAMC",
+"HONAUT"
+],
+"2024-02-20": [
+"OSIAHYPER",
+"SWANCORP",
+"SHYAMMETL",
+"UTIAMC",
+"APLLTD"
+],
+"2024-02-21": [
+"MOTILALOFS",
+"ADANIPORTS",
+"SANDUMA",
+"PRICOLLTD",
+"UTIAMC"
+],
+"2024-02-22": [
+"HINDCOPPER",
+"MOTILALOFS",
+"GSFC",
+"ADANIPORTS",
+"PFC"
+],
+"2024-02-23": [
+"ASTERDM",
+"SOBHA",
+"SHAKTIPUMP",
+"MOTILALOFS",
+"GLENMARK"
+],
+"2024-02-26": [
+"SWANCORP",
+"SOBHA",
+"STAR",
+"ADANIPORTS",
+"TATAMTRDVR"
+],
+"2024-02-27": [
+"XCHANGING",
+"SWANCORP",
+"STAR",
+"TATAMTRDVR",
+"WEBELSOLAR"
+],
+"2024-02-28": [
+"SCI",
+"ADANIPOWER",
+"ADANIPORTS",
+"STAR",
+"IOB"
+],
+"2024-02-29": [
+"KRISHNAGVK",
+"ITDC",
+"KCP",
+"EMBDL",
+"NLCINDIA"
+],
+"2024-03-01": [
+"ELECTCAST",
+"FACT",
+"VIYASH",
+"STAR",
+"ADANIPORTS"
+],
+"2024-03-04": [
+"MEDANTA",
+"STAR",
+"STARCEMENT",
+"SWANCORP",
+"HITECH"
+],
+"2024-03-05": [
+"INOXWIND",
+"MEDANTA",
+"HITECH",
+"OLECTRA",
+"ADANIPOWER"
+],
+"2024-03-06": [
+"INOXWIND",
+"SANGHVIMOV",
+"JBMA",
+"JKTYRE",
+"ADANIGREEN"
+],
+"2024-03-07": [
+"INOXWIND",
+"JBMA",
+"SALZERELEC",
+"TFCILTD",
+"ORCHPHARMA"
+],
+"2024-03-11": [
+"HBLENGINE",
+"ADANIGREEN",
+"ASHOKA",
+"HITECH",
+"PCBL"
+],
+"2024-03-12": [
+"PCBL",
+"NAVKARCORP",
+"KIOCL",
+"HITECH",
+"ACE"
+],
+"2024-03-13": [
+"ITDC",
+"RAILTEL",
+"KIOCL",
+"SWANCORP",
+"NAVKARCORP"
+],
+"2024-03-14": [
+"MRPL",
+"SOBHA",
+"HUDCO",
+"NIACL",
+"ITI"
+],
+"2024-03-15": [
+"SOBHA",
+"KPIGREEN",
+"TATAINVEST",
+"MEDANTA",
+"JKTYRE"
+],
+"2024-03-18": [
+"SOBHA",
+"KPIGREEN",
+"TATAINVEST",
+"TFCILTD",
+"DBREALTY"
+],
+"2024-03-19": [
+"TATAINVEST",
+"TFCILTD",
+"DBREALTY",
+"JKTYRE",
+"PRESTIGE"
+],
+"2024-03-20": [
+"TATAINVEST",
+"DBREALTY",
+"TFCILTD",
+"ENGINERSIN",
+"NCC"
+],
+"2024-03-21": [
+"TATAINVEST",
+"KSL",
+"JKTYRE",
+"JAIBALAJI",
+"ENGINERSIN"
+],
+"2024-03-22": [
+"TATAINVEST",
+"JAIBALAJI",
+"JKTYRE",
+"EIHOTEL",
+"DBREALTY"
+],
+"2024-03-26": [
+"TATAINVEST",
+"JKTYRE",
+"EIHOTEL",
+"GAEL",
+"ADANIGREEN"
+],
+"2024-03-27": [
+"TATAINVEST",
+"GAEL",
+"TFCILTD",
+"GLENMARK",
+"LUPIN"
+],
+"2024-03-28": [
+"IPL",
+"STAR",
+"GLENMARK",
+"LUPIN",
+"EIHOTEL"
+],
+"2024-04-01": [
+"STAR",
+"GLENMARK",
+"LUPIN",
+"FINPIPE",
+"LUMAXTECH"
+],
+"2024-04-02": [
+"GLENMARK",
+"FSL",
+"EIHOTEL",
+"STAR",
+"LATENTVIEW"
+],
+"2024-04-03": [
+"EMUDHRA",
+"FSL",
+"UNIONBANK",
+"GLENMARK",
+"LUPIN"
+],
+"2024-04-04": [
+"GLENMARK",
+"FORTIS",
+"FSL",
+"AJANTPHARM",
+"JSL"
+],
+"2024-04-05": [
+"FSL",
+"EMUDHRA",
+"OFSS",
+"MOTILALOFS",
+"LATENTVIEW"
+],
+"2024-04-08": [
+"ADANIPOWER",
+"OFSS",
+"FSL",
+"ASTERDM",
+"TATAMTRDVR"
+],
+"2024-04-09": [
+"EIHOTEL",
+"FSL",
+"BHEL",
+"TATAMTRDVR",
+"JYOTHYLAB"
+],
+"2024-04-10": [
+"BHEL",
+"CHALET",
+"ADANIGREEN",
+"SYNGENE",
+"PIDILITIND"
+],
+"2024-04-12": [
+"EXIDEIND",
+"VOLTAMP",
+"ADANIGREEN",
+"JUBLPHARMA",
+"MANKIND"
+],
+"2024-04-15": [
+"ZENTEC",
+"MANKIND",
+"VOLTAMP",
+"LATENTVIEW",
+"STAR"
+],
+"2024-04-16": [
+"EIHOTEL",
+"VOLTAMP",
+"GENESYS",
+"MANKIND",
+"EMBDL"
+],
+"2024-04-18": [
+"CHALET",
+"MEDANTA",
+"MANKIND",
+"ADANIGREEN",
+"RAINBOW"
+],
+"2024-04-19": [
+"ACE",
+"CHALET",
+"IMFA",
+"MEDANTA",
+"CARBORUNIV"
+],
+"2024-04-22": [
+"SOBHA",
+"GLENMARK",
+"EIHOTEL",
+"APARINDS",
+"RAINBOW"
+],
+"2024-04-23": [
+"MEDANTA",
+"GLENMARK",
+"BHEL",
+"SOBHA",
+"TEXRAIL"
+],
+"2024-04-24": [
+"KPIL",
+"SHRIPISTON",
+"MEDANTA",
+"GLENMARK",
+"SYMPHONY"
+],
+"2024-04-25": [
+"BHEL",
+"KPIL",
+"PNB",
+"CHALET",
+"TORNTPOWER"
+],
+"2024-04-26": [
+"SHILPAMED",
+"KPIL",
+"MEDANTA",
+"SHRIPISTON",
+"UNOMINDA"
+],
+"2024-04-29": [
+"KPIL",
+"CHALET",
+"UNOMINDA",
+"ASHOKA",
+"LMW"
+],
+"2024-04-30": [
+"JUBLPHARMA",
+"UNOMINDA",
+"CHALET",
+"SOBHA",
+"TATAMTRDVR"
+],
+"2024-05-02": [
+"KPIGREEN",
+"ANANDRATHI",
+"JUBLPHARMA",
+"JINDALSAW",
+"ASHOKA"
+],
+"2024-05-03": [
+"INOXINDIA",
+"ANANDRATHI",
+"TORNTPOWER",
+"UNOMINDA",
+"GLENMARK"
+],
+"2024-05-06": [
+"ANANDRATHI",
+"QUESS",
+"JUBLPHARMA",
+"GLENMARK",
+"STAR"
+],
+"2024-05-07": [
+"ANANDRATHI",
+"AEGISLOG",
+"EMBDL",
+"IPCALAB",
+"UNOMINDA"
+],
+"2024-05-08": [
+"PREMEXPLN",
+"TARIL",
+"MRPL",
+"CHENNPETRO",
+"DSSL"
+],
+"2024-05-09": [
+"PAYTM",
+"TORNTPOWER",
+"ANANDRATHI",
+"JUBLINGREA",
+"AEGISLOG"
+],
+"2024-05-10": [
+"CHENNPETRO",
+"GRAPHITE",
+"MOTILALOFS",
+"JSWENERGY",
+"ZENTEC"
+],
+"2024-05-13": [
+"GRAPHITE",
+"MOTILALOFS",
+"CHENNPETRO",
+"KPIL",
+"ANANDRATHI"
+],
+"2024-05-14": [
+"SOBHA",
+"BSE",
+"MRPL",
+"GRAPHITE",
+"TORNTPOWER"
+],
+"2024-05-15": [
+"NAM-INDIA",
+"EXIDEIND",
+"EIHOTEL",
+"HINDCOPPER",
+"MEDANTA"
+],
+"2024-05-16": [
+"EXIDEIND",
+"NAM-INDIA",
+"EIHOTEL",
+"HINDCOPPER",
+"SAREGAMA"
+],
+"2024-05-17": [
+"INDUSTOWER",
+"EIHOTEL",
+"IPCALAB",
+"CIGNITITEC",
+"MCX"
+],
+"2024-05-21": [
+"EIHOTEL",
+"HINDCOPPER",
+"CARTRADE",
+"VIJAYA",
+"IPCALAB"
+],
+"2024-05-22": [
+"EIHOTEL",
+"DLINKINDIA",
+"CARTRADE",
+"CIGNITITEC",
+"TORNTPHARM"
+],
+"2024-05-23": [
+"EIHOTEL",
+"CROMPTON",
+"NEWGEN",
+"OFSS",
+"BLUEDART"
+],
+"2024-05-24": [
+"EXIDEIND",
+"BLUEDART",
+"EIHOTEL",
+"COROMANDEL",
+"MEDANTA"
+],
+"2024-05-27": [
+"NEWGEN",
+"MUTHOOTFIN",
+"DLINKINDIA",
+"CROMPTON",
+"MEDANTA"
+],
+"2024-05-28": [
+"KIRLPNU",
+"CARBORUNIV",
+"ARVIND",
+"KFINTECH",
+"VIJAYA"
+],
+"2024-05-29": [
+"DOLATALGO",
+"KIRLOSENG",
+"KIRLPNU",
+"SHAKTIPUMP",
+"CARTRADE"
+],
+"2024-05-30": [
+"SHAKTIPUMP",
+"KIRLOSENG",
+"CIGNITITEC",
+"ABREL",
+"ANANTRAJ"
+],
+"2024-05-31": [
+"EIHOTEL",
+"MEDANTA",
+"MAHSEAMLES",
+"BALMLAWRIE",
+"CROMPTON"
+],
+"2024-06-03": [
+"MAHSEAMLES",
+"ABREL",
+"CROMPTON",
+"CIGNITITEC",
+"NAM-INDIA"
+],
+"2024-06-04": [
+"MAHSEAMLES",
+"CROMPTON",
+"METROPOLIS",
+"JKIL",
+"SUZLON"
+],
+"2024-06-05": [
+"HBLENGINE",
+"HEGAM",
+"ENGINERSIN",
+"PENINLAND",
+"HINDCOPPER"
+],
+"2024-06-06": [
+"ABREL",
+"MAHSEAMLES",
+"GRSE",
+"KPIGREEN",
+"RAILTEL"
+],
+"2024-06-07": [
+"MAHSEAMLES",
+"CARTRADE",
+"JBCHEPHARM",
+"ARVIND",
+"CARBORUNIV"
+],
+"2024-06-10": [
+"MAHSEAMLES",
+"NAVA",
+"TORNTPOWER",
+"VIJAYA",
+"TECHNOE"
+],
+"2024-06-11": [
+"KALYANKJIL",
+"TORNTPOWER",
+"VIJAYA",
+"NAVA",
+"LTFOODS"
+],
+"2024-06-12": [
+"LTFOODS",
+"KFINTECH",
+"VIJAYA",
+"KALYANKJIL",
+"POLICYBZR"
+],
+"2024-06-13": [
+"EMAMILTD",
+"KFINTECH",
+"KIRLOSENG",
+"RALLIS",
+"GMRP&UI"
+],
+"2024-06-14": [
+"EMAMILTD",
+"KIRLOSENG",
+"JSL",
+"CAPACITE",
+"ABFRL"
+],
+"2024-06-18": [
+"EMAMILTD",
+"ABFRL",
+"KIRLOSENG",
+"KPIGREEN",
+"TORNTPOWER"
+],
+"2024-06-19": [
+"TORNTPOWER",
+"LTFOODS",
+"ABFRL",
+"FINPIPE",
+"BSE"
+],
+"2024-06-20": [
+"HINDZINC",
+"VARROC",
+"TCNSBRANDS",
+"TORNTPOWER",
+"PRUDENT"
+],
+"2024-06-21": [
+"EMAMILTD",
+"POLICYBZR",
+"TORNTPOWER",
+"THOMASCOOK",
+"PRUDENT"
+],
+"2024-06-24": [
+"EMAMILTD",
+"PRUDENT",
+"VARROC",
+"ABREL",
+"SOBHA"
+],
+"2024-06-25": [
+"KALYANKJIL",
+"TORNTPOWER",
+"INOXWIND",
+"SWSOLAR",
+"BLUESTARCO"
+],
+"2024-06-26": [
+"EMAMILTD",
+"SUNTECK",
+"JKPAPER",
+"BLUESTARCO",
+"TCNSBRANDS"
+],
+"2024-06-27": [
+"SOBHA",
+"EMAMILTD",
+"KIRLOSENG",
+"ABREL",
+"BOMDYEING"
+],
+"2024-06-28": [
+"TCNSBRANDS",
+"EMAMILTD",
+"ABREL",
+"PRESTIGE",
+"KALYANKJIL"
+],
+"2024-07-01": [
+"PREMEXPLN",
+"EMAMILTD",
+"HINDZINC",
+"SUMICHEM",
+"PHOENIXLTD"
+],
+"2024-07-02": [
+"ABREL",
+"BDL",
+"HINDZINC",
+"KIRLOSENG",
+"NAVA"
+],
+"2024-07-03": [
+"ICIL",
+"STAR",
+"HINDZINC",
+"EXIDEIND",
+"HGINFRA"
+],
+"2024-07-04": [
+"STAR",
+"JSL",
+"MOTILALOFS",
+"EXIDEIND",
+"ZENSARTECH"
+],
+"2024-07-05": [
+"STAR",
+"EXIDEIND",
+"JSL",
+"THERMAX",
+"AIAENG"
+],
+"2024-07-08": [
+"EXIDEIND",
+"AEGISLOG",
+"JSL",
+"COROMANDEL",
+"STAR"
+],
+"2024-07-09": [
+"STAR",
+"JSL",
+"CIGNITITEC",
+"JYOTICNC",
+"EXIDEIND"
+],
+"2024-07-10": [
+"TRENT",
+"OFSS",
+"CIGNITITEC",
+"INTELLECT",
+"STAR"
+],
+"2024-07-11": [
+"OFSS",
+"NBCC",
+"CIGNITITEC",
+"STAR",
+"IIFLCAPS"
+],
+"2024-07-12": [
+"OFSS",
+"MINDACORP",
+"TRENT",
+"MOTILALOFS",
+"HUDCO"
+],
+"2024-07-15": [
+"GABRIEL",
+"TRENT",
+"EXIDEIND",
+"MINDACORP",
+"CARTRADE"
+],
+"2024-07-16": [
+"MINDACORP",
+"JSL",
+"TRENT",
+"CIGNITITEC",
+"TRITURBINE"
+],
+"2024-07-18": [
+"MINDACORP",
+"CIGNITITEC",
+"GRANULES",
+"JSL",
+"MOTHERSON"
+],
+"2024-07-19": [
+"JSL",
+"GABRIEL",
+"CIGNITITEC",
+"SHILPAMED",
+"MINDACORP"
+],
+"2024-07-22": [
+"WOCKPHARMA",
+"SCHNEIDER",
+"TARC",
+"SOLARINDS",
+"PARAS"
+],
+"2024-07-23": [
+"RAYMOND",
+"BBL",
+"INOXWIND",
+"GLAND",
+"SHILPAMED"
+],
+"2024-07-24": [
+"RAYMOND",
+"AEGISLOG",
+"GABRIEL",
+"CIGNITITEC",
+"EPL"
+],
+"2024-07-25": [
+"CIGNITITEC",
+"GLAND",
+"PHOENIXLTD",
+"GABRIEL",
+"HONASA"
+],
+"2024-07-26": [
+"BDL",
+"SOLARINDS",
+"PARAS",
+"CIGNITITEC",
+"POLICYBZR"
+],
+"2024-07-29": [
+"POLICYBZR",
+"CAPLIPOINT",
+"GODREJIND",
+"EIDPARRY",
+"EPL"
+],
+"2024-07-30": [
+"POLICYBZR",
+"CIGNITITEC",
+"GLENMARK",
+"RALLIS",
+"EPL"
+],
+"2024-07-31": [
+"BAJAJHLDNG",
+"SEAMECLTD",
+"BOSCHLTD",
+"RALLIS",
+"SANSERA"
+],
+"2024-08-01": [
+"POLICYBZR",
+"MTNL",
+"SUNTECK",
+"BOSCHLTD",
+"BAJAJHLDNG"
+],
+"2024-08-02": [
+"AEGISLOG",
+"MTNL",
+"CARBORUNIV",
+"SUNTECK",
+"ALEMBICLTD"
+],
+"2024-08-05": [
+"AEGISLOG",
+"MTNL",
+"ASHOKA",
+"LODHA",
+"ASTRAZEN"
+],
+"2024-08-06": [
+"KIRLOSBROS",
+"LLOYDSENGG",
+"NAVKARCORP",
+"KCP",
+"TEXRAIL"
+],
+"2024-08-07": [
+"KECL",
+"GRSE",
+"TITAGARH",
+"PHOENIXLTD",
+"KCP"
+],
+"2024-08-08": [
+"AEGISLOG",
+"THERMAX",
+"KECL",
+"JWL",
+"TITAGARH"
+],
+"2024-08-09": [
+"SUNDARMFIN",
+"AEGISLOG",
+"TITAGARH",
+"THERMAX",
+"KALYANKJIL"
+],
+"2024-08-12": [
+"RVNL",
+"TITAGARH",
+"THERMAX",
+"AWHCL",
+"INDIACEM"
+],
+"2024-08-13": [
+"INDIACEM",
+"THERMAX",
+"PCBL",
+"WHIRLPOOL",
+"GRSE"
+],
+"2024-08-14": [
+"COCHINSHIP",
+"NIACL",
+"JUBLPHARMA",
+"PCBL",
+"INDSWFTLAB"
+],
+"2024-08-16": [
+"WALCHANNAG",
+"MOIL",
+"INDSWFTLAB",
+"GPIL",
+"THOMASCOOK"
+],
+"2024-08-19": [
+"INDSWFTLAB",
+"MOIL",
+"THOMASCOOK",
+"INDIACEM",
+"TIMETECHNO"
+],
+"2024-08-20": [
+"BASF",
+"INDSWFTLAB",
+"INDIACEM",
+"WHIRLPOOL",
+"TIMETECHNO"
+],
+"2024-08-21": [
+"GRSE",
+"MAZDOCK",
+"TIMETECHNO",
+"INDIACEM",
+"COCHINSHIP"
+],
+"2024-08-22": [
+"WOCKPHARMA",
+"TIMETECHNO",
+"INDIACEM",
+"EMAMILTD",
+"JYOTHYLAB"
+],
+"2024-08-23": [
+"GRSE",
+"WOCKPHARMA",
+"EMAMILTD",
+"NAVA",
+"WHIRLPOOL"
+],
+"2024-08-26": [
+"ARVIND",
+"TRITURBINE",
+"INDIACEM",
+"NAVA",
+"GRANULES"
+],
+"2024-08-27": [
+"TRITURBINE",
+"GODIGIT",
+"EMAMILTD",
+"WELCORP",
+"INDIACEM"
+],
+"2024-08-28": [
+"ARVIND",
+"GABRIEL",
+"TIMETECHNO",
+"NAVA",
+"SHAKTIPUMP"
+],
+"2024-08-29": [
+"ORIENTCEM",
+"WALCHANNAG",
+"WELCORP",
+"NAVA",
+"COHANCE"
+],
+"2024-08-30": [
+"SYMPHONY",
+"COHANCE",
+"WELCORP",
+"ARVIND",
+"COCHINSHIP"
+],
+"2024-09-02": [
+"COCHINSHIP",
+"WELCORP",
+"INDIACEM",
+"LTFOODS",
+"ZENTEC"
+],
+"2024-09-03": [
+"COCHINSHIP",
+"INDIACEM",
+"NEULANDLAB",
+"KARURVYSYA",
+"ANANTRAJ"
+],
+"2024-09-04": [
+"JUBLPHARMA",
+"INDIACEM",
+"WELCORP",
+"KARURVYSYA",
+"GUJENERGY"
+],
+"2024-09-05": [
+"INDIACEM",
+"WELCORP",
+"VIJAYA",
+"INDUSTOWER",
+"KARURVYSYA"
+],
+"2024-09-06": [
+"WELCORP",
+"INDIACEM",
+"WOCKPHARMA",
+"JUBLPHARMA",
+"AFFLE"
+],
+"2024-09-09": [
+"OIL",
+"WELCORP",
+"INDIAGLYCO",
+"SUBROS",
+"PCBL"
+],
+"2024-09-10": [
+"CEMPRO",
+"COCHINSHIP",
+"TRENT",
+"INDIACEM",
+"IIFLCAPS"
+],
+"2024-09-11": [
+"CEMPRO",
+"TRENT",
+"INDIACEM",
+"INDGN",
+"DEEPAKFERT"
+],
+"2024-09-12": [
+"OIL",
+"TRENT",
+"INDIACEM",
+"NEULANDLAB",
+"KPIL"
+],
+"2024-09-13": [
+"OIL",
+"INDIACEM",
+"NEULANDLAB",
+"VOLTAMP",
+"INOXWIND"
+],
+"2024-09-16": [
+"VOLTAMP",
+"INDIACEM",
+"KPIL",
+"INOXWIND",
+"ZAGGLE"
+],
+"2024-09-17": [
+"NEULANDLAB",
+"KPIL",
+"GENESYS",
+"TRENT",
+"MFSL"
+],
+"2024-09-18": [
+"NEULANDLAB",
+"RANEHOLDIN",
+"INDIACEM",
+"GODREJIND",
+"COHANCE"
+],
+"2024-09-19": [
+"GOKULAGRO",
+"NEULANDLAB",
+"GOLDIAM",
+"COHANCE",
+"KPIL"
+],
+"2024-09-20": [
+"MOREPENLAB",
+"NEULANDLAB",
+"PRSMJOHNSN",
+"NIITLTD",
+"ALIVUS"
+],
+"2024-09-23": [
+"NEULANDLAB",
+"PANACEABIO",
+"TBZ",
+"ANANTRAJ",
+"ALIVUS"
+],
+"2024-09-24": [
+"ALIVUS",
+"ANANTRAJ",
+"NEULANDLAB",
+"LTFOODS",
+"INDIACEM"
+],
+"2024-09-25": [
+"ALIVUS",
+"POKARNA",
+"ANANTRAJ",
+"PANACEABIO",
+"NEULANDLAB"
+],
+"2024-09-26": [
+"PANACEABIO",
+"ALIVUS",
+"ANANTRAJ",
+"POKARNA",
+"ADSL"
+],
+"2024-09-27": [
+"PANACEABIO",
+"ALIVUS",
+"VLEGOV",
+"SHRIPISTON",
+"ANANTRAJ"
+],
+"2024-09-30": [
+"VLEGOV",
+"CONCORDBIO",
+"INOXWIND",
+"LTFOODS",
+"GOKULAGRO"
+],
+"2024-10-01": [
+"NEOGEN",
+"GODREJIND",
+"VLEGOV",
+"JUBLPHARMA",
+"GOKULAGRO"
+],
+"2024-10-03": [
+"PCBL",
+"NAVA",
+"INDIACEM",
+"VLEGOV",
+"RKFORGE"
+],
+"2024-10-04": [
+"NAVA",
+"OPTIEMUS",
+"CONCORDBIO",
+"JUBLPHARMA",
+"OIL"
+],
+"2024-10-07": [
+"EDELWEISS",
+"VIYASH",
+"OPTIEMUS",
+"PCJEWELLER",
+"GMRP&UI"
+],
+"2024-10-08": [
+"INOXWIND",
+"GOLDIAM",
+"RVNL",
+"OPTIEMUS",
+"EDELWEISS"
+],
+"2024-10-09": [
+"PCBL",
+"PANACEABIO",
+"GMRP&UI",
+"NAVA",
+"EPACK"
+],
+"2024-10-10": [
+"GMRP&UI",
+"INDIACEM",
+"EDELWEISS",
+"ZAGGLE",
+"PCBL"
+],
+"2024-10-11": [
+"EPACK",
+"VIYASH",
+"GODIGIT",
+"INDIACEM",
+"JUBLPHARMA"
+],
+"2024-10-14": [
+"INDIACEM",
+"SHYAMMETL",
+"GODIGIT",
+"PCBL",
+"DALMIASUG"
+],
+"2024-10-15": [
+"JUBLPHARMA",
+"SHYAMMETL",
+"GODIGIT",
+"PCBL",
+"INDIACEM"
+],
+"2024-10-16": [
+"SHYAMMETL",
+"ANANTRAJ",
+"INDGN",
+"INDIACEM",
+"COHANCE"
+],
+"2024-10-17": [
+"INDGN",
+"SARDAEN",
+"SHYAMMETL",
+"PRESTIGE",
+"PCBL"
+],
+"2024-10-18": [
+"PCBL",
+"VLEGOV",
+"SARDAEN",
+"JUBLPHARMA",
+"NAVA"
+],
+"2024-10-21": [
+"SHK",
+"DALMIASUG",
+"NAVA",
+"OFSS",
+"BRIGADE"
+],
+"2024-10-22": [
+"QUICKHEAL",
+"SKIPPER",
+"PCBL",
+"INDIAGLYCO",
+"EDELWEISS"
+],
+"2024-10-23": [
+"PCBL",
+"EDELWEISS",
+"MOREPENLAB",
+"JMFINANCIL",
+"BASF"
+],
+"2024-10-24": [
+"NBCC",
+"GRAVITA",
+"OPTIEMUS",
+"COCHINSHIP",
+"GANECOS"
+],
+"2024-10-25": [
+"GRAVITA",
+"PCJEWELLER",
+"NBCC",
+"QUICKHEAL",
+"IIFLCAPS"
+],
+"2024-10-28": [
+"GRAVITA",
+"PCJEWELLER",
+"INDIAGLYCO",
+"IIFLCAPS",
+"BEPL"
+],
+"2024-10-29": [
+"BFUTILITIE",
+"GRAVITA",
+"VIYASH",
+"TECHNOE",
+"TRITURBINE"
+],
+"2024-10-30": [
+"BFUTILITIE",
+"GRAVITA",
+"TRITURBINE",
+"SENCO",
+"CHOLAHLDNG"
+],
+"2024-10-31": [
+"SYMPHONY",
+"GRAVITA",
+"CHOLAHLDNG",
+"QUICKHEAL",
+"PCBL"
+],
+"2024-11-01": [
+"PCBL",
+"QUICKHEAL",
+"WHIRLPOOL",
+"INDIAGLYCO",
+"POLICYBZR"
+],
+"2024-11-04": [
+"POLICYBZR",
+"TRENT",
+"EPL",
+"HERITGFOOD",
+"CESC"
+],
+"2024-11-05": [
+"PCJEWELLER",
+"HERITGFOOD",
+"GMRP&UI",
+"MAANALU",
+"COLPAL"
+],
+"2024-11-06": [
+"MAANALU",
+"HERITGFOOD",
+"INOXWIND",
+"MGL",
+"MFSL"
+],
+"2024-11-07": [
+"HERITGFOOD",
+"INOXWIND",
+"STAR",
+"AEGISLOG",
+"TATAINVEST"
+],
+"2024-11-08": [
+"TRENT",
+"RADICO",
+"STAR",
+"COHANCE",
+"AEGISLOG"
+],
+"2024-11-11": [
+"TRENT",
+"IIFLCAPS",
+"HERITGFOOD",
+"RADICO",
+"PCJEWELLER"
+],
+"2024-11-12": [
+"IIFLCAPS",
+"PPLPHARMA",
+"WEBELSOLAR",
+"HSCL",
+"RELINFRA"
+],
+"2024-11-13": [
+"IIFLCAPS",
+"WHIRLPOOL",
+"PPLPHARMA",
+"BASF",
+"WEBELSOLAR"
+],
+"2024-11-14": [
+"IIFLCAPS",
+"HSCL",
+"TIMETECHNO",
+"PCBL",
+"INOXWIND"
+],
+"2024-11-18": [
+"IIFLCAPS",
+"WEBELSOLAR",
+"HSCL",
+"DYCL",
+"JMFINANCIL"
+],
+"2024-11-19": [
+"IIFLCAPS",
+"BALRAMCHIN",
+"BIKAJI",
+"HERITGFOOD",
+"LINDEINDIA"
+],
+"2024-11-21": [
+"BIKAJI",
+"HERITGFOOD",
+"TORNTPOWER",
+"HSCL",
+"LTFOODS"
+],
+"2024-11-22": [
+"BALRAMCHIN",
+"HSCL",
+"BIKAJI",
+"BASF",
+"HERITGFOOD"
+],
+"2024-11-25": [
+"GODFRYPHLP",
+"BIKAJI",
+"BALRAMCHIN",
+"HSCL",
+"TORNTPOWER"
+],
+"2024-11-26": [
+"GODFRYPHLP",
+"INDIACEM",
+"TIINDIA",
+"BASF",
+"GLAND"
+],
+"2024-11-27": [
+"JSWHL",
+"COHANCE",
+"ORIENTCEM",
+"DCMSHRIRAM",
+"JYOTHYLAB"
+],
+"2024-11-28": [
+"JSWHL",
+"NSIL",
+"TIINDIA",
+"DCMSHRIRAM",
+"JUBLPHARMA"
+],
+"2024-11-29": [
+"JSWHL",
+"TORNTPOWER",
+"HIKAL",
+"ORIENTCEM",
+"OIL"
+],
+"2024-12-02": [
+"KIRIINDUS",
+"CUB",
+"SHYAMMETL",
+"GLAND",
+"REDINGTON"
+],
+"2024-12-03": [
+"MANINFRA",
+"ORIENTCEM",
+"BRIGADE",
+"CHOICEIN",
+"GODREJIND"
+],
+"2024-12-04": [
+"KALYANKJIL",
+"ORIENTCEM",
+"JYOTHYLAB",
+"WELCORP",
+"RADICO"
+],
+"2024-12-05": [
+"AVALON",
+"MANINFRA",
+"ORIENTCEM",
+"ZENSARTECH",
+"BANCOINDIA"
+],
+"2024-12-06": [
+"CCL",
+"MANINFRA",
+"KALYANKJIL",
+"JUBLPHARMA",
+"ZENSARTECH"
+],
+"2024-12-09": [
+"JUBLPHARMA",
+"RAINBOW",
+"UBL",
+"RADICO",
+"WELCORP"
+],
+"2024-12-10": [
+"UBL",
+"NATIONALUM",
+"RAINBOW",
+"ZFCVINDIA",
+"ZENSARTECH"
+],
+"2024-12-11": [
+"NATIONALUM",
+"PCJEWELLER",
+"GVT&D",
+"CUB",
+"FEDERALBNK"
+],
+"2024-12-12": [
+"CUB",
+"RAINBOW",
+"GVT&D",
+"UNOMINDA",
+"ZFCVINDIA"
+],
+"2024-12-13": [
+"PIXTRANS",
+"GVT&D",
+"HEGAM",
+"CUB",
+"RAINBOW"
+],
+"2024-12-16": [
+"GVT&D",
+"SHARDACROP",
+"BALRAMCHIN",
+"CUB",
+"FEDERALBNK"
+],
+"2024-12-17": [
+"SHARDACROP",
+"NATIONALUM",
+"FEDERALBNK",
+"KARURVYSYA",
+"ASTERDM"
+],
+"2024-12-18": [
+"GRWRHITECH",
+"KARURVYSYA",
+"FEDERALBNK",
+"PEL",
+"SUPRIYA"
+],
+"2024-12-19": [
+"GVT&D",
+"GRWRHITECH",
+"VOLTAS",
+"KESORAMIND",
+"WELCORP"
+],
+"2024-12-20": [
+"KALYANKJIL",
+"LINCOLN",
+"VOLTAS",
+"GRWRHITECH",
+"FLUOROCHEM"
+],
+"2024-12-23": [
+"NIITLTD",
+"DEEPAKFERT",
+"KITEX",
+"NELCO",
+"JUBLINGREA"
+],
+"2024-12-24": [
+"HIMATSEIDE",
+"KITEX",
+"GENUSPOWER",
+"NEULANDLAB",
+"HIKAL"
+],
+"2024-12-26": [
+"HIMATSEIDE",
+"COHANCE",
+"KIRLOSBROS",
+"GENUSPOWER",
+"GODFRYPHLP"
+],
+"2024-12-27": [
+"HIMATSEIDE",
+"SIYSIL",
+"GENUSPOWER",
+"NEULANDLAB",
+"KIRIINDUS"
+],
+"2024-12-30": [
+"SIYSIL",
+"PDMJEPAPER",
+"AGI",
+"MARINE",
+"KSL"
+],
+"2024-12-31": [
+"63MOONS",
+"SALZERELEC",
+"PDMJEPAPER",
+"KERNEX",
+"GOLDIAM"
+],
+"2025-01-01": [
+"PDMJEPAPER",
+"MARINE",
+"WEBELSOLAR",
+"GVT&D",
+"SALZERELEC"
+],
+"2025-01-02": [
+"SIYSIL",
+"KSL",
+"SHAILY",
+"GVT&D",
+"CIGNITITEC"
+],
+"2025-01-03": [
+"KSL",
+"GRWRHITECH",
+"GVT&D",
+"PREMIERENE",
+"DIXON"
+],
+"2025-01-06": [
+"KSL",
+"AGI",
+"CIGNITITEC",
+"MARINE",
+"INDHOTEL"
+],
+"2025-01-07": [
+"PDMJEPAPER",
+"KSL",
+"63MOONS",
+"MARINE",
+"KERNEX"
+],
+"2025-01-08": [
+"KERNEX",
+"KSL",
+"PAYTM",
+"PREMIERENE",
+"SKIPPER"
+],
+"2025-01-09": [
+"KSL",
+"SKIPPER",
+"CRISIL",
+"PGEL",
+"KAYNES"
+],
+"2025-01-10": [
+"SKIPPER",
+"KEC",
+"KERNEX",
+"KSL",
+"PDMJEPAPER"
+],
+"2025-01-13": [
+"PDMJEPAPER",
+"PGEL",
+"SKIPPER",
+"MARKSANS",
+"PPLPHARMA"
+],
+"2025-01-14": [
+"PGEL",
+"SKIPPER",
+"KFINTECH",
+"GRWRHITECH",
+"TIMETECHNO"
+],
+"2025-01-15": [
+"KFINTECH",
+"SKIPPER",
+"AMBER",
+"AVALON",
+"HEGAM"
+],
+"2025-01-16": [
+"AVALON",
+"SHAKTIPUMP",
+"TECHNOE",
+"TARIL",
+"ITI"
+],
+"2025-01-17": [
+"AVALON",
+"SHAKTIPUMP",
+"MOTILALOFS",
+"YATHARTH",
+"CHALET"
+],
+"2025-01-20": [
+"SHAKTIPUMP",
+"KFINTECH",
+"MOTILALOFS",
+"YATHARTH",
+"GRWRHITECH"
+],
+"2025-01-21": [
+"KFINTECH",
+"YATHARTH",
+"POLICYBZR",
+"OFSS",
+"PTCIL"
+],
+"2025-01-22": [
+"PGEL",
+"KFINTECH",
+"MOTILALOFS",
+"STAR",
+"AVALON"
+],
+"2025-01-23": [
+"PGEL",
+"KAYNES",
+"AVALON",
+"KFINTECH",
+"GRWRHITECH"
+],
+"2025-01-24": [
+"ZENTEC",
+"AVALON",
+"GRWRHITECH",
+"PGEL",
+"AEGISLOG"
+],
+"2025-01-27": [
+"ZENTEC",
+"AVALON",
+"PGEL",
+"GOLDIAM",
+"MOTILALOFS"
+],
+"2025-01-28": [
+"DHANI",
+"GRWRHITECH",
+"AVALON",
+"ZENTEC",
+"63MOONS"
+],
+"2025-01-29": [
+"AVALON",
+"GENESYS",
+"TARIL",
+"AZAD",
+"GRWRHITECH"
+],
+"2025-01-30": [
+"SHAKTIPUMP",
+"GENESYS",
+"TANLA",
+"ORIENTTECH",
+"AVALON"
+],
+"2025-01-31": [
+"SHAKTIPUMP",
+"SIYSIL",
+"GENESYS",
+"ORIENTTECH",
+"AVALON"
+],
+"2025-02-03": [
+"SHAKTIPUMP",
+"ORIENTTECH",
+"GENESYS",
+"GRWRHITECH",
+"TARIL"
+],
+"2025-02-04": [
+"SHAKTIPUMP",
+"LLOYDSME",
+"GRWRHITECH",
+"TARIL",
+"RELINFRA"
+],
+"2025-02-05": [
+"TRITURBINE",
+"TARIL",
+"RKFORGE",
+"YATHARTH",
+"ITI"
+],
+"2025-02-06": [
+"LLOYDSME",
+"RKFORGE",
+"TRITURBINE",
+"KAYNES",
+"HYUNDAI"
+],
+"2025-02-07": [
+"TRITURBINE",
+"HYUNDAI",
+"RKFORGE",
+"MANYAVAR",
+"KAYNES"
+],
+"2025-02-10": [
+"SHAKTIPUMP",
+"EPACK",
+"RKFORGE",
+"PRAJIND",
+"ORIENTTECH"
+],
+"2025-02-11": [
+"ORIENTTECH",
+"TI",
+"GOLDIAM",
+"EPACK",
+"CARTRADE"
+],
+"2025-02-12": [
+"DHANI",
+"AEROFLEX",
+"SHAKTIPUMP",
+"ORIENTTECH",
+"WOCKPHARMA"
+],
+"2025-02-13": [
+"DHANI",
+"PPLPHARMA",
+"ORIENTTECH",
+"SHAKTIPUMP",
+"PARADEEP"
+],
+"2025-02-14": [
+"DHANI",
+"SWSOLAR",
+"EMSLIMITED",
+"PPLPHARMA",
+"CARTRADE"
+],
+"2025-02-17": [
+"DHANI",
+"GRAVITA",
+"NEULANDLAB",
+"AEROFLEX",
+"PPLPHARMA"
+],
+"2025-02-18": [
+"AEROFLEX",
+"AZAD",
+"KIRIINDUS",
+"WELENT",
+"GENESYS"
+],
+"2025-02-19": [
+"DHANI",
+"AMBER",
+"NEULANDLAB",
+"SWANCORP",
+"GRSE"
+],
+"2025-02-20": [
+"PARADEEP",
+"AMBER",
+"NEULANDLAB",
+"GVT&D",
+"FACT"
+],
+"2025-02-21": [
+"PARADEEP",
+"CREDITACC",
+"FACT",
+"SWANCORP",
+"NEULANDLAB"
+],
+"2025-02-24": [
+"FACT",
+"NEULANDLAB",
+"PARADEEP",
+"LAURUSLABS",
+"KIMS"
+],
+"2025-02-25": [
+"WOCKPHARMA",
+"SWANCORP",
+"AEROFLEX",
+"JYOTICNC",
+"SAMMAANCAP"
+],
+"2025-02-27": [
+"WOCKPHARMA",
+"WELENT",
+"ASHOKA",
+"SAMMAANCAP",
+"CONCORDBIO"
+],
+"2025-02-28": [
+"WOCKPHARMA",
+"EIEL",
+"RELINFRA",
+"JYOTICNC",
+"BALUFORGE"
+],
+"2025-03-03": [
+"GREAVESCOT",
+"WOCKPHARMA",
+"AEROFLEX",
+"ANANTRAJ",
+"VIMTALABS"
+],
+"2025-03-04": [
+"VIMTALABS",
+"BALUFORGE",
+"AEROFLEX",
+"EIEL",
+"ANANTRAJ"
+],
+"2025-03-05": [
+"LLOYDSME",
+"AEROFLEX",
+"MARKSANS",
+"PREMIERENE",
+"TTML"
+],
+"2025-03-06": [
+"FIRSTCRY",
+"EIEL",
+"MARKSANS",
+"TEJASNET",
+"KNRCON"
+],
+"2025-03-07": [
+"EIEL",
+"BLS",
+"BSE",
+"TEJASNET",
+"MCX"
+],
+"2025-03-10": [
+"EIEL",
+"BSE",
+"KNRCON",
+"OFSS",
+"CYIENT"
+],
+"2025-03-11": [
+"EIEL",
+"KALYANKJIL",
+"GREAVESCOT",
+"MCX",
+"BSE"
+],
+"2025-03-12": [
+"BSE",
+"EIEL",
+"RRKABEL",
+"IREDA",
+"BALUFORGE"
+],
+"2025-03-13": [
+"ZENSARTECH",
+"BALUFORGE",
+"EIEL",
+"GREAVESCOT",
+"IREDA"
+],
+"2025-03-17": [
+"ZENSARTECH",
+"BALUFORGE",
+"EIEL",
+"GREAVESCOT",
+"FACT"
+],
+"2025-03-18": [
+"BALUFORGE",
+"GREAVESCOT",
+"MOBIKWIK",
+"ZENSARTECH",
+"EIEL"
+],
+"2025-03-19": [
+"BALUFORGE",
+"ROUTE",
+"EIEL",
+"GENSOL",
+"FIRSTCRY"
+],
+"2025-03-20": [
+"RATEGAIN",
+"BSOFT",
+"LTM",
+"PVRINOX",
+"ROUTE"
+],
+"2025-03-21": [
+"JIOFIN",
+"OFSS",
+"INTELLECT",
+"RAILTEL",
+"ASTRAL"
+],
+"2025-03-24": [
+"BSOFT",
+"OFSS",
+"SAILIFE",
+"ROUTE",
+"ACI"
+],
+"2025-03-25": [
+"SAILIFE",
+"BSOFT",
+"AARTIIND",
+"IKS",
+"CAMLINFINE"
+],
+"2025-03-26": [
+"SAILIFE",
+"SARDAEN",
+"MANAPPURAM",
+"CAMLINFINE",
+"NH"
+],
+"2025-03-27": [
+"GREAVESCOT",
+"JSWHL",
+"NH",
+"AVANTIFEED",
+"BSOFT"
+],
+"2025-03-28": [
+"GENSOL",
+"FACT",
+"BSOFT",
+"DELHIVERY",
+"OFSS"
+],
+"2025-04-01": [
+"GENSOL",
+"TBOTEK",
+"ORIENTCEM",
+"BSOFT",
+"SAILIFE"
+],
+"2025-04-02": [
+"GENSOL",
+"KSCL",
+"SAILIFE",
+"ORIENTCEM",
+"INTELLECT"
+],
+"2025-04-03": [
+"GENSOL",
+"BLUEJET",
+"TBOTEK",
+"FACT",
+"NETWEB"
+],
+"2025-04-04": [
+"GENSOL",
+"BLUEJET",
+"GRWRHITECH",
+"AVANTIFEED",
+"NETWEB"
+],
+"2025-04-07": [
+"BLUEJET",
+"BAJAJHCARE",
+"GREAVESCOT",
+"GOLDIAM",
+"KRISHNAGVK"
+],
+"2025-04-08": [
+"BLUEJET",
+"GREAVESCOT",
+"KRN",
+"WOCKPHARMA",
+"CARTRADE"
+],
+"2025-04-09": [
+"REDINGTON",
+"GREAVESCOT",
+"SARDAEN",
+"GVT&D",
+"BLUEJET"
+],
+"2025-04-11": [
+"CARTRADE",
+"GREAVESCOT",
+"TIMETECHNO",
+"BLUEJET",
+"SARDAEN"
+],
+"2025-04-15": [
+"TBOTEK",
+"IKS",
+"COFORGE",
+"SONATSOFTW",
+"SWANCORP"
+],
+"2025-04-16": [
+"TBOTEK",
+"EIEL",
+"SONATSOFTW",
+"GPPL",
+"SWANCORP"
+],
+"2025-04-17": [
+"EIEL",
+"GPPL",
+"COFORGE",
+"ORIENTCEM",
+"SWIGGY"
+],
+"2025-04-21": [
+"EIEL",
+"TBOTEK",
+"SWIGGY",
+"TIINDIA",
+"SWANCORP"
+],
+"2025-04-22": [
+"EIEL",
+"TBOTEK",
+"RAYMONDLSL",
+"TRITURBINE",
+"OLAELEC"
+],
+"2025-04-23": [
+"EIEL",
+"OLAELEC",
+"SWIGGY",
+"TBOTEK",
+"PRAJIND"
+],
+"2025-04-24": [
+"TBOTEK",
+"EIEL",
+"OLAELEC",
+"SWIGGY",
+"SPARC"
+],
+"2025-04-25": [
+"NH",
+"ORIENTCEM",
+"MEDANTA",
+"BRITANNIA",
+"FLUOROCHEM"
+],
+"2025-04-28": [
+"PGEL",
+"NACLIND",
+"BLUESTARCO",
+"ASTRAZEN",
+"TBOTEK"
+],
+"2025-04-29": [
+"NACLIND",
+"TBOTEK",
+"BSOFT",
+"SWIGGY",
+"IGIL"
+],
+"2025-04-30": [
+"ORIENTCEM",
+"ASTRAZEN",
+"KIMS",
+"BRITANNIA",
+"RAMCOCEM"
+],
+"2025-05-02": [
+"WEBELSOLAR",
+"VADILALIND",
+"ORIENTCEM",
+"ASTRAZEN",
+"BALUFORGE"
+],
+"2025-05-05": [
+"KRN",
+"ORIENTCEM",
+"VADILALIND",
+"NAZARA",
+"VMM"
+],
+"2025-05-06": [
+"VADILALIND",
+"ORIENTCEM",
+"VMM",
+"JKCEMENT",
+"NH"
+],
+"2025-05-07": [
+"PGEL",
+"AAVAS",
+"JKCEMENT",
+"GMRP&UI",
+"KFINTECH"
+],
+"2025-05-08": [
+"BSOFT",
+"JKCEMENT",
+"ORIENTCEM",
+"AAVAS",
+"FIRSTCRY"
+],
+"2025-05-09": [
+"SARDAEN",
+"SDBL",
+"ORIENTCEM",
+"JKCEMENT",
+"AAVAS"
+],
+"2025-05-12": [
+"RKFORGE",
+"AAVAS",
+"WOCKPHARMA",
+"JINDALSAW",
+"GMRP&UI"
+],
+"2025-05-13": [
+"RKFORGE",
+"TANLA",
+"ASTRAL",
+"TEJASNET",
+"MANAPPURAM"
+],
+"2025-05-14": [
+"ORIENTCEM",
+"NH",
+"MANAPPURAM",
+"RKFORGE",
+"SBICARD"
+],
+"2025-05-15": [
+"ORIENTCEM",
+"MANAPPURAM",
+"SBICARD",
+"ICICILIFE",
+"NH"
+],
+"2025-05-16": [
+"NH",
+"ORIENTCEM",
+"ASTRAL",
+"ICICILIFE",
+"BLUESTARCO"
+],
+"2025-05-19": [
+"MANAPPURAM",
+"ICICILIFE",
+"ORIENTCEM",
+"BLUESTARCO",
+"ITCHOTELS"
+],
+"2025-05-20": [
+"JKCEMENT",
+"HDFCLIFE",
+"SBICARD",
+"MANAPPURAM",
+"ORIENTCEM"
+],
+"2025-05-21": [
+"CEMPRO",
+"CHAMBLFERT",
+"SBICARD",
+"MANAPPURAM",
+"HDFCLIFE"
+],
+"2025-05-22": [
+"SBICARD",
+"TFCILTD",
+"SBILIFE",
+"INDIACEM",
+"TATACONSUM"
+],
+"2025-05-23": [
+"HDFCLIFE",
+"AUBANK",
+"AXISBANK",
+"ABBOTINDIA",
+"CHAMBLFERT"
+],
+"2025-05-26": [
+"MANAPPURAM",
+"AUBANK",
+"GODREJCP",
+"ABBOTINDIA",
+"MARUTI"
+],
+"2025-05-27": [
+"MANAPPURAM",
+"GODREJCP",
+"TATACONSUM",
+"ORIENTCEM",
+"AUBANK"
+],
+"2025-05-28": [
+"MANAPPURAM",
+"CHOICEIN",
+"PAGEIND",
+"GODREJCP",
+"TATACONSUM"
+],
+"2025-05-29": [
+"MANAPPURAM",
+"ORIENTCEM",
+"GODREJCP",
+"AMBUJACEM",
+"ABBOTINDIA"
+],
+"2025-05-30": [
+"MANAPPURAM",
+"CHOICEIN",
+"ABBOTINDIA",
+"ORIENTCEM",
+"DALBHARAT"
+],
+"2025-06-02": [
+"ABBOTINDIA",
+"SBILIFE",
+"ORIENTCEM",
+"BAJFINANCE",
+"HDFCLIFE"
+],
+"2025-06-03": [
+"ABDL",
+"ABBOTINDIA",
+"ORIENTCEM",
+"MANAPPURAM",
+"SBILIFE"
+],
+"2025-06-04": [
+"CHOICEIN",
+"KPRMILL",
+"ITCHOTELS",
+"KITEX",
+"MANAPPURAM"
+],
+"2025-06-05": [
+"CHOICEIN",
+"ITCHOTELS",
+"AVANTIFEED",
+"SBILIFE",
+"INDIAGLYCO"
+],
+"2025-06-06": [
+"MANAPPURAM",
+"AVANTIFEED",
+"SBILIFE",
+"HDFCLIFE",
+"ITCHOTELS"
+],
+"2025-06-09": [
+"CHOICEIN",
+"RAMCOCEM",
+"INDIAGLYCO",
+"HDFCLIFE",
+"TATACONSUM"
+],
+"2025-06-10": [
+"INTELLECT",
+"ITCHOTELS",
+"INDIAGLYCO",
+"HEXT",
+"ERIS"
+],
+"2025-06-11": [
+"HEXT",
+"INDIAGLYCO",
+"JUBLPHARMA",
+"CUPID",
+"ITCHOTELS"
+],
+"2025-06-12": [
+"CUPID",
+"HEXT",
+"JUBLPHARMA",
+"SAILIFE",
+"ASTRAZEN"
+],
+"2025-06-13": [
+"APOLLO",
+"GRSE",
+"POWERINDIA",
+"COCHINSHIP",
+"ZENTEC"
+],
+"2025-06-16": [
+"RELINFRA",
+"KITEX",
+"ITCHOTELS",
+"LTFOODS",
+"BSE"
+],
+"2025-06-17": [
+"RELINFRA",
+"ITCHOTELS",
+"KITEX",
+"HEXT",
+"ORIENTCEM"
+],
+"2025-06-18": [
+"RELINFRA",
+"HEXT",
+"RPOWER",
+"INDIAGLYCO",
+"ITCHOTELS"
+],
+"2025-06-19": [
+"CUPID",
+"SHILPAMED",
+"ITCHOTELS",
+"DEEPAKFERT",
+"HEXT"
+],
+"2025-06-20": [
+"SHILPAMED",
+"SUBROS",
+"ASTRAZEN",
+"KERNEX",
+"WEBELSOLAR"
+],
+"2025-06-23": [
+"DBREALTY",
+"PARADEEP",
+"ASTRAZEN",
+"SHILPAMED",
+"DEEPAKFERT"
+],
+"2025-06-24": [
+"RPOWER",
+"ITCHOTELS",
+"INDIAGLYCO",
+"DEEPAKFERT",
+"HEXT"
+],
+"2025-06-25": [
+"ITCHOTELS",
+"ASTRAZEN",
+"PARADEEP",
+"TFCILTD",
+"HEXT"
+],
+"2025-06-26": [
+"ITCHOTELS",
+"HEXT",
+"LLOYDSENT",
+"TFCILTD",
+"ANURAS"
+],
+"2025-06-27": [
+"ITCHOTELS",
+"ANURAS",
+"TFCILTD",
+"HEXT",
+"ZENSARTECH"
+],
+"2025-06-30": [
+"ITCHOTELS",
+"DEEPAKFERT",
+"HEXT",
+"INDIAGLYCO",
+"NIBE"
+],
+"2025-07-01": [
+"ITCHOTELS",
+"ANURAS",
+"TFCILTD",
+"ASTRAZEN",
+"ABDL"
+],
+"2025-07-02": [
+"ITCHOTELS",
+"HEXT",
+"GRMOVER",
+"ASTERDM",
+"SHANKARA"
+],
+"2025-07-03": [
+"ITCHOTELS",
+"NH",
+"ANURAS",
+"ABDL",
+"JUBLPHARMA"
+],
+"2025-07-04": [
+"ITCHOTELS",
+"INDIAGLYCO",
+"HEXT",
+"MFSL",
+"ABCAPITAL"
+],
+"2025-07-07": [
+"ITCHOTELS",
+"HEXT",
+"ANURAS",
+"CAMLINFINE",
+"JUBLPHARMA"
+],
+"2025-07-08": [
+"HEXT",
+"ITCHOTELS",
+"INDIAGLYCO",
+"STAR",
+"AEROFLEX"
+],
+"2025-07-09": [
+"ITCHOTELS",
+"SUBROS",
+"INDIAGLYCO",
+"TFCILTD",
+"MANAPPURAM"
+],
+"2025-07-10": [
+"TFCILTD",
+"ANURAS",
+"HEXT",
+"STAR",
+"ABCAPITAL"
+],
+"2025-07-11": [
+"INDIAGLYCO",
+"NAVA",
+"VMM",
+"PSPPROJECT",
+"ABCAPITAL"
+],
+"2025-07-14": [
+"STLTECH",
+"INDIAGLYCO",
+"ABCAPITAL",
+"JUBLPHARMA",
+"HEXT"
+],
+"2025-07-15": [
+"INDIAGLYCO",
+"ACMESOLAR",
+"ABCAPITAL",
+"HEXT",
+"JGCHEM"
+],
+"2025-07-16": [
+"INDIAGLYCO",
+"ABCAPITAL",
+"INDIACEM",
+"KRBL",
+"HEXT"
+],
+"2025-07-17": [
+"INDIAGLYCO",
+"ABCAPITAL",
+"JMFINANCIL",
+"HEXT",
+"JUBLPHARMA"
+],
+"2025-07-18": [
+"LLOYDSENT",
+"ABCAPITAL",
+"JMFINANCIL",
+"ERIS",
+"MOTILALOFS"
+],
+"2025-07-21": [
+"JMFINANCIL",
+"63MOONS",
+"ONESOURCE",
+"STAR",
+"ABCAPITAL"
+],
+"2025-07-22": [
+"NEWGEN",
+"STAR",
+"INTELLECT",
+"JMFINANCIL",
+"BAYERCROP"
+],
+"2025-07-23": [
+"INDIAGLYCO",
+"BAYERCROP",
+"JMFINANCIL",
+"SAILIFE",
+"USHAMART"
+],
+"2025-07-24": [
+"NEWGEN",
+"INDIAGLYCO",
+"AIIL",
+"IXIGO",
+"ABCAPITAL"
+],
+"2025-07-25": [
+"PFOCUS",
+"NEWGEN",
+"INDIAGLYCO",
+"ONESOURCE",
+"MARATHON"
+],
+"2025-07-28": [
+"PFOCUS",
+"INDIAGLYCO",
+"QPOWER",
+"BLUEJET",
+"JGCHEM"
+],
+"2025-07-29": [
+"PFOCUS",
+"RELINFRA",
+"INDIAGLYCO",
+"RPOWER",
+"CEMPRO"
+],
+"2025-07-30": [
+"PARAS",
+"SMLMAH",
+"NEWGEN",
+"JMFINANCIL",
+"BDL"
+],
+"2025-07-31": [
+"RELINFRA",
+"RPOWER",
+"SMLMAH",
+"JMFINANCIL",
+"ZENTEC"
+],
+"2025-08-01": [
+"PARAS",
+"SMLMAH",
+"RELINFRA",
+"FORCEMOT",
+"RPOWER"
+],
+"2025-08-04": [
+"RELINFRA",
+"PARAS",
+"GMDCLTD",
+"RPOWER",
+"IIFL"
+],
+"2025-08-05": [
+"RELINFRA",
+"PARAS",
+"CHENNPETRO",
+"BLUEJET",
+"63MOONS"
+],
+"2025-08-06": [
+"RELINFRA",
+"INTELLECT",
+"SKYGOLD",
+"CHENNPETRO",
+"REDINGTON"
+],
+"2025-08-07": [
+"INTELLECT",
+"REDINGTON",
+"GARUDA",
+"VIMTALABS",
+"GLAXO"
+],
+"2025-08-08": [
+"SHARDACROP",
+"RELINFRA",
+"GLAXO",
+"INTELLECT",
+"GARUDA"
+],
+"2025-08-11": [
+"RELINFRA",
+"DATAMATICS",
+"REDINGTON",
+"PARAS",
+"PUNJABCHEM"
+],
+"2025-08-12": [
+"RELINFRA",
+"SONATSOFTW",
+"IGIL",
+"GARUDA",
+"MANORAMA"
+],
+"2025-08-13": [
+"GLAXO",
+"GALLANTT",
+"PUNJABCHEM",
+"RELINFRA",
+"REDINGTON"
+],
+"2025-08-14": [
+"RELINFRA",
+"GALLANTT",
+"PARADEEP",
+"MAMATA",
+"PUNJABCHEM"
+],
+"2025-08-18": [
+"GALLANTT",
+"PARADEEP",
+"DATAMATICS",
+"PUNJABCHEM",
+"SUDARSCHEM"
+],
+"2025-08-19": [
+"GALLANTT",
+"DATAMATICS",
+"ZUARI",
+"PARADEEP",
+"PUNJABCHEM"
+],
+"2025-08-20": [
+"GALLANTT",
+"STLTECH",
+"CUPID",
+"PUNJABCHEM",
+"JMFINANCIL"
+],
+"2025-08-21": [
+"SHARDACROP",
+"RALLIS",
+"STARCEMENT",
+"JMFINANCIL",
+"THYROCARE"
+],
+"2025-08-22": [
+"HIRECT",
+"GALLANTT",
+"SUDARSCHEM",
+"MANGCHEFER",
+"THYROCARE"
+],
+"2025-08-25": [
+"HIRECT",
+"GALLANTT",
+"SUDARSCHEM",
+"NAZARA",
+"KAJARIACER"
+],
+"2025-08-26": [
+"HIRECT",
+"CUPID",
+"VIMTALABS",
+"GALLANTT",
+"SHANKARA"
+],
+"2025-08-28": [
+"GALLANTT",
+"MANGCHEFER",
+"HBLENGINE",
+"APOLLO",
+"SUDARSCHEM"
+],
+"2025-08-29": [
+"GALLANTT",
+"HIRECT",
+"SPIC",
+"IXIGO",
+"KRBL"
+],
+"2025-09-01": [
+"STLTECH",
+"BSE",
+"JMFINANCIL",
+"KRBL",
+"SMLMAH"
+],
+"2025-09-02": [
+"STLTECH",
+"SMLMAH",
+"BLUEJET",
+"CUPID",
+"ZUARI"
+],
+"2025-09-03": [
+"ZUARI",
+"SMLMAH",
+"STLTECH",
+"FOSECOIND",
+"ACUTAAS"
+],
+"2025-09-04": [
+"ZUARI",
+"ACUTAAS",
+"CUPID",
+"STLTECH",
+"NAZARA"
+],
+"2025-09-05": [
+"ZUARI",
+"CUPID",
+"NAZARA",
+"LAURUSLABS",
+"INDIANB"
+],
+"2025-09-08": [
+"ZUARI",
+"FORCEMOT",
+"STARCEMENT",
+"CHALET",
+"SMLMAH"
+],
+"2025-09-09": [
+"ZUARI",
+"PARADEEP",
+"FORCEMOT",
+"SMLMAH",
+"ANANDRATHI"
+],
+"2025-09-10": [
+"PARADEEP",
+"ZUARI",
+"APOLLO",
+"GMDCLTD",
+"ANANDRATHI"
+],
+"2025-09-11": [
+"PARADEEP",
+"CUPID",
+"IXIGO",
+"AIIL",
+"TFCILTD"
+],
+"2025-09-12": [
+"CUPID",
+"PARADEEP",
+"DENTA",
+"AIIL",
+"RISHABH"
+],
+"2025-09-15": [
+"PARADEEP",
+"TFCILTD",
+"CUPID",
+"AIIL",
+"HLEGLAS"
+],
+"2025-09-16": [
+"PARADEEP",
+"TFCILTD",
+"ENRIN",
+"PAYTM",
+"RBLBANK"
+],
+"2025-09-17": [
+"PARADEEP",
+"TFCILTD",
+"ENRIN",
+"FOSECOIND",
+"ACUTAAS"
+],
+"2025-09-18": [
+"ENRIN",
+"IXIGO",
+"ECLERX",
+"LAURUSLABS",
+"ACUTAAS"
+],
+"2025-09-19": [
+"TFCILTD",
+"ACUTAAS",
+"PARADEEP",
+"ANANDRATHI",
+"ENRIN"
+],
+"2025-09-22": [
+"INDIACEM",
+"POONAWALLA",
+"ENRIN",
+"ANANDRATHI",
+"WAAREERTL"
+],
+"2025-09-23": [
+"HBLENGINE",
+"ECLERX",
+"ACUTAAS",
+"INDIACEM",
+"QPOWER"
+],
+"2025-09-24": [
+"KRBL",
+"SMLMAH",
+"TFCILTD",
+"ACUTAAS",
+"ZYDUSWELL"
+],
+"2025-09-25": [
+"SMLMAH",
+"KRBL",
+"TFCILTD",
+"ACUTAAS",
+"ANANDRATHI"
+],
+"2025-09-26": [
+"KRBL",
+"TFCILTD",
+"ENRIN",
+"PARAGMILK",
+"ZYDUSWELL"
+],
+"2025-09-29": [
+"KRBL",
+"SMLMAH",
+"IOLCP",
+"POCL",
+"APOLLO"
+],
+"2025-09-30": [
+"IOLCP",
+"KRBL",
+"PARAGMILK",
+"SMLMAH",
+"SMSPHARMA"
+],
+"2025-10-01": [
+"KRBL",
+"KROSS",
+"CUPID",
+"BELRISE",
+"PARAGMILK"
+],
+"2025-10-03": [
+"CUPID",
+"KRBL",
+"APOLLO",
+"TFCILTD",
+"BELRISE"
+],
+"2025-10-06": [
+"CUPID",
+"KRBL",
+"AVL",
+"TFCILTD",
+"APOLLO"
+],
+"2025-10-07": [
+"CRIZAC",
+"CUPID",
+"KMEW",
+"KRBL",
+"GPIL"
+],
+"2025-10-08": [
+"CUPID",
+"KMEW",
+"BELRISE",
+"GPIL",
+"APOLLO"
+],
+"2025-10-09": [
+"CUPID",
+"BELRISE",
+"GPIL",
+"FORCEMOT",
+"APOLLO"
+],
+"2025-10-10": [
+"FORCEMOT",
+"APOLLO",
+"CUPID",
+"BELRISE",
+"GPIL"
+],
+"2025-10-13": [
+"CUPID",
+"BELRISE",
+"CREDITACC",
+"TFCILTD",
+"GPIL"
+],
+"2025-10-14": [
+"CUPID",
+"BELRISE",
+"AVL",
+"BANCOINDIA",
+"GPIL"
+],
+"2025-10-15": [
+"RACLGEAR",
+"CYBERTECH",
+"SUBROS",
+"CUPID",
+"BANCOINDIA"
+],
+"2025-10-16": [
+"APOLLO",
+"CUPID",
+"TFCILTD",
+"BELRISE",
+"BANCOINDIA"
+],
+"2025-10-17": [
+"CUPID",
+"RACLGEAR",
+"TFCILTD",
+"BANCOINDIA",
+"ASTERDM"
+],
+"2025-10-20": [
+"CUPID",
+"TFCILTD",
+"PROZONER",
+"KIOCL",
+"BELRISE"
+],
+"2025-10-21": [
+"TATAINVEST",
+"CUPID",
+"KIOCL",
+"AEGISVOPAK",
+"AIIL"
+],
+"2025-10-23": [
+"CUPID",
+"AIIL",
+"TFCILTD",
+"AEGISVOPAK",
+"RBLBANK"
+],
+"2025-10-24": [
+"INDOTHAI",
+"CUPID",
+"USHAMART",
+"MOTILALOFS",
+"NYKAA"
+],
+"2025-10-27": [
+"INDOTHAI",
+"UNIPARTS",
+"CUPID",
+"INDRAMEDCO",
+"STALLION"
+],
+"2025-10-28": [
+"INDOTHAI",
+"SCI",
+"STALLION",
+"PROZONER",
+"AEGISVOPAK"
+],
+"2025-10-29": [
+"STALLION",
+"ASTERDM",
+"HEROMOTOCO",
+"JBCHEPHARM",
+"BAJFINANCE"
+],
+"2025-10-30": [
+"ASTERDM",
+"CHOICEIN",
+"MEDANTA",
+"ESCORTS",
+"TEGA"
+],
+"2025-10-31": [
+"ASTERDM",
+"IXIGO",
+"USHAMART",
+"GABRIEL",
+"MEDANTA"
+],
+"2025-11-03": [
+"CUPID",
+"IXIGO",
+"HATSUN",
+"HBLENGINE",
+"STALLION"
+],
+"2025-11-04": [
+"STALLION",
+"IXIGO",
+"CUPID",
+"HBLENGINE",
+"GABRIEL"
+],
+"2025-11-06": [
+"STALLION",
+"INDOTHAI",
+"MBEL",
+"LANDMARK",
+"CUPID"
+],
+"2025-11-07": [
+"NETWEB",
+"STALLION",
+"MOSCHIP",
+"ATHERENERG",
+"INDOTHAI"
+],
+"2025-11-10": [
+"STALLION",
+"INDOTHAI",
+"AVALON",
+"RELINFRA",
+"ANANDRATHI"
+],
+"2025-11-11": [
+"STALLION",
+"INDOTHAI",
+"AMBER",
+"JMFINANCIL",
+"MANAKCOAT"
+],
+"2025-11-12": [
+"MANAKCOAT",
+"ABDL",
+"RBLBANK",
+"JMFINANCIL",
+"STARHEALTH"
+],
+"2025-11-13": [
+"RBLBANK",
+"BAJAJCON",
+"USHAMART",
+"CEATLTD",
+"PRIVISCL"
+],
+"2025-11-14": [
+"COHANCE",
+"RBLBANK",
+"LGBBROSLTD",
+"PRIVISCL",
+"ACUTAAS"
+],
+"2025-11-17": [
+"COHANCE",
+"QPOWER",
+"YATRA",
+"ABCAPITAL",
+"RBLBANK"
+],
+"2025-11-18": [
+"GABRIEL",
+"BLUESTONE",
+"COHANCE",
+"QPOWER",
+"RBLBANK"
+],
+"2025-11-19": [
+"GABRIEL",
+"GMBREW",
+"PRECWIRE",
+"HLEGLAS",
+"QPOWER"
+],
+"2025-11-20": [
+"GMBREW",
+"COHANCE",
+"GMDCLTD",
+"QPOWER",
+"HLEGLAS"
+],
+"2025-11-21": [
+"GMDCLTD",
+"MINDACORP",
+"BELRISE",
+"COHANCE",
+"LTF"
+],
+"2025-11-24": [
+"GMDCLTD",
+"BANCOINDIA",
+"PSPPROJECT",
+"GMBREW",
+"HBLENGINE"
+],
+"2025-11-25": [
+"GMDCLTD",
+"BANCOINDIA",
+"TATVA",
+"QPOWER",
+"GMBREW"
+],
+"2025-11-26": [
+"BANCOINDIA",
+"INOXGREEN",
+"BORORENEW",
+"RELINFRA",
+"RICOAUTO"
+],
+"2025-11-27": [
+"CHENNPETRO",
+"QPOWER",
+"COHANCE",
+"TFCILTD",
+"CUPID"
+],
+"2025-11-28": [
+"VIKRAMSOLR",
+"KIRLOSENG",
+"PRIVISCL",
+"CUB",
+"JKTYRE"
+],
+"2025-12-01": [
+"VIKRAMSOLR",
+"GRMOVER",
+"INOXGREEN",
+"CANFINHOME",
+"PRECWIRE"
+],
+"2025-12-02": [
+"VIKRAMSOLR",
+"INDIAGLYCO",
+"PRICOLLTD",
+"DCBBANK",
+"JBCHEPHARM"
+],
+"2025-12-03": [
+"VIKRAMSOLR",
+"SMSPHARMA",
+"INDIGOPNTS",
+"3MINDIA",
+"KIRLOSENG"
+],
+"2025-12-04": [
+"THYROCARE",
+"LTF",
+"DCBBANK",
+"AUBANK",
+"EMCURE"
+],
+"2025-12-05": [
+"TVSELECT",
+"HBLENGINE",
+"THYROCARE",
+"VIKRAMSOLR",
+"AUBANK"
+],
+"2025-12-08": [
+"TVSELECT",
+"THYROCARE",
+"PGIL",
+"IXIGO",
+"CUPID"
+],
+"2025-12-09": [
+"TVSELECT",
+"GABRIEL",
+"YATRA",
+"INOXGREEN",
+"RICOAUTO"
+],
+"2025-12-10": [
+"VIKRAMSOLR",
+"TVSELECT",
+"WHIRLPOOL",
+"APEX",
+"APOLLO"
+],
+"2025-12-11": [
+"APOLLO",
+"TVSELECT",
+"CUPID",
+"INOXGREEN",
+"APEX"
+],
+"2025-12-12": [
+"APOLLO",
+"CUPID",
+"INOXGREEN",
+"VIKRAMSOLR",
+"LUMAXTECH"
+],
+"2025-12-15": [
+"CUPID",
+"LUMAXTECH",
+"INDIAGLYCO",
+"LTF",
+"ROSSTECH"
+],
+"2025-12-16": [
+"SHREEJISPG",
+"LTF",
+"HDBFS",
+"CUPID",
+"TVSMOTOR"
+],
+"2025-12-17": [
+"APOLLO",
+"ROSSTECH",
+"LTF",
+"CUPID",
+"TVSMOTOR"
+],
+"2025-12-18": [
+"ROSSTECH",
+"APOLLO",
+"CUPID",
+"DREDGECORP",
+"CRAFTSMAN"
+],
+"2025-12-19": [
+"ROSSTECH",
+"SHREEJISPG",
+"LTF",
+"SYRMA",
+"JKTYRE"
+],
+"2025-12-22": [
+"CUPID",
+"SHREEJISPG",
+"LTF",
+"GRMOVER",
+"MUTHOOTFIN"
+],
+"2025-12-23": [
+"CUPID",
+"SHREEJISPG",
+"LTF",
+"USHAMART",
+"MUTHOOTFIN"
+],
+"2025-12-24": [
+"LTF",
+"AUBANK",
+"MUTHOOTFIN",
+"HDBFS",
+"SHRINGARMS"
+],
+"2025-12-26": [
+"GPPL",
+"INDIACEM",
+"ANTHEM",
+"KARURVYSYA",
+"ANURAS"
+],
+"2025-12-29": [
+"AUBANK",
+"LTF",
+"ASHOKLEY",
+"CUPID",
+"ANURAS"
+],
+"2025-12-30": [
+"AVANTIFEED",
+"SHREEJISPG",
+"AUBANK",
+"JAMNAAUTO",
+"HDBFS"
+],
+"2025-12-31": [
+"JAMNAAUTO",
+"HDBFS",
+"SHRIPISTON",
+"ANURAS",
+"EPACKPEB"
+],
+"2026-01-01": [
+"HDBFS",
+"LUMAXTECH",
+"CUPID",
+"AVANTIFEED",
+"KIRLOSENG"
+],
+"2026-01-02": [
+"CUPID",
+"HDBFS",
+"AUBANK",
+"TORNTPHARM",
+"ICICIGI"
+],
+"2026-01-05": [
+"CUPID",
+"SHREEJISPG",
+"ANANDRATHI",
+"MUTHOOTFIN",
+"GESHIP"
+],
+"2026-01-06": [
+"SHREEJISPG",
+"CUPID",
+"FEDERALBNK",
+"LAURUSLABS",
+"MANAPPURAM"
+],
+"2026-01-07": [
+"AUBANK",
+"CHOICEIN",
+"MANAPPURAM",
+"NYKAA",
+"GMRAIRPORT"
+],
+"2026-01-08": [
+"SHREEJISPG",
+"AUBANK",
+"NYKAA",
+"LTF",
+"PAYTM"
+],
+"2026-01-09": [
+"GMBREW",
+"IXIGO",
+"IMFA",
+"JAYNECOIND",
+"CSBBANK"
+],
+"2026-01-12": [
+"SANDUMA",
+"GMBREW",
+"IXIGO",
+"GMDCLTD",
+"TRANSRAILL"
+],
+"2026-01-13": [
+"IXIGO",
+"TRANSRAILL",
+"LUMAXTECH",
+"GMBREW",
+"GABRIEL"
+],
+"2026-01-14": [
+"ABDL",
+"INFOBEAN",
+"GRAPHITE",
+"TATACAP",
+"IMFA"
+],
+"2026-01-16": [
+"GMBREW",
+"ABDL",
+"SHREEJISPG",
+"INFOBEAN",
+"DIXON"
+],
+"2026-01-19": [
+"GMBREW",
+"INFOBEAN",
+"ABDL",
+"NATIONALUM",
+"DIXON"
+],
+"2026-01-20": [
+"IMFA",
+"GMBREW",
+"ABDL",
+"HBLENGINE",
+"WALCHANNAG"
+],
+"2026-01-21": [
+"IMFA",
+"LUMAXTECH",
+"HBLENGINE",
+"ABDL",
+"JAYNECOIND"
+],
+"2026-01-22": [
+"APOLLO",
+"MIDWESTLTD",
+"ABDL",
+"CSBBANK",
+"GMBREW"
+],
+"2026-01-23": [
+"SILVERTUC",
+"BLACKBUCK",
+"SMLMAH",
+"ABDL",
+"ASHAPURMIN"
+],
+"2026-01-27": [
+"ASHAPURMIN",
+"SHAILY",
+"KMEW",
+"BLACKBUCK",
+"QPOWER"
+],
+"2026-01-28": [
+"ASHAPURMIN",
+"SHAILY",
+"HBLENGINE",
+"EPACKPEB",
+"DEVYANI"
+],
+"2026-01-29": [
+"ASHAPURMIN",
+"SHAILY",
+"AIIL",
+"INDOTHAI",
+"BALUFORGE"
+],
+"2026-01-30": [
+"SHAILY",
+"LUMAXTECH",
+"SILVERTUC",
+"DEVYANI",
+"GARUDA"
+],
+"2026-02-02": [
+"THANGAMAYL",
+"AIIL",
+"ABREL",
+"INDOTHAI",
+"GARUDA"
+],
+"2026-02-03": [
+"THANGAMAYL",
+"NATIONALUM",
+"GODFRYPHLP",
+"ABREL",
+"IIFLCAPS"
+],
+"2026-02-04": [
+"THANGAMAYL",
+"INDOTHAI",
+"SYNGENE",
+"NATIONALUM",
+"GODFRYPHLP"
+],
+"2026-02-05": [
+"SYNGENE",
+"AIIL",
+"OLECTRA",
+"TATACAP",
+"FEDERALBNK"
+],
+"2026-02-06": [
+"SYNGENE",
+"THANGAMAYL",
+"IIFL",
+"FEDERALBNK",
+"NATIONALUM"
+],
+"2026-02-09": [
+"SYNGENE",
+"DREDGECORP",
+"GRASIM",
+"LGEINDIA",
+"NATIONALUM"
+],
+"2026-02-10": [
+"SYNGENE",
+"INTELLECT",
+"TATACAP",
+"FEDERALBNK",
+"KPITTECH"
+],
+"2026-02-11": [
+"TATACAP",
+"SYNGENE",
+"INTELLECT",
+"FEDERALBNK",
+"TMCV"
+],
+"2026-02-12": [
+"INTELLECT",
+"SYNGENE",
+"TATACAP",
+"SHARDACROP",
+"SCI"
+],
+"2026-02-13": [
+"ASHAPURMIN",
+"INTELLECT",
+"KPITTECH",
+"ECLERX",
+"TATACAP"
+],
+"2026-02-16": [
+"CARTRADE",
+"KPITTECH",
+"OSWALPUMPS",
+"INTELLECT",
+"ASHAPURMIN"
+],
+"2026-02-17": [
+"IXIGO",
+"COHANCE",
+"FSL",
+"NEWGEN",
+"ECLERX"
+],
+"2026-02-18": [
+"ECLERX",
+"ASHAPURMIN",
+"NATIONALUM",
+"TATACAP",
+"IXIGO"
+],
+"2026-02-19": [
+"TATACAP",
+"BAJAJCON",
+"CANHLIFE",
+"SYNGENE",
+"KPITTECH"
+],
+"2026-02-20": [
+"BAJAJCON",
+"SHARDACROP",
+"KPITTECH",
+"IMFA",
+"MAHLOG"
+],
+"2026-02-23": [
+"KPITTECH",
+"HEXT",
+"TATACAP",
+"COFORGE",
+"PIRAMALFIN"
+],
+"2026-02-24": [
+"KPITTECH",
+"COFORGE",
+"HEXT",
+"IMFA",
+"LATENTVIEW"
+],
+"2026-02-25": [
+"CARTRADE",
+"IXIGO",
+"COFORGE",
+"KPITTECH",
+"RACLGEAR"
+],
+"2026-02-26": [
+"HEXT",
+"ZAGGLE",
+"ECLERX",
+"CARTRADE",
+"IXIGO"
+],
+"2026-02-27": [
+"ECLERX",
+"DIXON",
+"LATENTVIEW",
+"COFORGE",
+"ETERNAL"
+],
+"2026-03-02": [
+"APEX",
+"GOKEX",
+"ECLERX",
+"IZMO",
+"KPITTECH"
+],
+"2026-03-04": [
+"INFOBEAN",
+"APEX",
+"JKTYRE",
+"SMLMAH",
+"BHARATSE"
+],
+"2026-03-05": [
+"SMLMAH",
+"AVANTIFEED",
+"FORCEMOT",
+"BHARATSE",
+"SHARDACROP"
+],
+"2026-03-06": [
+"INFOBEAN",
+"KPITTECH",
+"E2E",
+"SMLMAH",
+"JKTYRE"
+],
+"2026-03-09": [
+"INFOBEAN",
+"AVANTIFEED",
+"SMLMAH",
+"KPITTECH",
+"APEX"
+],
+"2026-03-10": [
+"INFOBEAN",
+"LUMAXIND",
+"SMLMAH",
+"DATAMATICS",
+"RICOAUTO"
+],
+"2026-03-11": [
+"LUMAXIND",
+"INFOBEAN",
+"KPITTECH",
+"ETERNAL",
+"CARTRADE"
+],
+"2026-03-12": [
+"INFOBEAN",
+"SMLMAH",
+"RAIN",
+"CARTRADE",
+"APARINDS"
+],
+"2026-03-13": [
+"INFOBEAN",
+"SMLMAH",
+"LUMAXTECH",
+"RACLGEAR",
+"CARTRADE"
+],
+"2026-03-16": [
+"RACLGEAR",
+"INFOBEAN",
+"SMLMAH",
+"PRECWIRE",
+"APEX"
+],
+"2026-03-17": [
+"HINDCOPPER",
+"SIGNATURE",
+"SHRINGARMS",
+"KPITTECH",
+"ASHAPURMIN"
+],
+"2026-03-18": [
+"STLTECH",
+"ASHAPURMIN",
+"JPOLYINVST",
+"GOKEX",
+"SHRINGARMS"
+],
+"2026-03-19": [
+"SIGNATURE",
+"ECLERX",
+"ASHAPURMIN",
+"ZAGGLE",
+"JPOLYINVST"
+],
+"2026-03-20": [
+"SIGNATURE",
+"ASHAPURMIN",
+"KARURVYSYA",
+"APTUS",
+"HINDCOPPER"
+],
+"2026-03-23": [
+"LODHA",
+"LOTUSDEV",
+"ZAGGLE",
+"SIGNATURE",
+"ECLERX"
+],
+"2026-03-24": [
+"JPOLYINVST",
+"LOTUSDEV",
+"DEEDEV",
+"STLTECH",
+"ECLERX"
+],
+"2026-03-25": [
+"LOTUSDEV",
+"SIGNATURE",
+"MANINDS",
+"PCBL",
+"BALUFORGE"
+],
+"2026-03-27": [
+"JINDALPOLY",
+"LOTUSDEV",
+"ASHAPURMIN",
+"ZAGGLE",
+"CYIENT"
+],
+"2026-03-30": [
+"LOTUSDEV",
+"BALUFORGE",
+"APOLLO",
+"DEVYANI",
+"REDINGTON"
+],
+"2026-04-01": [
+"DREDGECORP",
+"BALUFORGE",
+"ASHAPURMIN",
+"IIFLCAPS",
+"SANDUMA"
+],
+"2026-04-02": [
+"ASHAPURMIN",
+"LODHA",
+"DEVYANI",
+"HEXT",
+"SIGNATURE"
+],
+"2026-04-06": [
+"REDINGTON",
+"ASHAPURMIN",
+"M&MFIN",
+"CARTRADE",
+"DEVYANI"
+],
+"2026-04-07": [
+"ASHAPURMIN",
+"APTUS",
+"LODHA",
+"SWIGGY",
+"KPITTECH"
+],
+"2026-04-08": [
+"ASHAPURMIN",
+"DEVYANI",
+"SWIGGY",
+"GUJENERGY",
+"M&MFIN"
+],
+"2026-04-09": [
+"SYNGENE",
+"HEXT",
+"FSL",
+"VIKRAMSOLR",
+"IXIGO"
+],
+"2026-04-10": [
+"FSL",
+"SYNGENE",
+"KPITTECH",
+"GUJENERGY",
+"PFOCUS"
+],
+"2026-04-13": [
+"ASHAPURMIN",
+"AIIL",
+"ECLERX",
+"FSL",
+"KPITTECH"
+],
+"2026-04-15": [
+"AIIL",
+"FSL",
+"SWANCORP",
+"ECLERX",
+"SYNGENE"
+],
+"2026-04-16": [
+"SYNGENE",
+"ECLERX",
+"FSL",
+"KPITTECH",
+"PFOCUS"
+],
+"2026-04-17": [
+"NEWGEN",
+"SHAKTIPUMP",
+"DEVYANI",
+"PARADEEP",
+"AIIL"
+],
+"2026-04-20": [
+"NEWGEN",
+"JAYNECOIND",
+"PRECWIRE",
+"GVT&D",
+"KPITTECH"
+],
+"2026-04-21": [
+"JAYNECOIND",
+"LENSKART",
+"GVT&D",
+"PRECWIRE",
+"YATHARTH"
+],
+"2026-04-22": [
+"NEWGEN",
+"GVT&D",
+"KPITTECH",
+"GMDCLTD",
+"CARTRADE"
+],
+"2026-04-23": [
+"KPITTECH",
+"NEWGEN",
+"PFOCUS",
+"GVT&D",
+"SYNGENE"
+],
+"2026-04-24": [
+"PRECWIRE",
+"RPSGVENT",
+"MANINDS",
+"LENSKART",
+"LUMAXTECH"
+],
+"2026-04-27": [
+"RPSGVENT",
+"PFOCUS",
+"COFORGE",
+"GMDCLTD",
+"LENSKART"
+],
+"2026-04-28": [
+"KPITTECH",
+"PRECWIRE",
+"HEXT",
+"CUPID",
+"LUMAXTECH"
+],
+"2026-04-29": [
+"GVT&D",
+"LENSKART",
+"UTLSOLAR",
+"CUPID",
+"PRECWIRE"
+],
+"2026-04-30": [
+"PRECWIRE",
+"UTLSOLAR",
+"MANINDS",
+"KPITTECH",
+"BHARATWIRE"
+],
+"2026-05-04": [
+"LUXIND",
+"UTLSOLAR",
+"VIDYAWIRES",
+"LENSKART",
+"PRECWIRE"
+],
+"2026-05-05": [
+"ECLERX",
+"CUPID",
+"MRPL",
+"HCLTECH",
+"LTM"
+],
+"2026-05-06": [
+"ATLANTAELE",
+"KSHINTL",
+"UTLSOLAR",
+"FORCEMOT",
+"HONASA"
+],
+"2026-05-07": [
+"QPOWER",
+"ATLANTAELE",
+"CUPID",
+"HCLTECH",
+"LENSKART"
+],
+"2026-05-08": [
+"CUPID",
+"UTLSOLAR",
+"HCLTECH",
+"BANDHANBNK",
+"AGIIL"
+],
+"2026-05-11": [
+"CUPID",
+"ANANDRATHI",
+"VTL",
+"POWERGRID",
+"KIRLOSENG"
+],
+"2026-05-12": [
+"CUPID",
+"GUJALKALI",
+"BAJAJCON",
+"ANANDRATHI",
+"WALCHANNAG"
+],
+"2026-05-13": [
+"WALCHANNAG",
+"JAYNECOIND",
+"GUJALKALI",
+"SUNFLAG",
+"DYNAMATECH"
+],
+"2026-05-14": [
+"UNIVCABLES",
+"NETWEB",
+"PFOCUS",
+"GALLANTT",
+"BSOFT"
+],
+"2026-05-15": [
+"PFOCUS",
+"QPOWER",
+"GALLANTT",
+"BSOFT",
+"KMEW"
+],
+"2026-05-18": [
+"PFOCUS",
+"GALLANTT",
+"QPOWER",
+"SUNFLAG",
+"NETWEB"
+],
+"2026-05-19": [
+"QPOWER",
+"PFOCUS",
+"GALLANTT",
+"HFCL",
+"SUNFLAG"
+],
+"2026-05-20": [
+"GALLANTT",
+"ATLANTAELE",
+"QPOWER",
+"KRN",
+"HFCL"
+],
+"2026-05-21": [
+"GALLANTT",
+"SUNTECK",
+"FORCEMOT",
+"JKTYRE",
+"SUNFLAG"
+],
+"2026-05-22": [
+"IDEAFORGE",
+"GALLANTT",
+"STYLEBAAZA",
+"DIVISLAB",
+"SATIN"
+],
+"2026-05-25": [
+"PFOCUS",
+"SATIN",
+"VIJAYA",
+"ANANDRATHI",
+"STAR"
+],
+"2026-05-26": [
+"SCI",
+"CARBORUNIV",
+"LALPATHLAB",
+"THERMAX",
+"ARVIND"
+],
+"2026-05-27": [
+"ANANDRATHI",
+"CARBORUNIV",
+"SANSERA",
+"DIVISLAB",
+"GRINDWELL"
+],
+"2026-05-29": [
+"APOLLOPIPE",
+"ANANDRATHI",
+"ARVIND",
+"SGMART",
+"POLICYBZR"
+],
+"2026-06-01": [
+"GESHIP",
+"ARVIND",
+"AXISCADES",
+"SCI",
+"SATIN"
+],
+"2026-06-02": [
+"KMEW",
+"MANINDS",
+"AXISCADES",
+"AVANTIFEED",
+"IOLCP"
+],
+"2026-06-03": [
+"DSSL",
+"SENORES",
+"WHEELS",
+"STAR",
+"MCX"
+],
+"2026-06-04": [
+"DSSL",
+"SCHNEIDER",
+"WHEELS",
+"TRITURBINE",
+"NSLNISP"
+],
+"2026-06-05": [
+"VIDYAWIRES",
+"BAJAJCON",
+"AVANTIFEED",
+"ANANDRATHI",
+"SCHNEIDER"
+],
+"2026-06-08": [
+"SUVEN",
+"VIDYAWIRES",
+"AVANTIFEED",
+"DSSL",
+"SKIPPER"
+],
+"2026-06-09": [
+"AVANTIFEED",
+"HFCL",
+"WOCKPHARMA",
+"SUVEN",
+"JAYNECOIND"
+],
+"2026-06-10": [
+"AVANTIFEED",
+"BLISSGVS",
+"BBOX",
+"RUBICON",
+"HFCL"
+],
+"2026-06-11": [
+"HFCL",
+"AVANTIFEED",
+"GESHIP",
+"TDPOWERSYS",
+"STAR"
+],
+"2026-06-12": [
+"HFCL",
+"TDPOWERSYS",
+"DREDGECORP",
+"STLTECH",
+"VIDYAWIRES"
+],
+"2026-06-15": [
+"BAJAJCON",
+"CUPID",
+"SASKEN",
+"HCLTECH",
+"GRANULES"
+],
+"2026-06-16": [
+"CUPID",
+"BLISSGVS",
+"PGHL",
+"WEWORK",
+"ATHERENERG"
+],
+"2026-06-17": [
+"CUPID",
+"AVANTIFEED",
+"BAJAJCON",
+"PGHL",
+"WEWORK"
+],
+"2026-06-18": [
+"AVANTIFEED",
+"BAJAJCON",
+"CUPID",
+"PGHL",
+"LAURUSLABS"
+],
+"2026-06-19": [
+"BAJAJCON",
+"AVANTIFEED",
+"PGHL",
+"SANSERA",
+"PAISALO"
+],
+"2026-06-22": [
+"BAJAJCON",
+"BLISSGVS",
+"AVANTIFEED",
+"CUPID",
+"PGHL"
+],
+"2026-06-23": [
+"BLISSGVS",
+"BAJAJCON",
+"CUPID",
+"AVANTIFEED",
+"PAISALO"
+],
+"2026-06-24": [
+"BLISSGVS",
+"SOTL",
+"CUPID",
+"STLTECH",
+"MSTCLTD"
+],
+"2026-06-25": [
+"IDEAFORGE",
+"STLTECH",
+"CUPID",
+"NATIONALUM",
+"BLISSGVS"
+],
+"2026-06-29": [
+"SOTL",
+"AXISCADES",
+"CUPID",
+"BAJAJCON",
+"EPACKPEB"
+],
+"2026-06-30": [
+"SOTL",
+"PARAS",
+"BALAMINES",
+"EPACKPEB",
+"NETWEB"
+],
+"2026-07-01": [
+"GVPIL",
+"BAJAJCON",
+"SOTL",
+"CUPID",
+"BLISSGVS"
+],
+"2026-07-02": [
+"SOTL",
+"CUPID",
+"BLISSGVS",
+"BSOFT",
+"BAJAJCON"
+],
+"2026-07-03": [
+"BLISSGVS",
+"BAJAJCON",
+"CUPID",
+"CRAFTSMAN",
+"SANSERA"
+],
+"2026-07-06": [
+"TDPOWERSYS",
+"BAJAJCON",
+"PAISALO",
+"KIRLOSENG",
+"AEROENTER"
+],
+"2026-07-07": [
+"PAISALO",
+"BAJAJCON",
+"CUPID",
+"AEROENTER",
+"SIS"
+],
+"2026-07-08": [
+"AEROENTER",
+"AEROFLEX",
+"KIRLPNU",
+"PAISALO",
+"AXISCADES"
+],
+"2026-07-09": [
+"AEROENTER",
+"STLTECH",
+"MSTCLTD",
+"SKMEGGPROD",
+"NIBE"
+],
+"2026-07-10": [
+"PARAS",
+"BLSE",
+"AEROENTER",
+"AEGISLOG",
+"RUBICON"
+],
+"2026-07-13": [
+"QUADFUTURE",
+"BLSE",
+"CARBORUNIV",
+"PAISALO",
+"BLISSGVS"
+],
+"2026-07-14": [
+"GVPIL",
+"SCHNEIDER",
+"INDSWFTLAB",
+"CARBORUNIV",
+"PAISALO"
+],
+"2026-07-15": [
+"GVPIL",
+"INDSWFTLAB",
+"AEGISLOG",
+"SCHNEIDER",
+"SPARC"
+],
+"2026-07-16": [
+"EBGNG",
+"INDSWFTLAB",
+"ICIL",
+"GREAVESCOT",
+"SPAL"
+],
+"2026-07-17": [
+"SPAL",
+"EBGNG",
+"BHARATSE",
+"BAJAJCON",
+"AEGISVOPAK"
+],
+"2026-07-20": [
+"EBGNG",
+"IOLCP",
+"SPAL",
+"BBOX",
+"INDSWFTLAB"
+],
+"2026-07-21": [
+"MTARTECH",
+"SPARC",
+"BHARATSE",
+"KIRLOSENG",
+"STLTECH"
+],
+"2026-07-22": [
+"IOLCP",
+"MTARTECH",
+"SPARC",
+"GRWRHITECH",
+"BLISSGVS"
+],
+"2026-07-23": [
+"SPARC",
+"BBOX",
+"BLISSGVS",
+"SPAL",
+"UNICHEMLAB"
+],
+"2026-07-24": [
+"ORCHPHARMA",
+"BHARATSE",
+"KIRLPNU",
+"SPARC",
+"IOLCP"
+],
+"2026-07-27": [
+"HFCL",
+"KIRLPNU",
+"BBOX",
+"GVT&D",
+"ATHERENERG"
+],
+"2026-07-28": [
+"RAMCOSYS",
+"HFCL",
+"BHARATSE",
+"BBOX",
+"KIRLPNU"
+],
+"2026-07-29": [
+"BBOX",
+"SUVEN",
+"HFCL",
+"CEMPRO",
+"KIRLPNU"
+],
+"2026-07-30": [
+"CEMPRO",
+"MTARTECH",
+"HUHTAMAKI",
+"WANBURY",
+"BBOX"
+],
+"2026-07-31": [
+"BBOX",
+"WANBURY",
+"SKMEGGPROD",
+"CPPLUS",
+"SOTL"
+],
+"2026-08-03": [
+"AVANTIFEED",
+"CUPID",
+"INDOBORAX",
+"FEDERALBNK",
+"HUHTAMAKI"
+],
+"2026-08-04": [
+"WANBURY",
+"THANGAMAYL",
+"CUPID",
+"JNKINDIA",
+"DIACABS"
+],
+"2026-08-05": [
+"WANBURY",
+"DIACABS",
+"CEMPRO",
+"MBAPL",
+"BHARATFORG"
+],
+"2026-08-06": [
+"SKMEGGPROD",
+"FEDERALBNK",
+"HUHTAMAKI",
+"CEMPRO",
+"CAPLIPOINT"
+],
+"2026-08-07": [
+"CEMPRO",
+"FEDERALBNK",
+"PNGSREVA",
+"CYIENTDLM",
+"LAURUSLABS"
+],
+"2026-08-10": [
+"CEMPRO",
+"HUHTAMAKI",
+"SEDEMAC",
+"WANBURY",
+"KARURVYSYA"
+],
+"2026-08-11": [
+"CUPID",
+"LOTUSDEV",
+"FEDERALBNK",
+"SHREEJISPG",
+"CENTENKA"
+],
+"2026-08-12": [
+"CUPID",
+"FEDERALBNK",
+"LOTUSDEV",
+"MOREPENLAB",
+"NAZARA"
+],
+"2026-08-13": [
+"MOREPENLAB",
+"CUPID",
+"ROLEXRINGS",
+"SHILPAMED",
+"NAZARA"
+],
+"2026-08-14": [
+"CUPID",
+"BLSE",
+"TMB",
+"HFCL",
+"FEDERALBNK"
+],
+"2026-08-17": [
+"CUPID",
+"SONACOMS",
+"ROLEXRINGS",
+"63MOONS",
+"KOLTEPATIL"
+],
+"2026-08-18": [
+"CUPID",
+"DIACABS",
+"SHILPAMED",
+"NAZARA",
+"BLSE"
+],
+"2026-08-19": [
+"REDINGTON",
+"PAYTM",
+"PGIL",
+"LAURUSLABS",
+"SHILPAMED"
+],
+"2026-08-20": [
+"ATHERENERG",
+"SHILPAMED",
+"LAURUSLABS",
+"KOLTEPATIL",
+"EMIL"
+],
+"2026-08-21": [
+"EMIL",
+"DEEPINDS",
+"E2E",
+"GRWRHITECH",
+"SHILPAMED"
+],
+"2026-08-24": [
+"SANSERA",
+"NAZARA",
+"VARROC",
+"SHILPAMED",
+"GRWRHITECH"
+],
+"2026-08-25": [
+"SANSERA",
+"LAURUSLABS",
+"PRICOLLTD",
+"GRANULES",
+"NAZARA"
+],
+"2026-08-26": [
+"SANGHVIMOV",
+"JGCHEM",
+"EMIL",
+"SANSERA",
+"ASKAUTOLTD"
+],
+"2026-08-27": [
+"RPTECH",
+"SHILPAMED",
+"FILATEX",
+"SONACOMS",
+"SANSERA"
+],
+"2026-08-28": [
+"SANSERA",
+"BALRAMCHIN",
+"KOLTEPATIL",
+"RBA",
+"NAZARA"
+],
+"2026-08-31": [
+"SANSERA",
+"SHILPAMED",
+"PRICOLLTD",
+"RBA",
+"IOLCP"
+],
+"2026-09-01": [
+"RBA",
+"KRONOX",
+"SIEMENS",
+"GRANULES",
+"RBLBANK"
+],
+"2026-09-02": [
+"KERNEX",
+"ADANIENSOL",
+"APOLLOPIPE",
+"ROLEXRINGS",
+"BBOX"
+],
+"2026-09-03": [
+"SKYGOLD",
+"BALUFORGE",
+"APOLLOPIPE",
+"CYIENTDLM",
+"DALMIASUG"
+],
+"2026-09-04": [
+"SKYGOLD",
+"HFCL",
+"BOSCHLTD",
+"KOTAKBANK",
+"LT"
+],
+"2026-09-07": [
+"SONACOMS",
+"QUESS",
+"CUPID",
+"BAJAJFINSV",
+"SHILPAMED"
+],
+"2026-09-08": [
+"RRKABEL",
+"QUESS",
+"AETHER",
+"HAPPYFORGE",
+"SONACOMS"
+],
+"2026-09-09": [
+"APOLLOPIPE",
+"SOTL",
+"TFCILTD",
+"BALUFORGE",
+"DIFFNKG"
+],
+"2026-09-10": [
+"OMAXE",
+"APOLLOPIPE",
+"IFCI",
+"MANGLMCEM",
+"KAJARIACER"
+],
+"2026-09-11": [
+"APOLLOPIPE",
+"MANGLMCEM",
+"AVADHSUGAR",
+"URBANCO",
+"TATACAP"
+],
+"2026-09-15": [
+"AVADHSUGAR",
+"APOLLOPIPE",
+"TFCILTD",
+"TNPETRO",
+"MANALIPETC"
+],
+"2026-09-16": [
+"IOLCP",
+"MOREPENLAB",
+"AVADHSUGAR",
+"FCL",
+"INDOBORAX"
+],
+"2026-09-17": [
+"CYIENTDLM",
+"SGMART",
+"MARINE",
+"DALMIASUG",
+"AVADHSUGAR"
+],
+"2026-09-18": [
+"TRIVENI",
+"AVADHSUGAR",
+"MARINE",
+"SETL",
+"ASIANENE"
+],
+"2026-09-21": [
+"SETL",
+"TFCILTD",
+"KOTAKBANK",
+"THERMAX",
+"DCBBANK"
+],
+"2026-09-22": [
+"ANANDRATHI",
+"GAIL",
+"GRASIM",
+"THERMAX",
+"DCBBANK"
+],
+"2026-09-23": [
+"PAISALO",
+"TIMEX",
+"DIVISLAB",
+"AUROPHARMA",
+"EMCURE"
+],
+"2026-09-24": [
+"SHAREINDIA",
+"THERMAX",
+"SHILPAMED",
+"EMCURE",
+"TFCILTD"
+],
+"2026-09-25": [
+"SHAREINDIA",
+"MOREPENLAB",
+"QUADFUTURE",
+"SHILPAMED",
+"SAMBHV"
+],
+"2026-09-28": [
+"SHAREINDIA",
+"DIACABS",
+"COFORGE",
+"MANORAMA",
+"GLAND"
+],
+"2026-09-29": [
+"DIACABS",
+"PAISALO",
+"TBZ",
+"SHAREINDIA",
+"VINDHYATEL"
+],
+"2026-09-30": [
+"PAISALO",
+"ATHERENERG",
+"BODALCHEM",
+"EMUDHRA",
+"THERMAX"
+],
+"2026-10-01": [
+"PAISALO",
+"MANINDS",
+"EMUDHRA",
+"CYIENTDLM",
+"FILATEX"
+],
+"2026-10-05": [
+"IFCI",
+"EMUDHRA",
+"INDNIPPON",
+"BODALCHEM",
+"NIACL"
+],
+"2026-10-06": [
+"BODALCHEM",
+"BALAMINES",
+"INDORAMA",
+"IFCI",
+"YATHARTH"
+],
+"2026-10-07": [
+"TFCILTD",
+"BODALCHEM",
+"THERMAX",
+"CEMPRO",
+"THANGAMAYL"
+],
+"2026-10-08": [
+"CEMPRO",
+"SBC",
+"CENTUM",
+"BODALCHEM",
+"NRBBEARING"
+],
+"2026-10-09": [
+"INDORAMA",
+"RAYMOND",
+"KROSS",
+"SHAREINDIA",
+"CENTUM"
+],
+"2026-10-12": [
+"BODALCHEM",
+"GMMPFAUDLR",
+"INDSWFTLAB",
+"KOPRAN",
+"SHAREINDIA"
+],
+"2026-10-13": [
+"SIGMAADV",
+"QUADFUTURE",
+"SUDEEPPHRM",
+"EMUDHRA",
+"CUPID"
+],
+"2026-10-14": [
+"CAPLIPOINT",
+"CUPID",
+"QUADFUTURE",
+"SKFINDUS",
+"GMMPFAUDLR"
+],
+"2026-10-15": [
+"CAPLIPOINT",
+"SUNFLAG",
+"CUPID",
+"ARTEMISMED",
+"ICICIBANK"
+],
+"2026-10-16": [
+"STLTECH",
+"AVALON",
+"QUADFUTURE",
+"CAPLIPOINT",
+"SIGMAADV"
+],
+"2026-10-19": [
+"AVALON",
+"STLTECH",
+"ARFIN",
+"CAPLIPOINT",
+"MARINE"
+],
+"2026-10-21": [
+"SETL",
+"VENUSPIPES",
+"PRECWIRE",
+"SUNFLAG",
+"E2E"
+],
+"2026-10-22": [
+"SETL",
+"EMIL",
+"SIGMAADV",
+"IOLCP",
+"SHILPAMED"
+],
+"2026-10-23": [
+"SIGMAADV",
+"MANINDS",
+"ROSSTECH",
+"INDIAGLYCO",
+"ONEPOINT"
+],
+"2026-10-26": [
+"EMIL",
+"IOLCP",
+"FILATEX",
+"TDPOWERSYS",
+"SIGMAADV"
+],
+"2026-10-27": [
+"SHANTIGOLD",
+"BAJAJCON",
+"QUADFUTURE",
+"SMLMAH",
+"VENUSPIPES"
+],
+"2026-10-28": [
+"SMCGLOBAL",
+"BAJAJCON",
+"E2E",
+"DPABHUSHAN",
+"SHRINGARMS"
+],
+"2026-10-29": [
+"SHANTIGOLD",
+"SMCGLOBAL",
+"BAJAJCON",
+"SKYGOLD",
+"E2E"
+],
+"2026-10-30": [
+"RAYMONDREL",
+"E2E",
+"M&MFIN",
+"RRKABEL",
+"AEGISLOG"
+],
+"2026-11-02": [
+"RAYMONDREL",
+"AEGISLOG",
+"DPABHUSHAN",
+"RRKABEL",
+"MANALIPETC"
+],
+"2026-11-03": [
+"RRKABEL",
+"MOREPENLAB",
+"DPABHUSHAN",
+"AEGISLOG",
+"STLTECH"
+],
+"2026-11-04": [
+"STLTECH",
+"MOREPENLAB",
+"HFCL",
+"RAIN",
+"ATLANTAELE"
+],
+"2026-11-05": [
+"MOREPENLAB",
+"FIVESTAR",
+"JSLL",
+"RRKABEL",
+"SWIGGY"
+],
+"2026-11-06": [
+"MOREPENLAB",
+"MTARTECH",
+"ANTELOPUS",
+"POLICYBZR",
+"KIRLOSENG"
+],
+"2026-11-09": [
+"MOREPENLAB",
+"STLTECH",
+"HFCL",
+"MTARTECH",
+"EMIL"
+],
+"2026-11-11": [
+"STLTECH",
+"HFCL",
+"WSTCSTPAPR",
+"RAIN",
+"EMIL"
+],
+"2026-11-12": [
+"SETL",
+"ANTELOPUS",
+"RATNAVEER",
+"WSTCSTPAPR",
+"AIAENG"
+],
+"2026-11-13": [
+"RATNAVEER",
+"WELCORP",
+"SBC",
+"ALEMBICLTD",
+"NAZARA"
+],
+"2026-11-16": [
+"HFCL",
+"TFCILTD",
+"IOC",
+"AIAENG",
+"CUPID"
+],
+"2026-11-17": [
+"RPTECH",
+"WSTCSTPAPR",
+"HFCL",
+"THANGAMAYL",
+"STLTECH"
+],
+"2026-11-18": [
+"HFCL",
+"RPTECH",
+"STLTECH",
+"EBGNG",
+"TFCILTD"
+],
+"2026-11-19": [
+"RPTECH",
+"THANGAMAYL",
+"EBGNG",
+"SHRINGARMS",
+"OMNI"
+],
+"2026-11-20": [
+"SHRINGARMS",
+"WSTCSTPAPR",
+"MANAKCOAT",
+"THANGAMAYL",
+"MANINDS"
+],
+"2026-11-23": [
+"EBGNG",
+"SHRINGARMS",
+"SHANTIGOLD",
+"INDSWFTLAB",
+"WSTCSTPAPR"
+],
+"2026-11-25": [
+"SKYGOLD",
+"SSWL",
+"SHANTIGOLD",
+"STLTECH",
+"PNGSREVA"
+],
+"2026-11-26": [
+"SKYGOLD",
+"SHANTIGOLD",
+"MANINDS",
+"HFCL",
+"SHIPROCKET"
+],
+"2026-11-27": [
+"HFCL",
+"SSWL",
+"PNGSREVA",
+"MANINDS",
+"HINDOILEXP"
+],
+"2026-11-30": [
+"MANINDS",
+"INDSWFTLAB",
+"BOROLTD",
+"SBC",
+"SAREGAMA"
+],
+"2026-12-01": [
+"MOREPENLAB",
+"PFOCUS",
+"MANINDS",
+"PIIND",
+"FIVESTAR"
+],
+"2026-12-02": [
+"SSWL",
+"MANINDS",
+"TFCILTD",
+"AJMERA",
+"SHREEJISPG"
+],
+"2026-12-03": [
+"SSWL",
+"CUPID",
+"ICIL",
+"MILKYMIST",
+"SBC"
+],
+"2026-12-04": [
+"CUPID",
+"TFCILTD",
+"SGMART",
+"SBC",
+"GCSL"
+],
+"2026-12-07": [
+"TFCILTD",
+"CUPID",
+"ICIL",
+"FIVESTAR",
+"SSWL"
+],
+"2026-12-08": [
+"SSWL",
+"TFCILTD",
+"ICIL",
+"MANINDS",
+"CUPID"
+],
+"2026-12-09": [
+"ICIL",
+"TFCILTD",
+"CUPID",
+"SBC",
+"FIVESTAR"
+],
+"2026-12-10": [
+"TFCILTD",
+"SBC",
+"RATNAVEER",
+"ICIL",
+"GCSL"
+],
+"2026-12-11": [
+"CUPID",
+"GREAVESCOT",
+"CHENNPETRO",
+"MANINDS",
+"TFCILTD"
+],
+"2026-12-14": [
+"MANINDS",
+"GREAVESCOT",
+"CUPID",
+"CHENNPETRO",
+"RATNAVEER"
+],
+"2026-12-15": [
+"E2E",
+"MANINDS",
+"ESDS",
+"RAYMOND",
+"CHENNPETRO"
+],
+"2026-12-16": [
+"MANINDS",
+"RAYMOND",
+"STLTECH",
+"CARRARO",
+"HEGAM"
+],
+"2026-12-17": [
+"RAYMOND",
+"E2E",
+"STLTECH",
+"RATNAVEER",
+"CARRARO"
+],
+"2026-12-18": [
+"SBC",
+"E2E",
+"EMMVEE",
+"RATNAVEER",
+"LALITHAA"
+],
+"2026-12-21": [
+"SBC",
+"EMMVEE",
+"SCI",
+"FIVESTAR",
+"RATNAVEER"
+],
+"2026-12-22": [
+"EMMVEE",
+"SBC",
+"RAYMOND",
+"FINCABLES",
+"FIVESTAR"
+],
+"2026-12-23": [
+"RATNAVEER",
+"FINCABLES",
+"KTKBANK",
+"SUNSHINE",
+"CUPID"
+],
+"2026-12-24": [
+"RATNAVEER",
+"MANINDS",
+"FINCABLES",
+"STYLEBAAZA",
+"BALAMINES"
+],
+"2026-12-28": [
+"FINCABLES",
+"RATNAVEER",
+"MANINDS",
+"BALAMINES",
+"HEGAM"
+]
+},
+"next_picks": [
+"CUPID",
+"NELCAST",
+"BALAMINES",
+"AEROPLANE",
+"FINCABLES"
+]
+}

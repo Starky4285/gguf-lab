@@ -1,0 +1,60 @@
+name: Paper trader next-day test, NSE data
+
+# Collects NSE's past daily price files and announcements for the test in engine/nextday_bt.py (kept as an artifact, not in the repo).
+# It does not touch the bots or their accounts.
+on:
+  push:
+    branches: [claude/project-thread-z11oq7]
+    paths: [engine/nextday_nse.py, .github/workflows/nextday-nse.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  year:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        y: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt numpy
+      - run: python -m engine.nextday_nse year ${{ matrix.y }} part-${{ matrix.y }}.json.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nse-${{ matrix.y }}
+          path: part-${{ matrix.y }}.json.gz
+          retention-days: 10
+  build:
+    needs: year
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nse-*
+          path: parts
+          merge-multiple: true
+      - run: mkdir -p nextday-test && python -m engine.candles_data candles.json.gz && python -m engine.nextday_nse build parts candles.json.gz nse.json.gz | tee nextday-test/data-log.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nextday-doc
+          path: nse.json.gz
+          retention-days: 10
+      - run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nextday-test
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Next-day test: data log [skip ci]"
+          git pull -q --rebase origin ${GITHUB_REF_NAME} && git push -q origin HEAD:${GITHUB_REF_NAME}

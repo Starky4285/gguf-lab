@@ -1,9 +1,9 @@
-/* app-version: 3.4.1 */
+/* app-version: 3.5.0 */
 :root {
   --bg: #f3f5fa; --card: #ffffff; --card2: #f7f8fc; --text: #141a26; --muted: #6a7385; --line: #e5e8f0;
   --accent: #2348c7; --accent-soft: #e8eeff; --up: #0b9b57; --dn: #dd3b30; --up-soft: #e3f6ec; --dn-soft: #fdebe9;
   --warn: #b26a00; --warn-soft: #fff3dd; --info: #1b6fb5; --info-soft: #e5f1fb; --shadow: 0 1px 2px rgba(20, 26, 38, .06);
-  --e20: #f08c00; --e50: #8b5cf6; --e200: #0ea5c6; --karen: #d6336c; --nav-h: 58px; --top-h: 52px;
+  --e20: #f08c00; --e50: #8b5cf6; --e200: #0ea5c6; --karen: #d6336c; --veronica: #946c2e; --nav-h: 58px; --top-h: 52px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -93,6 +93,7 @@ body.detail #tabs { display: none; }
 .seg button { flex: 1; padding: 8px 6px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .seg.small button { padding: 5px 4px; font-size: 12.5px; }
+.seg.wrap { flex-wrap: wrap; } .seg.wrap button { flex: 1 1 30%; }
 .tabs { display: flex; gap: 6px; margin: 0 -10px 10px; padding: 0 10px; }
 .tabs button { flex: 0 0 auto; padding: 7px 13px; border-radius: 99px; background: var(--card); font-size: 13.5px; font-weight: 600;
   color: var(--muted); border: 1px solid var(--line); }
@@ -329,6 +330,7 @@ details.fold[open] { padding-bottom: 12px; }
 .rv-tags { margin: 2px 0 4px; }
 
 .chip.kar { color: var(--karen); background: color-mix(in srgb, var(--karen) 14%, transparent); }
+.chip.ver { color: var(--veronica); background: color-mix(in srgb, var(--veronica) 14%, transparent); }
 
 /* market study */
 .mv { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); }
