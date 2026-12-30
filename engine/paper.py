@@ -6,7 +6,7 @@ import uuid
 from .config import ACCOUNTS, COST_PCT, FRIDAY_COST_PCT, START_CAPITAL
 from .util import load, now, parse, r2, save, session_open, stamp, today
 
-NAMES = {"bot": "Jarvis", "mine": "My trades", "every": "Ultron", "friday": "Friday", "vision": "Vision", "karen": "Karen", "veronica": "Veronica"}
+NAMES = {"bot": "Jarvis", "mine": "My trades", "every": "Ultron", "friday": "Friday", "vision": "Vision", "karen": "Karen", "veronica": "Veronica", "mark7": "Mark 7"}
 # Jarvis: limited cash; Ultron: unlimited; Friday: one compounding trade a day (engine/friday.py)
 UNLIMITED = {"every"}                     # accounts with no cash limit: they borrow what they need
 COSTS = {"friday": FRIDAY_COST_PCT}       # per-side charges; every other account pays COST_PCT (delivery)
@@ -74,6 +74,8 @@ class Book:
             return False
         if o["side"] == "BUY":
             qty = o["qty"] or math.floor((o["amount"] or 0) / price)
+            if o.get("fit"):                            # Mark 7: no more than the cash allows
+                qty = min(qty, math.floor(self.a["cash"] / (1 + self.cost) / price))
             if qty < 1:
                 self.reject(o, "Amount too small for one share")
                 return False
@@ -122,6 +124,8 @@ class Book:
             pos["qty"] -= qty
             if pos["qty"] <= 0:
                 del self.a["positions"][sym]
+        if o.get("resize"):                             # a monthly change of size, not a trade that was opened or closed
+            self.a["trades"][-1]["resize"] = True
         o["status"], o["fill_price"], o["fill_time"], o["qty"] = "filled", r2(price), stamp(when), qty
         return True
 

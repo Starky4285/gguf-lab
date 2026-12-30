@@ -1,8 +1,17 @@
 {
  "shell": 2,
  "apk": "https://github.com/Starky4285/gguf-lab/releases/download/paper-trader-app/PaperTrader.apk",
- "app": "3.5.0",
+ "app": "3.6.0",
  "log": [
+  {
+   "v": "3.6.0",
+   "date": "2026-12-30",
+   "notes": [
+    "New paper bot Mark 7: once a month it holds the 15 stocks that rose most steadily, with more money in the calmer ones",
+    "See it on Bots, with the month's ranking and its rules",
+    "Its first ranking comes after the first close of January 2027, and its first buys at the next open"
+   ]
+  },
   {
    "v": "3.5.0",
    "date": "2026-12-30",

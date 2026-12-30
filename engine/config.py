@@ -71,6 +71,16 @@ VERONICA_SLOTS = 25                       # most stocks held; each buy gets 1/25
 VERONICA_MIN_TURNOVER = 25e7              # Rs 25 crore a day, 20-session average
 VERONICA_MIN_PRICE = 50.0
 
+# Mark 7 (engine/mark7.py): steady momentum, ranked at the first close of each month and sized by volatility.
+# These numbers are the ones of the past-data test of 30 Dec 2026; the price and turnover limits are UNIVERSE_MIN_*.
+MARK7_TOP = 15                            # stocks held
+MARK7_KEEP = 30                           # a holding stays while it ranks in the top 30
+MARK7_CAP = 0.10                          # most of the account in one stock
+MARK7_INVEST = 0.98                       # most of the account in all stocks
+MARK7_MAX_VOL = 0.60                      # yearly volatility (126 sessions)
+MARK7_MIN_CHANGE = 0.02                   # a holding is not resized for less than 2% of the account
+MARK7_START = "2026-12"                   # added in this month: the first ranking is at the first close of January 2027
+
 # Wider stock list (engine/universe.py): besides the watchlist, the bots scan every NIFTY 500 stock that is
 # liquid enough on the day. The app's watchlist and the morning news stay on the watchlist.
 UNIVERSE = True
