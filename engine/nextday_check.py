@@ -1,7 +1,7 @@
 """Stress test of the one kind of pick that passed engine/nextday_bt.py: the model that chooses stocks for the next 5 sessions.
 Test only: no bot reads this file.
 
-    python -m engine.nextday_check nse.json.gz out.json evening|news [workers]
+    python -m engine.nextday_check nse.json.gz out.json evening|news|sameday [workers]
 
 Written down before the first run. One Rs 1 lakh account, day by day: the 5 best scores not already held are bought at the next open with 1/25 of
 the account each (whole shares), kept 5 sessions and sold at the open after that. Nothing is skipped because of what happened later: a stock that
@@ -96,6 +96,16 @@ def job(a):
 
 def main(path, out, kind, workers=4):
     load(path)
+    if kind == "sameday":                                # picks of the models that sell the same day, to compare the auction price with the 9:15 price
+        js, P = [(w, y) for w in ("open to close", "nw open to close") for y in (2024, 2025, 2026)], {}
+        with ProcessPoolExecutor(int(workers), mp_context=mp.get_context("fork")) as ex:
+            for (w, y), (_, _, te, p, _) in zip(js, ex.map(fit, js)):
+                s = np.full(te.shape, -np.inf)
+                s[te] = p
+                k = np.argsort(-s, 1)[:, :5]
+                P.setdefault(w, {}).update({G["days"][t + 1]: [G["names"][i] for i in k[t]] for t in np.where(te.any(1))[0] if t + 1 < len(k)})
+        json.dump(P, open(out, "w"), separators=(",", ":"))
+        return
     what = "hold 5 from open" if kind == "evening" else "nw hold 5 from open"
     seen, last = np.zeros_like(G["ok"], int), np.full(len(G["names"]), -999)
     for t in range(len(seen)):
