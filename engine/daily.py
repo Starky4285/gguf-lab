@@ -11,7 +11,7 @@ from .util import load, r2, save, stamp
 
 FILE = DATA / "daily.json"
 DAILY_KEEP = 90
-ORDER = ("bot", "every", "friday", "vision", "karen", "veronica")
+ORDER = ("bot", "every", "friday", "vision", "karen", "veronica", "mark7")
 
 
 def _money(x):
@@ -32,7 +32,7 @@ def _profit(a, row):
 
 
 def _stats(a):
-    sells = [t for t in a["trades"] if t["side"] == "SELL"]
+    sells = [t for t in a["trades"] if t["side"] == "SELL" and not t.get("resize")]
     wins = [t for t in sells if (t.get("pnl") or 0) > 0]
     losses = [t for t in sells if (t.get("pnl") or 0) <= 0]
     gw, gl = sum(t["pnl"] for t in wins), -sum(t["pnl"] for t in losses)
@@ -61,7 +61,7 @@ def bot_report(book, day, bench_bars):
     out = {"key": book.key, "name": name, "started": bool(eq), "points": [], "trades": [], "queued": []}
     for o in a["orders"]:
         if o["status"] == "open":
-            out["queued"].append({"symbol": o["symbol"], "side": o["side"], "note": o.get("note")})
+            out["queued"].append({"symbol": o["symbol"], "side": o["side"], "note": o.get("note"), **({"resize": True} if o.get("resize") else {})})
     if not eq or eq[-1]["date"] != day:
         out["points"].append(f"{name} has not started trading yet." if not eq else f"No figures for {day}.")
         return out
@@ -86,7 +86,7 @@ def bot_report(book, day, bench_bars):
     todays = [t for t in a["trades"] if t["time"][:10] == day]
     for t in todays:
         out["trades"].append({"time": t["time"], "symbol": t["symbol"], "side": t["side"], "qty": t["qty"], "price": t["price"],
-                              "pnl": t.get("pnl"), "pnl_pct": t.get("pnl_pct"), "reason": t.get("reason"), "rule": t.get("rule")})
+                              "pnl": t.get("pnl"), "pnl_pct": t.get("pnl_pct"), "reason": t.get("reason"), "rule": t.get("rule"), **({"resize": True} if t.get("resize") else {})})
     st = _stats(a)
     movers = sorted(((p.get("pnl_pct") or 0, s) for s, p in pos.items()), reverse=True)
     out.update({"value": r2(row["value"]), "base": r2(base), "profit": r2(profit), "total_pct": r2(total_pct),
@@ -102,8 +102,11 @@ def bot_report(book, day, bench_bars):
         gap = total_pct - nifty_pct
         P.append(f"{'Ahead of' if gap >= 0 else 'Behind'} NIFTY by {abs(gap):.1f} points since {first}: "
                  f"{name} {_pct(total_pct)}, NIFTY {_pct(nifty_pct)}.")
-    buys = [t for t in todays if t["side"] == "BUY"]
-    sells = [t for t in todays if t["side"] == "SELL"]
+    buys = [t for t in todays if t["side"] == "BUY" and not t.get("resize")]
+    sells = [t for t in todays if t["side"] == "SELL" and not t.get("resize")]
+    resized = [t["symbol"] for t in todays if t.get("resize")]
+    if resized:
+        P.append("Resized " + ", ".join(resized) + ".")
     if buys:
         P.append("Bought " + ", ".join(t["symbol"] for t in buys) + ".")
     for t in sells:
@@ -131,7 +134,7 @@ def bot_report(book, day, bench_bars):
                  + (f", profit factor {pf:.2f} ({'winners outweigh losers' if pf >= 1 else 'losers outweigh winners'})." if pf else "."))
     q = out["queued"]
     if q:
-        P.append("Next session: " + ", ".join(f"{'buy' if x['side'] == 'BUY' else 'sell'} {x['symbol']}" for x in q) + ".")
+        P.append("Next session: " + ", ".join(f"{'resize' if x.get('resize') else 'buy' if x['side'] == 'BUY' else 'sell'} {x['symbol']}" for x in q) + ".")
     out["verdict"] = "idle" if not a["trades"] else ("ahead" if (out["vs_nifty"] or 0) >= 0 else "behind") if nifty_pct is not None else "new"
     return out
 

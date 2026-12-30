@@ -22,7 +22,7 @@ FILE = DATA / "review.json"
 REVIEW_AFTER = 10                         # sessions a sold stock is followed
 MIN_PATTERN = 3                           # a pattern needs this many trades before it becomes a suggestion
 KEEP = {"day": 30, "week": 26, "month": 24}
-BOTS = ("bot", "every", "friday", "vision", "karen", "veronica")
+BOTS = ("bot", "every", "friday", "vision", "karen", "veronica", "mark7")
 TRADES_KEPT = 300                         # post-mortems kept per bot (Veronica alone closes about 25 trades a week)
 
 TAGS = {
@@ -190,6 +190,8 @@ def _pair(a):
     """(sell, buy) pairs of an account's closed trades."""
     last_buy, out = {}, []
     for t in a.get("trades") or []:
+        if t.get("resize"):
+            continue
         if t["side"] == "BUY":
             last_buy[t["symbol"]] = t
         elif t["symbol"] in last_buy:

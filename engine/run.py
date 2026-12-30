@@ -25,6 +25,7 @@ from . import review
 from . import study
 from . import universe
 from . import veronica as ver_bot
+from . import mark7 as mk7_bot
 from . import vision as vis_bot
 from .config import (MARKET_FILTER_EMA, ACCOUNTS, BARS, BARS_FINAL_AFTER, BENCHMARK, BOT_MAX_POSITIONS, BOT_STRENGTH_DAYS, BOT_TRADE_AMOUNT,
                      COST_PCT, EVERY_TRADE_AMOUNT, DATA, HISTORY_RANGE, INBOX, INDICES, IST, KAREN_HOLD_DAYS, MARKET_CLOSE, MARKET_OPEN, MAX_HOLD_DAYS, MIN_HOLD_FOR_EMA_EXIT,
@@ -38,7 +39,7 @@ from .util import load, market_hours, now, parse, r2, save, session_open, stamp,
 RULE_ORDER = {"R1": 0, "R2": 1, "R3": 2}
 BOTS = ("bot", "every")                   # accounts that trade the signals by themselves
 NEWS_BOTS = BOTS + ("karen",)             # accounts whose buys and holdings get the daily red-flag news check
-ALL_BOOKS = ("bot", "mine", "every", "vision", "karen", "veronica")
+ALL_BOOKS = ("bot", "mine", "every", "vision", "karen", "veronica", "mark7")
 NEWSCHECK_FILE = DATA / "newscheck.json"
 
 
@@ -99,7 +100,7 @@ def active_symbols() -> set:
     """Stocks some bot holds, has an order in, or plans to trade: their prices and candles are kept
     up to date even when they are not on the watchlist."""
     out = set()
-    for key in ("bot", "mine", "every", "friday", "vision", "karen", "veronica"):
+    for key in ("bot", "mine", "every", "friday", "vision", "karen", "veronica", "mark7"):
         a = load(ACCOUNTS / f"{key}.json", {})
         out |= set(a.get("positions") or {})
         out |= {o["symbol"] for o in a.get("orders") or [] if o.get("status") == "open"}
@@ -393,8 +394,8 @@ def run_eod(init=False):
     blocked, news_entries, news_failed = {}, [], []
     log(f"Signals for {sig_date}: {sum(len(a['buy']) for a in analyses.values())} buy, new session={new_session}")
 
-    bot, mine, every, vision, karen, veronica = Book("bot"), Book("mine"), Book("every"), Book("vision"), Book("karen"), Book("veronica")
-    books = (bot, mine, every, vision, karen, veronica)
+    bot, mine, every, vision, karen, veronica, mark7 = (Book(k) for k in ALL_BOOKS)
+    books = (bot, mine, every, vision, karen, veronica, mark7)
     # Market filter: no new buys for Jarvis and Ultron while NIFTY is below its 50-day EMA
     market_ok, market_note = True, None
     if MARKET_FILTER_EMA and len(bench_bars) > MARKET_FILTER_EMA:
@@ -560,6 +561,23 @@ def run_eod(init=False):
             notes.append(f"Veronica could not trade: {str(e)[:200]}")
             log("Veronica failed: " + traceback.format_exc()[-800:])
 
+    # Mark 7: at the first close of each month it ranks the same liquid NSE stocks and sizes its holdings by volatility
+    if sig_date and not (first and market_hours()):
+        try:
+            def rest(syms):
+                got, _ = many([s + ".NS" for s in syms], HISTORY_RANGE, workers=8) if syms else ({}, None)
+                return {s: complete(got[s + ".NS"]["bars"]) for s in syms if s + ".NS" in got}
+            names = ver_bot.names()
+            new = mk7_bot.run(mark7, sig_date, names, {**ver_bars, **{s: b for s, b in bars_now.items() if tickers[s] == s + ".NS"}}, bench_bars, rest, log)
+            for sym, b in new.items():
+                if sym not in stock_by:
+                    s = extra_stock(sym, names)
+                    stocks.append(s)
+                    stock_by[sym], tickers[sym], data[s.yahoo] = s, s.yahoo, {"bars": b}
+        except Exception as e:                          # noqa: BLE001 - never stop the other bots
+            notes.append(f"Mark 7 could not rank: {str(e)[:200]}")
+            log("Mark 7 failed: " + traceback.format_exc()[-800:])
+
     # Friday: finish the session from its 1-minute candles (in case the watcher stopped), then pick tomorrow's stock
     friday = Book("friday")
     if sig_date and not (first and market_hours()):
@@ -577,7 +595,7 @@ def run_eod(init=False):
             if new_session:
                 self_correct((friday,), {})
             fri.plan_next(friday, sig_date, analyses, data, tickers, stock_by, news_flags, quotes)
-    books = (bot, mine, every, vision, karen, veronica, friday)
+    books = (bot, mine, every, vision, karen, veronica, mark7, friday)
 
     bench_close = bench_bars[-1][4] if bench_bars else None
     # The equity row for sig_date is only written while the latest prices still belong to that session.
@@ -646,7 +664,7 @@ def run_eod(init=False):
             notes.append(f"Self-study failed: {str(e)[:150]}")
     write_meta("init" if init else "eod", notes)
     log(f"EOD done: {len(analyses)} analysed, Jarvis cash Rs {bot.a['cash']:,.0f}, positions {len(bot.a['positions'])}; "
-        f"Ultron positions {len(every.a['positions'])}; Veronica positions {len(veronica.a['positions'])}; Friday value Rs {friday.a.get('value', friday.a['cash']):,.0f}, "
+        f"Ultron positions {len(every.a['positions'])}; Veronica positions {len(veronica.a['positions'])}; Mark 7 positions {len(mark7.a['positions'])}; Friday value Rs {friday.a.get('value', friday.a['cash']):,.0f}, "
         f"plan {(friday.a.get('plan') or {}).get('symbol') or 'none'}")
 
 
