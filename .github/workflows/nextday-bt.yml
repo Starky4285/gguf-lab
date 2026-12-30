@@ -5,7 +5,7 @@ name: Paper trader next-day movers test
 on:
   push:
     branches: [claude/project-thread-z11oq7]
-    paths: [engine/nextday_bt.py, .github/workflows/nextday-bt.yml]
+    paths: [nextday-test/rerun.txt]      # change this file to run it again
 
 permissions:
   contents: write

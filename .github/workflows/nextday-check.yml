@@ -1,0 +1,56 @@
+name: Paper trader next-day test, stress check
+
+# Stress test of the 5-session model (engine/nextday_check.py); saves the numbers in nextday-test/.
+# It does not touch the bots or their accounts.
+on:
+  push:
+    branches: [claude/project-thread-z11oq7]
+    paths: [engine/nextday_check.py, .github/workflows/nextday-check.yml]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [evening, news]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt numpy pandas lightgbm
+      - name: Latest NSE data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=nextday-doc&per_page=1" --jq '.artifacts[0].id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > doc.zip && unzip -q doc.zip
+      - run: python -W ignore -m engine.nextday_check nse.json.gz check-${{ matrix.group }}.json ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: check-${{ matrix.group }}
+          path: check-*.json
+  save:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: check-*
+          path: nextday-test
+          merge-multiple: true
+      - run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nextday-test
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Next-day test numbers [skip ci]"
+          git pull -q --rebase origin ${GITHUB_REF_NAME} && git push -q origin HEAD:${GITHUB_REF_NAME}

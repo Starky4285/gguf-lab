@@ -15,10 +15,11 @@ Written down before the first run:
               DOUBLE charges, and beats equally jumpy random stocks with t >= 2 (months as the sample).
 Morning     added before the first run, after Stark asked about news at 8:30 AM: the same bot choosing at about 9:08, when the
               pre-open price already shows what overnight and early-morning news did to each stock. Only the ways that buy at the open.
-Second run  the first run used Yahoo candles and today's stock lists. Buying the biggest gap-downs showed +10,000%, which vanished on
-              5-minute candles: Yahoo's daily opening prices are often not the real ones. So everything was run again on NSE's own
-              price files with every stock that traded, including later failures. Same rules, same pass marks; holding 5 sessions
-              from the close, and the 8:30 news pickers (announcements from the last close to 9:00 AM), were added before that run.
+Second run  the first run used Yahoo candles and today's stock lists, which leaves out companies that failed. So everything was run
+              again on NSE's own price files with every stock that traded. Same rules, same pass marks; holding 5 sessions from the
+              close, and the 8:30 news pickers (announcements from the last close to 9:00 AM), were added before that run.
+Reading it  NSE's official opening price is fixed in the 9:00-9:08 auction. A pick made at 9:08 comes too late to get it, so the 9:08
+              rows that buy a gap-down at the open cannot be traded: at the 9:15 price the gain is below the charges.
 """
 import gzip
 import json
@@ -127,14 +128,14 @@ def load(path):
                 W[n][t, k] = 1
     G["NW"] = {"news_" + k: x for k, x in W.items()}
     print("news on eligible stock-days", {k: int((x[ok] > 0).sum()) for k, x in W.items()}, flush=True)
-    G.update(days=days, yr=yr, names=names, ok=ok & ~np.isnan(atr.values), F={k: np.asarray(x, np.float32) for k, x in F.items()}, R=R, nxt=nxt,
+    G.update(px={"o": o.values, "h": h.values, "l": l.values, "c": c.values, "raw": raw, "turn": turn.values}, days=days, yr=yr, names=names, ok=ok & ~np.isnan(atr.values), F={k: np.asarray(x, np.float32) for k, x in F.items()}, R=R, nxt=nxt,
              top=rk <= TOP, bot=lo <= TOP, nc=nc, no=no, mon=np.array([d[:7] for d in days]))
 
 
 def fit(a):
     """One target, one test year: trained on all earlier years, scores the test year."""
     import lightgbm as lgb
-    what, y = a
+    what, y, seed = a if len(a) == 3 else (*a, 7)
     kind = what[:2] if what[:3] in ("am ", "nw ") else ""
     FF = {**G["F"], **(G["NW"] if kind else {}), **(G["AM"] if kind == "am" else {})}
     what, key = what[3:] if kind else what, what
@@ -151,7 +152,7 @@ def fit(a):
         tr &= ~np.isnan(lab)
     X = lambda m: np.column_stack([f[m] for f in FF.values()])       # noqa: E731
     p = dict(objective=obj, learning_rate=0.05, num_leaves=31, min_data_in_leaf=500, feature_fraction=0.5, bagging_fraction=0.5, bagging_freq=1,
-             lambda_l2=10, max_bin=63, num_threads=1, verbosity=-1, seed=7)
+             lambda_l2=10, max_bin=63, num_threads=1, verbosity=-1, seed=seed)
     b = lgb.train(p, lgb.Dataset(X(tr), lab[tr]), 150)
     imp = dict(zip(FF, b.feature_importance("gain").round().tolist()))
     return key, y, te, b.predict(X(te)), imp
