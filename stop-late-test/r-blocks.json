@@ -1,0 +1,674 @@
+{
+ "risers": {
+  "2018-22": {
+   "count": 5493,
+   "boxes_pct": {
+    "too small or too cheap for the bots' list": 65.1,
+    "buy signal the evening before": 1.4,
+    "signal, but the market filter stopped it": 0.3,
+    "signal in the 10 sessions before (likely held already)": 9.9,
+    "new 55-day high, volume too low": 0.5,
+    "new 55-day high, RSI 80 or more": 0.2,
+    "new 55-day high, trend test failed": 0.0,
+    "only a 20-day high": 0.3,
+    "no new high: above its 200-day line": 10.0,
+    "no new high: below its 200-day line": 12.3
+   },
+   "outside_todays_lists_pct": 53.2,
+   "outside_todays_lists_but_big_enough_pct": 10.4,
+   "share_of_rise_gone_at_first_open_pct": 0.8,
+   "share_of_rise_on_first_day_pct": 6.4,
+   "avg_gain_from_next_open": 19.2
+  },
+  "2023-26": {
+   "count": 7165,
+   "boxes_pct": {
+    "too small or too cheap for the bots' list": 59.4,
+    "buy signal the evening before": 1.6,
+    "signal, but the market filter stopped it": 0.5,
+    "signal in the 10 sessions before (likely held already)": 14.5,
+    "new 55-day high, volume too low": 0.6,
+    "new 55-day high, RSI 80 or more": 0.2,
+    "new 55-day high, trend test failed": 0.1,
+    "only a 20-day high": 0.3,
+    "no new high: above its 200-day line": 12.2,
+    "no new high: below its 200-day line": 10.7
+   },
+   "outside_todays_lists_pct": 67.3,
+   "outside_todays_lists_but_big_enough_pct": 15.9,
+   "share_of_rise_gone_at_first_open_pct": 0.6,
+   "share_of_rise_on_first_day_pct": 7.0,
+   "avg_gain_from_next_open": 18.9
+  },
+  "2026": {
+   "count": 1789,
+   "boxes_pct": {
+    "too small or too cheap for the bots' list": 56.3,
+    "buy signal the evening before": 1.0,
+    "signal, but the market filter stopped it": 1.0,
+    "signal in the 10 sessions before (likely held already)": 13.3,
+    "new 55-day high, volume too low": 0.6,
+    "new 55-day high, RSI 80 or more": 0.2,
+    "new 55-day high, trend test failed": 0.1,
+    "only a 20-day high": 0.3,
+    "no new high: above its 200-day line": 12.6,
+    "no new high: below its 200-day line": 14.6
+   },
+   "outside_todays_lists_pct": 72.3,
+   "outside_todays_lists_but_big_enough_pct": 21.6,
+   "share_of_rise_gone_at_first_open_pct": 0.2,
+   "share_of_rise_on_first_day_pct": 8.2,
+   "avg_gain_from_next_open": 18.7
+  }
+ },
+ "Ultron": {
+  "today": {
+   "2018-22": {
+    "ret": 4.3,
+    "fall": 14.2,
+    "trades": 6261,
+    "avg": 0.13,
+    "avg_double_charges": -0.11,
+    "win": 32.5,
+    "profit": 164687,
+    "most_money_used": 3839684
+   },
+   "2023-26": {
+    "ret": 7.4,
+    "fall": 12.3,
+    "trades": 10548,
+    "avg": 0.22,
+    "avg_double_charges": -0.02,
+    "win": 33.4,
+    "profit": 465157,
+    "most_money_used": 6261313
+   }
+  },
+  "no market filter": {
+   "2018-22": {
+    "ret": 1.5,
+    "fall": 15.4,
+    "trades": 7638,
+    "avg": 0.04,
+    "avg_double_charges": -0.2,
+    "win": 32.5,
+    "profit": 57709,
+    "most_money_used": 3783313
+   },
+   "2023-26": {
+    "ret": 3.9,
+    "fall": 21.0,
+    "trades": 13871,
+    "avg": 0.08,
+    "avg_double_charges": -0.16,
+    "win": 32.6,
+    "profit": 230269,
+    "most_money_used": 5921036
+   }
+  },
+  "market filter on the 200-day line": {
+   "2018-22": {
+    "ret": -0.2,
+    "fall": 14.8,
+    "trades": 6973,
+    "avg": -0.01,
+    "avg_double_charges": -0.25,
+    "win": 32.2,
+    "profit": -5758,
+    "most_money_used": 3789106
+   },
+   "2023-26": {
+    "ret": 6.0,
+    "fall": 16.2,
+    "trades": 11224,
+    "avg": 0.16,
+    "avg_double_charges": -0.08,
+    "win": 32.9,
+    "profit": 358939,
+    "most_money_used": 5965394
+   }
+  },
+  "breakout: no RSI limit": {
+   "2018-22": {
+    "ret": -0.2,
+    "fall": 14.0,
+    "trades": 6552,
+    "avg": -0.01,
+    "avg_double_charges": -0.25,
+    "win": 32.1,
+    "profit": -9644,
+    "most_money_used": 4265310
+   },
+   "2023-26": {
+    "ret": 6.6,
+    "fall": 12.2,
+    "trades": 10940,
+    "avg": 0.2,
+    "avg_double_charges": -0.04,
+    "win": 33.3,
+    "profit": 424768,
+    "most_money_used": 6429141
+   }
+  },
+  "breakout: any volume above normal": {
+   "2018-22": {
+    "ret": 3.6,
+    "fall": 14.7,
+    "trades": 6808,
+    "avg": 0.11,
+    "avg_double_charges": -0.13,
+    "win": 32.5,
+    "profit": 149773,
+    "most_money_used": 4208700
+   },
+   "2023-26": {
+    "ret": 8.7,
+    "fall": 12.8,
+    "trades": 11323,
+    "avg": 0.25,
+    "avg_double_charges": 0.01,
+    "win": 33.6,
+    "profit": 557465,
+    "most_money_used": 6430794
+   }
+  },
+  "breakout: no trend test": {
+   "2018-22": {
+    "ret": 4.6,
+    "fall": 14.6,
+    "trades": 6357,
+    "avg": 0.14,
+    "avg_double_charges": -0.1,
+    "win": 32.6,
+    "profit": 175012,
+    "most_money_used": 3824382
+   },
+   "2023-26": {
+    "ret": 7.3,
+    "fall": 12.4,
+    "trades": 10765,
+    "avg": 0.22,
+    "avg_double_charges": -0.02,
+    "win": 33.5,
+    "profit": 466436,
+    "most_money_used": 6369722
+   }
+  },
+  "breakout: 20-day high is enough": {
+   "2018-22": {
+    "ret": 4.1,
+    "fall": 13.9,
+    "trades": 6625,
+    "avg": 0.13,
+    "avg_double_charges": -0.11,
+    "win": 32.5,
+    "profit": 170503,
+    "most_money_used": 4154981
+   },
+   "2023-26": {
+    "ret": 7.7,
+    "fall": 13.2,
+    "trades": 11041,
+    "avg": 0.22,
+    "avg_double_charges": -0.02,
+    "win": 33.4,
+    "profit": 475745,
+    "most_money_used": 6175784
+   }
+  },
+  "smaller stocks too (Rs 5 crore a day, Rs 20)": {
+   "2018-22": {
+    "ret": 8.3,
+    "fall": 14.0,
+    "trades": 13304,
+    "avg": 0.27,
+    "avg_double_charges": 0.03,
+    "win": 32.3,
+    "profit": 717761,
+    "most_money_used": 8694750
+   },
+   "2023-26": {
+    "ret": 10.8,
+    "fall": 12.0,
+    "trades": 19088,
+    "avg": 0.32,
+    "avg_double_charges": 0.08,
+    "win": 32.7,
+    "profit": 1208810,
+    "most_money_used": 11149951
+   }
+  },
+  "all of these together": {
+   "2018-22": {
+    "ret": 6.3,
+    "fall": 20.5,
+    "trades": 21542,
+    "avg": 0.15,
+    "avg_double_charges": -0.09,
+    "win": 32.2,
+    "profit": 637654,
+    "most_money_used": 10147118
+   },
+   "2023-26": {
+    "ret": 1.6,
+    "fall": 21.0,
+    "trades": 32308,
+    "avg": 0.03,
+    "avg_double_charges": -0.21,
+    "win": 31.3,
+    "profit": 236318,
+    "most_money_used": 14885174
+   }
+  },
+  "today's NIFTY 500 and watchlist only": {
+   "2018-22": {
+    "ret": 9.6,
+    "fall": 11.4,
+    "trades": 5053,
+    "avg": 0.29,
+    "avg_double_charges": 0.05,
+    "win": 33.1,
+    "profit": 291076,
+    "most_money_used": 3024000
+   },
+   "2023-26": {
+    "ret": 20.8,
+    "fall": 9.0,
+    "trades": 7601,
+    "avg": 0.58,
+    "avg_double_charges": 0.34,
+    "win": 34.8,
+    "profit": 864246,
+    "most_money_used": 4146978
+   }
+  },
+  "only stocks outside today's lists": {
+   "2018-22": {
+    "ret": -9.6,
+    "fall": 16.0,
+    "trades": 1208,
+    "avg": -0.53,
+    "avg_double_charges": -0.77,
+    "win": 29.8,
+    "profit": -126389,
+    "most_money_used": 1321931
+   },
+   "2023-26": {
+    "ret": -14.0,
+    "fall": 20.6,
+    "trades": 2947,
+    "avg": -0.71,
+    "avg_double_charges": -0.95,
+    "win": 30.0,
+    "profit": -399088,
+    "most_money_used": 2844310
+   }
+  }
+ },
+ "Jarvis": {
+  "today": {
+   "2018-22": {
+    "ret": 23.7,
+    "fall": 42.2,
+    "trades": 676.5,
+    "win": 33.8,
+    "avg": 0.34,
+    "low_high": [
+     -13.8,
+     72.3
+    ],
+    "better_in": 0,
+    "all_signals": 42.6
+   },
+   "2023-26": {
+    "ret": 43.1,
+    "fall": 35.6,
+    "trades": 592.5,
+    "win": 36.3,
+    "avg": 0.7,
+    "low_high": [
+     2.5,
+     72.6
+    ],
+    "better_in": 0,
+    "all_signals": 46.1
+   }
+  },
+  "no market filter": {
+   "2018-22": {
+    "ret": -18.1,
+    "fall": 54.3,
+    "trades": 876.0,
+    "win": 33.5,
+    "avg": -0.21,
+    "low_high": [
+     -45.9,
+     21.7
+    ],
+    "better_in": 2,
+    "all_signals": -36.2
+   },
+   "2023-26": {
+    "ret": -1.9,
+    "fall": 47.0,
+    "trades": 834.5,
+    "win": 33.7,
+    "avg": -0.07,
+    "low_high": [
+     -33.3,
+     25.5
+    ],
+    "better_in": 0,
+    "all_signals": -21.8
+   }
+  },
+  "market filter on the 200-day line": {
+   "2018-22": {
+    "ret": -27.1,
+    "fall": 50.8,
+    "trades": 704.5,
+    "win": 32.9,
+    "avg": -0.39,
+    "low_high": [
+     -55.9,
+     8.1
+    ],
+    "better_in": 0,
+    "all_signals": -42.5
+   },
+   "2023-26": {
+    "ret": 11.7,
+    "fall": 38.3,
+    "trades": 656.0,
+    "win": 33.5,
+    "avg": 0.17,
+    "low_high": [
+     -19.2,
+     42.7
+    ],
+    "better_in": 3,
+    "all_signals": 8.4
+   }
+  },
+  "breakout: no RSI limit": {
+   "2018-22": {
+    "ret": 6.6,
+    "fall": 47.6,
+    "trades": 679.5,
+    "win": 32.2,
+    "avg": 0.11,
+    "low_high": [
+     -34.3,
+     37.8
+    ],
+    "better_in": 11,
+    "all_signals": 15.6
+   },
+   "2023-26": {
+    "ret": 37.8,
+    "fall": 37.3,
+    "trades": 596.0,
+    "win": 35.2,
+    "avg": 0.64,
+    "low_high": [
+     4.3,
+     70.1
+    ],
+    "better_in": 10,
+    "all_signals": 46.2
+   }
+  },
+  "breakout: any volume above normal": {
+   "2018-22": {
+    "ret": 23.6,
+    "fall": 45.1,
+    "trades": 674.5,
+    "win": 33.0,
+    "avg": 0.42,
+    "low_high": [
+     -34.0,
+     44.2
+    ],
+    "better_in": 12,
+    "all_signals": 8.0
+   },
+   "2023-26": {
+    "ret": 35.0,
+    "fall": 39.1,
+    "trades": 599.5,
+    "win": 34.6,
+    "avg": 0.58,
+    "low_high": [
+     9.2,
+     69.3
+    ],
+    "better_in": 12,
+    "all_signals": 32.3
+   }
+  },
+  "breakout: no trend test": {
+   "2018-22": {
+    "ret": 21.1,
+    "fall": 42.1,
+    "trades": 680.5,
+    "win": 33.7,
+    "avg": 0.34,
+    "low_high": [
+     -14.0,
+     74.9
+    ],
+    "better_in": 16,
+    "all_signals": 45.9
+   },
+   "2023-26": {
+    "ret": 46.7,
+    "fall": 35.7,
+    "trades": 595.0,
+    "win": 36.1,
+    "avg": 0.76,
+    "low_high": [
+     21.8,
+     73.8
+    ],
+    "better_in": 16,
+    "all_signals": 44.2
+   }
+  },
+  "breakout: 20-day high is enough": {
+   "2018-22": {
+    "ret": 28.5,
+    "fall": 40.5,
+    "trades": 689.5,
+    "win": 33.7,
+    "avg": 0.55,
+    "low_high": [
+     -7.0,
+     81.5
+    ],
+    "better_in": 18,
+    "all_signals": 38.6
+   },
+   "2023-26": {
+    "ret": 41.0,
+    "fall": 34.7,
+    "trades": 596.5,
+    "win": 35.5,
+    "avg": 0.68,
+    "low_high": [
+     25.2,
+     83.6
+    ],
+    "better_in": 15,
+    "all_signals": 36.0
+   }
+  },
+  "smaller stocks too (Rs 5 crore a day, Rs 20)": {
+   "2018-22": {
+    "ret": 21.9,
+    "fall": 52.0,
+    "trades": 676.0,
+    "win": 32.1,
+    "avg": 0.37,
+    "low_high": [
+     -24.3,
+     72.9
+    ],
+    "better_in": 15,
+    "all_signals": 25.3
+   },
+   "2023-26": {
+    "ret": 50.3,
+    "fall": 34.6,
+    "trades": 611.5,
+    "win": 35.6,
+    "avg": 0.8,
+    "low_high": [
+     31.8,
+     112.5
+    ],
+    "better_in": 19,
+    "all_signals": 86.7
+   }
+  },
+  "all of these together": {
+   "2018-22": {
+    "ret": -14.4,
+    "fall": 67.5,
+    "trades": 877.5,
+    "win": 30.8,
+    "avg": -0.11,
+    "low_high": [
+     -57.9,
+     50.2
+    ],
+    "better_in": 6,
+    "all_signals": 10.7
+   },
+   "2023-26": {
+    "ret": 21.0,
+    "fall": 37.0,
+    "trades": 856.0,
+    "win": 32.7,
+    "avg": 0.23,
+    "low_high": [
+     -15.6,
+     71.6
+    ],
+    "better_in": 5,
+    "all_signals": 20.9
+   }
+  },
+  "today's NIFTY 500 and watchlist only": {
+   "2018-22": {
+    "ret": 54.0,
+    "fall": 28.9,
+    "trades": 723.0,
+    "win": 35.2,
+    "avg": 0.75,
+    "low_high": [
+     24.4,
+     83.5
+    ],
+    "better_in": 25,
+    "all_signals": 67.7
+   },
+   "2023-26": {
+    "ret": 77.5,
+    "fall": 19.1,
+    "trades": 592.5,
+    "win": 38.2,
+    "avg": 1.31,
+    "low_high": [
+     56.1,
+     112.4
+    ],
+    "better_in": 29,
+    "all_signals": 101.2
+   }
+  },
+  "only stocks outside today's lists": {
+   "2018-22": {
+    "ret": -16.5,
+    "fall": 55.6,
+    "trades": 469.5,
+    "win": 31.0,
+    "avg": -0.38,
+    "low_high": [
+     -41.9,
+     8.7
+    ],
+    "better_in": 2,
+    "all_signals": -9.1
+   },
+   "2023-26": {
+    "ret": -27.5,
+    "fall": 55.6,
+    "trades": 521.0,
+    "win": 31.1,
+    "avg": -0.63,
+    "low_high": [
+     -48.7,
+     2.2
+    ],
+    "better_in": 0,
+    "all_signals": -24.5
+   }
+  },
+  "20 places of Rs 5,000": {
+   "2018-22": {
+    "ret": 29.0,
+    "fall": 37.4,
+    "trades": 1381.5,
+    "win": 33.8,
+    "avg": 0.45,
+    "low_high": [
+     9.5,
+     44.9
+    ],
+    "better_in": 17,
+    "all_signals": 27.4
+   },
+   "2023-26": {
+    "ret": 39.8,
+    "fall": 25.1,
+    "trades": 1205.5,
+    "win": 36.5,
+    "avg": 0.65,
+    "low_high": [
+     22.3,
+     63.8
+    ],
+    "better_in": 14,
+    "all_signals": 48.9
+   }
+  },
+  "30 places of Rs 3,333": {
+   "2018-22": {
+    "ret": 23.8,
+    "fall": 38.9,
+    "trades": 2023.0,
+    "win": 34.2,
+    "avg": 0.42,
+    "low_high": [
+     9.5,
+     34.7
+    ],
+    "better_in": 13,
+    "all_signals": 24.8
+   },
+   "2023-26": {
+    "ret": 36.4,
+    "fall": 22.3,
+    "trades": 1795.5,
+    "win": 36.3,
+    "avg": 0.61,
+    "low_high": [
+     17.1,
+     52.3
+    ],
+    "better_in": 9,
+    "all_signals": 36.9
+   }
+  }
+ }
+}
