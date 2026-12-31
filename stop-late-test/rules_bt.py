@@ -442,7 +442,183 @@ def main_veronica(path, live=False):
     return out
 
 
+# -- 4. Which rules keep the bots out of rising stocks (added 31 Dec, after Stark asked) ----------
+# Written down before the first run.
+#   Risers     a stock that gains 15% or more over 5 sessions, from the next open (one count per stock per 5 sessions), among stocks
+#              trading Rs 5 crore a day or more. Each is put in the first box that fits: what stood between it and a buy order.
+#   Loosening  each block is taken away on its own and the bots are replayed: Ultron (every signal) and Jarvis (middle of 30 replays).
+#   Pass       same marks as above: better in both periods, fall not over 2 points worse, better in more than half of the replays.
+V = {"today": {}, "no market filter": {"market": 0}, "market filter on the 200-day line": {"market": 200}, "breakout: no RSI limit": {"cap": False},
+     "breakout: any volume above normal": {"vol": 1.0}, "breakout: no trend test": {"trend": False}, "breakout: 20-day high is enough": {"hi": 20},
+     "smaller stocks too (Rs 5 crore a day, Rs 20)": {"turn": 5e7, "price": 20}, "all of these together": {"market": 0, "cap": False, "vol": 1.0, "trend": False, "hi": 20, "turn": 5e7, "price": 20},
+     "today's NIFTY 500 and watchlist only": {"list": "in"}, "only stocks outside today's lists": {"list": "out"}}
+JV = {"20 places of Rs 5,000": {"slots": 20, "amt": 5e3}, "30 places of Rs 3,333": {"slots": 30, "amt": 1e5 / 30}}
+BOXES = ["too small or too cheap for the bots' list", "buy signal the evening before", "signal, but the market filter stopped it", "signal in the 10 sessions before (likely held already)",
+         "new 55-day high, volume too low", "new 55-day high, RSI 80 or more", "new 55-day high, trend test failed", "only a 20-day high", "no new high: above its 200-day line", "no new high: below its 200-day line"]
+
+
+def prep2(k):
+    from engine.backtest import Series
+    ii = np.flatnonzero(np.isfinite(W["c"][:, k]) & np.array(S["late"]))
+    if len(ii) < 215:
+        return k, None, None
+    b = [[W["days"][i], *(float(W[z][i, k]) for z in "ohlcv")] for i in ii]
+    s = Series(k, b)
+    c, o, n = s.c, s.o, len(ii)
+    sig, ev, fired, last = {}, [], {}, -99
+    for j in range(205, n):
+        i = int(ii[j])
+        tu, raw = W["turn"][i, k], W["raw"][i, k]
+        if not (tu >= 5e7 and raw >= 20 and s.atr[j]):
+            continue
+        rs, vx = s.rules(j), s.volx[j] or 0
+        ok = s.e20[j] is not None and s.e50[j] is not None and s.rsi[j] is not None
+        h55, h20 = ok and c[j] > max(c[j - 55:j]), ok and c[j] > max(c[j - 20:j])
+        tr, cap = ok and s.e20[j] > s.e50[j], ok and s.rsi[j] < 80
+        big = tu >= 25e7 and raw >= 50
+        if rs and big:
+            fired[j] = True
+        if rs or (h20 and vx >= 1.0):
+            sig[i] = ([r for r in rs if r != "R2"], s.atr[j], vx, c[j] / c[j - 126] - 1, c[j] / c[j - 1] - 1, (h55, h20, tr, cap), float(tu), float(raw))
+        if j + 5 < n and j - last >= 5 and W["days"][i] >= "2018" and c[j + 5] / o[j + 1] - 1 >= 0.15 and ii[j + 5] - i <= 8:
+            last = j
+            mk = W["nc"][i] > S["n50"][i]
+            if not big:
+                box = 0
+            elif rs:
+                box = 1 if mk else 2
+            elif any(fired.get(x) for x in range(j - 10, j)):
+                box = 3
+            elif h55:
+                box = 4 if vx < 1.5 else 5 if not cap else 6
+            elif h20 and vx >= 1.5:
+                box = 7
+            else:
+                box = 8 if s.e200[j] and c[j] > s.e200[j] else 9
+            tot = c[j + 5] / c[j] - 1
+            ev.append((W["days"][i][:4], box, bool(W["today"][k]), (o[j + 1] / c[j] - 1) / tot, (c[j + 1] / c[j] - 1) / tot, c[j + 5] / o[j + 1] - 1))
+    nn = lambda x: array("d", [np.nan if z is None else z for z in x])      # noqa: E731
+    return k, (sig, nn(s.e20), {int(i): j for j, i in enumerate(ii)}), ev
+
+
+def blocks(a):
+    """signals() with the blocks switchable."""
+    bot, name, period, seed = a
+    cfg = {"market": 50, "cap": True, "vol": 1.5, "trend": True, "hi": 55, "turn": 25e7, "price": 50, "list": None, "slots": 10, "amt": 1e4, **V.get(name, {}), **JV.get(name, {})}
+    ult, rnd, cost = bot == "Ultron", random.Random(seed), COST
+    rules, days = ("R1", "R2", "R3") if ult else ("R2", "R3"), W["days"]
+    O, L, C, FF, N = W["o"], W["l"], W["c"], W["ff"], S["st"]
+    t = [i for i, d in enumerate(days) if PER[period][0] <= d <= PER[period][1]]
+    cash, pos, sells, trades, curve, eq, used = 0.0 if ult else 1e5, {}, {}, [], [], 1e5, 0.0
+    line = {0: None, 50: S["n50"], 200: S["n200"]}[cfg["market"]]
+
+    def cands(i):
+        z = []
+        if line is not None and W["nc"][i] <= line[i]:
+            return z
+        for k, (rs, atr, vx, st, r, (h55, h20, tr, cap), tu, raw) in S["by"].get(i, ()):
+            if tu < cfg["turn"] or raw < cfg["price"] or (cfg["list"] and bool(W["today"][k]) != (cfg["list"] == "in")):
+                continue
+            rs = list(rs)
+            if (h55 if cfg["hi"] == 55 else h20) and vx >= cfg["vol"] and (tr or not cfg["trend"]) and (cap or not cfg["cap"]):
+                rs.append("R2")
+            rs = [x for x in rs if x in rules]
+            if not rs or (seed and rnd.random() < 0.2):
+                continue
+            rule = min(rs, key=RO.get)
+            z.append(((RO[rule], -vx) if ult else (-st,), k, rule, atr))
+        return sorted(z)
+
+    def close(k, px, i):
+        nonlocal cash
+        q, p, a0, _ = pos.pop(k)
+        sells.pop(k, None)
+        cash += q * px * (1 - cost)
+        trades.append(px * (1 - cost) / (p * (1 + cost)) - 1)
+    buys = cands(t[0] - 1)
+    for i in t:
+        for k in list(sells):
+            if np.isfinite(O[i, k]):
+                close(k, O[i, k], i)
+        for _, k, rule, atr in buys:
+            if k in pos or not np.isfinite(O[i, k]) or (not ult and len(pos) >= cfg["slots"]):
+                continue
+            o = O[i, k]
+            amt = 2e4 if ult else min(cfg["amt"], cash / (1 + cost))
+            if not ult and amt < 0.3 * cfg["amt"]:
+                continue
+            q = int(amt / o)
+            if q <= 0:
+                continue
+            cash -= q * o * (1 + cost)
+            pos[k] = [q, o, i, o - 2 * atr]
+        used = max(used, -cash)
+        for k in list(pos):
+            if not np.isfinite(C[i, k]):
+                if W["last"][k] < i and W["last"][k] < len(days) - 10:
+                    close(k, FF[i, k], i)
+                continue
+            q, o, a0, sp = pos[k]
+            if i > a0 and O[i, k] < sp:
+                close(k, O[i, k], i)
+                continue
+            if L[i, k] <= sp:
+                close(k, sp, i)
+                continue
+            _, e20, ix = N[k]
+            n = ix[i] - ix[a0]
+            if n >= 20 or (n >= 3 and C[i, k] < e20[ix[i]]):
+                sells[k] = 1
+        eq = cash + sum(p[0] * FF[i, k] for k, p in pos.items())
+        curve.append(eq)
+        buys = cands(i)
+    for k in list(pos):
+        close(k, FF[t[-1], k], t[-1])
+    base = used if ult else 1e5
+    v = np.append(base, np.array(curve) + (base if ult else 0))
+    x = np.array(trades)
+    return a, {"ret": round(100 * float(v[-1] / v[0] - 1), 1), "fall": round(100 * float((1 - v / np.maximum.accumulate(v)).max()), 1), "trades": len(x), "avg": round(100 * float(x.mean()), 2) if len(x) else None,
+               "avg_double_charges": round(100 * float(x.mean()) - 100 * 2 * COST, 2) if len(x) else None, "win": round(100 * float((x > 0).mean()), 1) if len(x) else None, "profit": round(float(v[-1] - v[0])), "most_money_used": round(used)}
+
+
+def main_blocks(path):
+    from engine.indicators import ema
+    w, log = fixed(path)
+    W.update(w)
+    S["late"] = [d >= "2016" for d in W["days"]]
+    nc = [float(x) for x in W["nc"]]
+    S["n50"], S["n200"] = ([9e9 if x is None else x for x in ema(nc, n)] for n in (50, 200))
+    S["st"], S["by"], ev = {}, {}, []
+    with ProcessPoolExecutor(4, mp_context=mp.get_context("fork")) as ex:
+        for k, r, e in ex.map(prep2, range(len(W["names"])), chunksize=20):
+            if r:
+                S["st"][k] = r
+                ev += e
+    for k, (sig, _, _) in S["st"].items():
+        for i, g in sig.items():
+            S["by"].setdefault(i, []).append((k, g))
+    out = {"risers": {}, "Ultron": {}, "Jarvis": {}}
+    for p, (a, b) in {"2018-22": ("2018", "2023"), "2023-26": ("2023", "2027"), "2026": ("2026", "2027")}.items():
+        e = [x for x in ev if a <= x[0] < b]
+        n = max(len(e), 1)
+        out["risers"][p] = {"count": len(e), "boxes_pct": {BOXES[j]: round(100 * sum(x[1] == j for x in e) / n, 1) for j in range(len(BOXES))},
+                            "outside_todays_lists_pct": round(100 * sum(not x[2] for x in e) / n, 1), "outside_todays_lists_but_big_enough_pct": round(100 * sum(not x[2] and x[1] != 0 for x in e) / n, 1),
+                            "share_of_rise_gone_at_first_open_pct": round(100 * float(np.median([x[3] for x in e])), 1) if e else None, "share_of_rise_on_first_day_pct": round(100 * float(np.median([x[4] for x in e])), 1) if e else None,
+                            "avg_gain_from_next_open": round(100 * float(np.mean([x[5] for x in e])), 1) if e else None}
+    js = [("Ultron", n, p, 0) for p in PER for n in V] + [("Jarvis", n, p, s) for p in PER for n in [*V, *JV] for s in range(31)]
+    R = dict(pool(blocks, js))
+    for (bot, n, p, s), r in R.items():
+        if bot == "Ultron":
+            out["Ultron"].setdefault(n, {})[p] = r
+    for n in [*V, *JV]:
+        for p in PER:
+            g, b = ([R[("Jarvis", z, p, s)] for s in range(1, 31)] for z in (n, "today"))
+            out["Jarvis"].setdefault(n, {})[p] = {**{k: mid([x[k] for x in g]) for k in ("ret", "fall", "trades", "win")}, "avg": round(float(np.median([x["avg"] for x in g])), 2), "low_high": [min(x["ret"] for x in g), max(x["ret"] for x in g)],
+                                                 "better_in": sum(x["ret"] > y["ret"] for x, y in zip(g, b)), "all_signals": R[("Jarvis", n, p, 0)]["ret"]}
+    return out
+
+
 if __name__ == "__main__":
     path, dst, what = sys.argv[1:4]
-    res = {"vision": main_vision, "signals": main_signals, "veronica": main_veronica, "veronica2": lambda p: main_veronica(p, True)}[what](path)
+    res = {"vision": main_vision, "signals": main_signals, "veronica": main_veronica, "veronica2": lambda p: main_veronica(p, True), "blocks": main_blocks}[what](path)
     json.dump(res, open(dst, "w"), indent=1, default=lambda x: x.item() if hasattr(x, "item") else str(x))

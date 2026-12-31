@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [veronica2]      # first run: vision, signals, veronica
+        what: [blocks]      # earlier runs: vision, signals, veronica, veronica2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
