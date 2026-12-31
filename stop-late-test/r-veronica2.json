@@ -1,0 +1,1198 @@
+{
+ "rows": {
+  "today, cost x1": {
+   "2018-22": {
+    "ret": 99.4,
+    "drop": 45.8,
+    "trades": 5305,
+    "win": 51.8,
+    "avg": 0.43,
+    "top1pct_share": 66,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": -1.1,
+     "2019": 3.3,
+     "2020": 16.2,
+     "2021": 64.3,
+     "2022": 2.2
+    }
+   },
+   "2023-26": {
+    "ret": 298.6,
+    "drop": 24.8,
+    "trades": 4595,
+    "win": 53.7,
+    "avg": 0.88,
+    "top1pct_share": 33,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 74.2,
+     "2024": 49.5,
+     "2025": 8.8,
+     "2026": 40.7
+    }
+   }
+  },
+  "main, cost x1": {
+   "2018-22": {
+    "ret": 84.8,
+    "drop": 45.2,
+    "trades": 5293,
+    "win": 51.5,
+    "avg": 0.4,
+    "top1pct_share": 67,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": -1.3,
+     "2019": 3.0,
+     "2020": 17.5,
+     "2021": 54.0,
+     "2022": 0.4
+    }
+   },
+   "2023-26": {
+    "ret": 316.1,
+    "drop": 25.1,
+    "trades": 4616,
+    "win": 53.6,
+    "avg": 0.9,
+    "top1pct_share": 31,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 82.9,
+     "2024": 44.7,
+     "2025": 11.1,
+     "2026": 41.5
+    }
+   }
+  },
+  "close exactly at the low, cost x1": {
+   "2018-22": {
+    "ret": 81.6,
+    "drop": 46.3,
+    "trades": 5290,
+    "win": 51.5,
+    "avg": 0.39,
+    "top1pct_share": 71,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": -2.4,
+     "2019": 2.9,
+     "2020": 16.0,
+     "2021": 54.4,
+     "2022": 0.8
+    }
+   },
+   "2023-26": {
+    "ret": 323.5,
+    "drop": 24.8,
+    "trades": 4613,
+    "win": 53.5,
+    "avg": 0.91,
+    "top1pct_share": 31,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 80.6,
+     "2024": 48.6,
+     "2025": 11.2,
+     "2026": 42.0
+    }
+   }
+  },
+  "limit touched, wherever it closed, cost x1": {
+   "2018-22": {
+    "ret": 97.5,
+    "drop": 46.7,
+    "trades": 5297,
+    "win": 51.7,
+    "avg": 0.44,
+    "top1pct_share": 62,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": -0.1,
+     "2019": 2.2,
+     "2020": 17.3,
+     "2021": 55.1,
+     "2022": 6.3
+    }
+   },
+   "2023-26": {
+    "ret": 308.0,
+    "drop": 24.8,
+    "trades": 4619,
+    "win": 53.6,
+    "avg": 0.88,
+    "top1pct_share": 30,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 86.0,
+     "2024": 44.0,
+     "2025": 8.8,
+     "2026": 40.0
+    }
+   }
+  },
+  "10% and 20% limits only, cost x1": {
+   "2018-22": {
+    "ret": 99.4,
+    "drop": 45.8,
+    "trades": 5301,
+    "win": 51.8,
+    "avg": 0.44,
+    "top1pct_share": 65,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": -1.5,
+     "2019": 3.0,
+     "2020": 16.3,
+     "2021": 63.3,
+     "2022": 3.5
+    }
+   },
+   "2023-26": {
+    "ret": 311.6,
+    "drop": 25.6,
+    "trades": 4603,
+    "win": 53.7,
+    "avg": 0.9,
+    "top1pct_share": 32,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 78.2,
+     "2024": 50.4,
+     "2025": 7.2,
+     "2026": 43.2
+    }
+   }
+  },
+  "any close 5% or more down near the low, cost x1": {
+   "2018-22": {
+    "ret": 75.0,
+    "drop": 47.1,
+    "trades": 5266,
+    "win": 51.4,
+    "avg": 0.37,
+    "top1pct_share": 74,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": -2.8,
+     "2019": 3.3,
+     "2020": 11.9,
+     "2021": 52.9,
+     "2022": 2.0
+    }
+   },
+   "2023-26": {
+    "ret": 328.9,
+    "drop": 23.9,
+    "trades": 4615,
+    "win": 53.9,
+    "avg": 0.91,
+    "top1pct_share": 31,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 83.2,
+     "2024": 50.8,
+     "2025": 11.5,
+     "2026": 39.2
+    }
+   }
+  },
+  "any fall of 5% or more, cost x1": {
+   "2018-22": {
+    "ret": 58.5,
+    "drop": 45.5,
+    "trades": 5229,
+    "win": 51.4,
+    "avg": 0.32,
+    "top1pct_share": 82,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": -1.1,
+     "2019": -2.4,
+     "2020": 14.3,
+     "2021": 40.8,
+     "2022": 2.1
+    }
+   },
+   "2023-26": {
+    "ret": 311.1,
+    "drop": 21.5,
+    "trades": 4592,
+    "win": 53.9,
+    "avg": 0.9,
+    "top1pct_share": 30,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 67.9,
+     "2024": 50.7,
+     "2025": 13.0,
+     "2026": 43.8
+    }
+   }
+  },
+  "any fall of 10% or more, cost x1": {
+   "2018-22": {
+    "ret": 96.7,
+    "drop": 45.0,
+    "trades": 5303,
+    "win": 51.9,
+    "avg": 0.44,
+    "top1pct_share": 65,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": 1.4,
+     "2019": 2.4,
+     "2020": 12.7,
+     "2021": 63.5,
+     "2022": 2.9
+    }
+   },
+   "2023-26": {
+    "ret": 302.4,
+    "drop": 25.9,
+    "trades": 4593,
+    "win": 53.9,
+    "avg": 0.88,
+    "top1pct_share": 31,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 78.3,
+     "2024": 48.8,
+     "2025": 5.9,
+     "2026": 43.3
+    }
+   }
+  },
+  "seed 7, cost x1": {
+   "2018-22": {
+    "ret": 78.1,
+    "drop": 48.2,
+    "trades": 5350,
+    "win": 52.4,
+    "avg": 0.38,
+    "top1pct_share": 75,
+    "lost": 1,
+    "stuck_open": 21,
+    "years": {
+     "2018": -2.9,
+     "2019": -6.0,
+     "2020": 17.7,
+     "2021": 61.5,
+     "2022": 2.6
+    }
+   },
+   "2023-26": {
+    "ret": 232.4,
+    "drop": 27.0,
+    "trades": 4596,
+    "win": 52.5,
+    "avg": 0.77,
+    "top1pct_share": 36,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 68.2,
+     "2024": 43.4,
+     "2025": 0.5,
+     "2026": 37.1
+    }
+   }
+  },
+  "seed 7 +rule, cost x1": {
+   "2018-22": {
+    "ret": 61.6,
+    "drop": 47.5,
+    "trades": 5349,
+    "win": 52.2,
+    "avg": 0.33,
+    "top1pct_share": 82,
+    "lost": 1,
+    "stuck_open": 22,
+    "years": {
+     "2018": -1.2,
+     "2019": -6.0,
+     "2020": 19.4,
+     "2021": 49.7,
+     "2022": -2.7
+    }
+   },
+   "2023-26": {
+    "ret": 239.4,
+    "drop": 28.0,
+    "trades": 4622,
+    "win": 52.4,
+    "avg": 0.76,
+    "top1pct_share": 36,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 74.2,
+     "2024": 44.3,
+     "2025": 0.5,
+     "2026": 34.4
+    }
+   }
+  },
+  "seed 8, cost x1": {
+   "2018-22": {
+    "ret": 72.6,
+    "drop": 47.0,
+    "trades": 5210,
+    "win": 51.5,
+    "avg": 0.37,
+    "top1pct_share": 77,
+    "lost": 2,
+    "stuck_open": 19,
+    "years": {
+     "2018": -8.0,
+     "2019": -3.5,
+     "2020": 18.3,
+     "2021": 71.8,
+     "2022": -4.4
+    }
+   },
+   "2023-26": {
+    "ret": 272.5,
+    "drop": 25.5,
+    "trades": 4633,
+    "win": 52.9,
+    "avg": 0.82,
+    "top1pct_share": 35,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 69.6,
+     "2024": 48.6,
+     "2025": 9.8,
+     "2026": 34.6
+    }
+   }
+  },
+  "seed 8 +rule, cost x1": {
+   "2018-22": {
+    "ret": 68.5,
+    "drop": 45.1,
+    "trades": 5209,
+    "win": 51.5,
+    "avg": 0.36,
+    "top1pct_share": 79,
+    "lost": 2,
+    "stuck_open": 19,
+    "years": {
+     "2018": -4.6,
+     "2019": -3.5,
+     "2020": 14.6,
+     "2021": 65.3,
+     "2022": -3.4
+    }
+   },
+   "2023-26": {
+    "ret": 287.3,
+    "drop": 22.6,
+    "trades": 4648,
+    "win": 53.0,
+    "avg": 0.84,
+    "top1pct_share": 33,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 78.9,
+     "2024": 38.1,
+     "2025": 14.4,
+     "2026": 37.1
+    }
+   }
+  },
+  "seed 9, cost x1": {
+   "2018-22": {
+    "ret": 70.0,
+    "drop": 47.8,
+    "trades": 5353,
+    "win": 51.7,
+    "avg": 0.35,
+    "top1pct_share": 85,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": 0.5,
+     "2019": -4.3,
+     "2020": 8.5,
+     "2021": 69.1,
+     "2022": -3.7
+    }
+   },
+   "2023-26": {
+    "ret": 280.5,
+    "drop": 24.6,
+    "trades": 4579,
+    "win": 53.2,
+    "avg": 0.86,
+    "top1pct_share": 33,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 72.0,
+     "2024": 43.4,
+     "2025": 10.9,
+     "2026": 39.1
+    }
+   }
+  },
+  "seed 9 +rule, cost x1": {
+   "2018-22": {
+    "ret": 51.4,
+    "drop": 47.1,
+    "trades": 5341,
+    "win": 51.4,
+    "avg": 0.3,
+    "top1pct_share": 92,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": -2.4,
+     "2019": -4.7,
+     "2020": 9.4,
+     "2021": 55.8,
+     "2022": -4.6
+    }
+   },
+   "2023-26": {
+    "ret": 310.7,
+    "drop": 27.7,
+    "trades": 4603,
+    "win": 53.0,
+    "avg": 0.88,
+    "top1pct_share": 31,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 79.6,
+     "2024": 42.2,
+     "2025": 11.3,
+     "2026": 44.6
+    }
+   }
+  },
+  "today, cost x2": {
+   "2018-22": {
+    "ret": 24.0,
+    "drop": 50.8,
+    "trades": 5186,
+    "win": 50.0,
+    "avg": 0.2,
+    "top1pct_share": 143,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": -8.8,
+     "2019": -4.6,
+     "2020": 3.8,
+     "2021": 49.3,
+     "2022": -8.0
+    }
+   },
+   "2023-26": {
+    "ret": 156.8,
+    "drop": 27.2,
+    "trades": 4537,
+    "win": 51.4,
+    "avg": 0.64,
+    "top1pct_share": 45,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 57.6,
+     "2024": 32.8,
+     "2025": -3.6,
+     "2026": 27.3
+    }
+   }
+  },
+  "main, cost x2": {
+   "2018-22": {
+    "ret": 20.4,
+    "drop": 49.3,
+    "trades": 5174,
+    "win": 49.9,
+    "avg": 0.17,
+    "top1pct_share": 156,
+    "lost": 0,
+    "stuck_open": 20,
+    "years": {
+     "2018": -9.4,
+     "2019": -4.8,
+     "2020": 6.9,
+     "2021": 42.7,
+     "2022": -8.5
+    }
+   },
+   "2023-26": {
+    "ret": 180.7,
+    "drop": 28.3,
+    "trades": 4554,
+    "win": 51.6,
+    "avg": 0.67,
+    "top1pct_share": 41,
+    "lost": 0,
+    "stuck_open": 25,
+    "years": {
+     "2023": 64.4,
+     "2024": 31.4,
+     "2025": -0.7,
+     "2026": 30.8
+    }
+   }
+  }
+ },
+ "replays": {
+  "2018-22, cost x1": {
+   "today": 80.8,
+   "rule": 74.4,
+   "today_fall": 46.5,
+   "rule_fall": 46.0,
+   "better_in": 7,
+   "of": 30
+  },
+  "2018-22, cost x2": {
+   "today": 15.2,
+   "rule": 11.1,
+   "today_fall": 53.2,
+   "rule_fall": 52.5,
+   "better_in": 4,
+   "of": 30
+  },
+  "2023-26, cost x1": {
+   "today": 247.4,
+   "rule": 280.8,
+   "today_fall": 24.8,
+   "rule_fall": 24.9,
+   "better_in": 30,
+   "of": 30
+  },
+  "2023-26, cost x2": {
+   "today": 122.7,
+   "rule": 151.8,
+   "today_fall": 27.5,
+   "rule_fall": 27.9,
+   "better_in": 30,
+   "of": 30
+  }
+ },
+ "events": {
+  "2018-22": {
+   "all liquid stocks": {
+    "n": 293294,
+    "bought": 293082,
+    "avg5": 0.15,
+    "vs_average_stock": 0.0,
+    "median5": -0.01,
+    "win": 48,
+    "lost_10_or_more_pct": 4,
+    "t_by_day": -0.0,
+    "next_open_gap": 0.19
+   },
+   "all stuck at the limit": {
+    "n": 1131,
+    "bought": 1121,
+    "avg5": 0.24,
+    "vs_average_stock": -0.21,
+    "median5": 0.33,
+    "win": 50,
+    "lost_10_or_more_pct": 16,
+    "t_by_day": -0.9,
+    "next_open_gap": -2.47
+   },
+   "stuck, 5% limit": {
+    "n": 1006,
+    "bought": 998,
+    "avg5": 0.28,
+    "vs_average_stock": -0.16,
+    "median5": 0.34,
+    "win": 51,
+    "lost_10_or_more_pct": 16,
+    "t_by_day": -0.9,
+    "next_open_gap": -2.38
+   },
+   "stuck, 10% limit": {
+    "n": 93,
+    "bought": 92,
+    "avg5": 1.09,
+    "vs_average_stock": 0.35,
+    "median5": -0.23,
+    "win": 48,
+    "lost_10_or_more_pct": 15,
+    "t_by_day": 0.6,
+    "next_open_gap": -2.89
+   },
+   "stuck, 20% limit": {
+    "n": 32,
+    "bought": 31,
+    "avg5": -3.47,
+    "vs_average_stock": -3.58,
+    "median5": 1.39,
+    "win": 52,
+    "lost_10_or_more_pct": 32,
+    "t_by_day": -1.5,
+    "next_open_gap": -4.23
+   },
+   "her 5 best": {
+    "n": 6160,
+    "bought": 6146,
+    "avg5": 0.87,
+    "vs_average_stock": 0.7,
+    "median5": 0.51,
+    "win": 52,
+    "lost_10_or_more_pct": 5,
+    "t_by_day": 7.3,
+    "next_open_gap": 0.02
+   },
+   "her 5 best, stuck": {
+    "n": 195,
+    "bought": 192,
+    "avg5": 1.97,
+    "vs_average_stock": 1.71,
+    "median5": 0.78,
+    "win": 51,
+    "lost_10_or_more_pct": 19,
+    "t_by_day": 1.5,
+    "next_open_gap": -3.48
+   },
+   "her 5 best, not stuck": {
+    "n": 5965,
+    "bought": 5954,
+    "avg5": 0.84,
+    "vs_average_stock": 0.67,
+    "median5": 0.51,
+    "win": 52,
+    "lost_10_or_more_pct": 5,
+    "t_by_day": 7.4,
+    "next_open_gap": 0.14
+   },
+   "her 5 best, closed exactly at the limit": {
+    "n": 165,
+    "bought": 162,
+    "avg5": 2.95,
+    "vs_average_stock": 2.38,
+    "median5": 1.87,
+    "win": 55,
+    "lost_10_or_more_pct": 18,
+    "t_by_day": 1.8,
+    "next_open_gap": -4.0
+   },
+   "her 5 best, down 5%+ but not stuck": {
+    "n": 556,
+    "bought": 554,
+    "avg5": 0.72,
+    "vs_average_stock": 0.89,
+    "median5": 1.69,
+    "win": 56,
+    "lost_10_or_more_pct": 12,
+    "t_by_day": 2.5,
+    "next_open_gap": -0.1
+   },
+   "false alarms check (same test at 4, 6, 9, 11%)": [
+    295,
+    62,
+    8,
+    2
+   ]
+  },
+  "2023-26": {
+   "all liquid stocks": {
+    "n": 491319,
+    "bought": 487460,
+    "avg5": 0.31,
+    "vs_average_stock": 0.0,
+    "median5": -0.01,
+    "win": 48,
+    "lost_10_or_more_pct": 3,
+    "t_by_day": 0.6,
+    "next_open_gap": 0.2
+   },
+   "all stuck at the limit": {
+    "n": 1696,
+    "bought": 1650,
+    "avg5": 0.21,
+    "vs_average_stock": -0.72,
+    "median5": 0.12,
+    "win": 50,
+    "lost_10_or_more_pct": 16,
+    "t_by_day": -4.5,
+    "next_open_gap": -2.25
+   },
+   "stuck, 5% limit": {
+    "n": 1462,
+    "bought": 1444,
+    "avg5": 0.48,
+    "vs_average_stock": -0.35,
+    "median5": 0.14,
+    "win": 50,
+    "lost_10_or_more_pct": 14,
+    "t_by_day": -2.6,
+    "next_open_gap": -1.91
+   },
+   "stuck, 10% limit": {
+    "n": 158,
+    "bought": 146,
+    "avg5": -0.95,
+    "vs_average_stock": -2.8,
+    "median5": 0.82,
+    "win": 52,
+    "lost_10_or_more_pct": 27,
+    "t_by_day": -4.5,
+    "next_open_gap": -2.98
+   },
+   "stuck, 20% limit": {
+    "n": 76,
+    "bought": 60,
+    "avg5": -3.58,
+    "vs_average_stock": -4.53,
+    "median5": -0.93,
+    "win": 43,
+    "lost_10_or_more_pct": 33,
+    "t_by_day": -1.8,
+    "next_open_gap": -7.35
+   },
+   "her 5 best": {
+    "n": 4905,
+    "bought": 4872,
+    "avg5": 0.99,
+    "vs_average_stock": 0.64,
+    "median5": 0.57,
+    "win": 53,
+    "lost_10_or_more_pct": 5,
+    "t_by_day": 6.6,
+    "next_open_gap": 0.05
+   },
+   "her 5 best, stuck": {
+    "n": 268,
+    "bought": 260,
+    "avg5": -0.54,
+    "vs_average_stock": -0.73,
+    "median5": 0.09,
+    "win": 50,
+    "lost_10_or_more_pct": 25,
+    "t_by_day": -0.6,
+    "next_open_gap": -2.92
+   },
+   "her 5 best, not stuck": {
+    "n": 4637,
+    "bought": 4612,
+    "avg5": 1.08,
+    "vs_average_stock": 0.72,
+    "median5": 0.58,
+    "win": 53,
+    "lost_10_or_more_pct": 4,
+    "t_by_day": 7.6,
+    "next_open_gap": 0.22
+   },
+   "her 5 best, closed exactly at the limit": {
+    "n": 219,
+    "bought": 212,
+    "avg5": -0.87,
+    "vs_average_stock": -1.05,
+    "median5": -0.34,
+    "win": 50,
+    "lost_10_or_more_pct": 28,
+    "t_by_day": -0.8,
+    "next_open_gap": -3.51
+   },
+   "her 5 best, down 5%+ but not stuck": {
+    "n": 445,
+    "bought": 442,
+    "avg5": 1.98,
+    "vs_average_stock": 0.95,
+    "median5": 1.56,
+    "win": 57,
+    "lost_10_or_more_pct": 5,
+    "t_by_day": 2.0,
+    "next_open_gap": 0.17
+   },
+   "false alarms check (same test at 4, 6, 9, 11%)": [
+    612,
+    105,
+    5,
+    3
+   ]
+  }
+ },
+ "stuck_picks": [
+  [
+   "2026-06-10",
+   "HFCL",
+   -5.0,
+   22.7
+  ],
+  [
+   "2026-06-11",
+   "E2E",
+   -5.0,
+   12.0
+  ],
+  [
+   "2026-06-23",
+   "MSTCLTD",
+   -4.6,
+   8.4
+  ],
+  [
+   "2026-06-24",
+   "IDEAFORGE",
+   -5.0,
+   5.3
+  ],
+  [
+   "2026-07-07",
+   "AEROFLEX",
+   -9.9,
+   1.7
+  ],
+  [
+   "2026-07-08",
+   "STLTECH",
+   -5.0,
+   6.0
+  ],
+  [
+   "2026-07-13",
+   "STLTECH",
+   -4.6,
+   -1.5
+  ],
+  [
+   "2026-07-17",
+   "EBGNG",
+   -5.0,
+   5.2
+  ],
+  [
+   "2026-07-20",
+   "MTARTECH",
+   -5.0,
+   5.6
+  ],
+  [
+   "2026-07-22",
+   "UNICHEMLAB",
+   -10.0,
+   1.8
+  ],
+  [
+   "2026-07-24",
+   "HFCL",
+   -4.9,
+   -1.5
+  ],
+  [
+   "2026-07-27",
+   "RAMCOSYS",
+   -10.0,
+   -7.1
+  ],
+  [
+   "2026-07-29",
+   "MTARTECH",
+   -5.0,
+   31.9
+  ],
+  [
+   "2026-07-30",
+   "HFCL",
+   -4.6,
+   5.2
+  ],
+  [
+   "2026-07-30",
+   "THANGAMAYL",
+   -10.0,
+   -4.7
+  ],
+  [
+   "2026-07-31",
+   "THANGAMAYL",
+   -10.0,
+   3.0
+  ],
+  [
+   "2026-08-03",
+   "THANGAMAYL",
+   -5.0,
+   14.5
+  ],
+  [
+   "2026-08-10",
+   "LOTUSDEV",
+   -5.0,
+   -0.4
+  ],
+  [
+   "2026-08-11",
+   "LOTUSDEV",
+   -5.0,
+   5.6
+  ],
+  [
+   "2026-09-17",
+   "SETL",
+   -5.0,
+   2.4
+  ],
+  [
+   "2026-09-28",
+   "IFCI",
+   -4.6,
+   -6.8
+  ],
+  [
+   "2026-10-01",
+   "KABRAEXTRU",
+   -5.0,
+   6.9
+  ],
+  [
+   "2026-10-05",
+   "BODALCHEM",
+   -5.0,
+   0.1
+  ],
+  [
+   "2026-10-12",
+   "SIGMAADV",
+   -4.7,
+   -2.8
+  ],
+  [
+   "2026-10-15",
+   "SIGMAADV",
+   -4.6,
+   -21.0
+  ],
+  [
+   "2026-10-15",
+   "STLTECH",
+   -5.0,
+   -5.9
+  ],
+  [
+   "2026-10-19",
+   "E2E",
+   -5.0,
+   -13.3
+  ],
+  [
+   "2026-10-19",
+   "SIGMAADV",
+   -4.9,
+   -3.3
+  ],
+  [
+   "2026-10-21",
+   "SETL",
+   -5.0,
+   23.7
+  ],
+  [
+   "2026-10-21",
+   "SIGMAADV",
+   -5.0,
+   12.4
+  ],
+  [
+   "2026-10-22",
+   "SIGMAADV",
+   -5.0,
+   15.2
+  ],
+  [
+   "2026-10-27",
+   "E2E",
+   -4.9,
+   -10.8
+  ],
+  [
+   "2026-10-28",
+   "E2E",
+   -4.8,
+   1.1
+  ],
+  [
+   "2026-10-30",
+   "E2E",
+   -5.0,
+   4.2
+  ],
+  [
+   "2026-11-02",
+   "MOREPENLAB",
+   -5.0,
+   0.4
+  ],
+  [
+   "2026-11-02",
+   "STLTECH",
+   -5.0,
+   -11.3
+  ],
+  [
+   "2026-11-03",
+   "MOREPENLAB",
+   -5.0,
+   -1.2
+  ],
+  [
+   "2026-11-05",
+   "MTARTECH",
+   -5.0,
+   8.8
+  ],
+  [
+   "2026-11-06",
+   "HFCL",
+   -5.0,
+   -11.3
+  ],
+  [
+   "2026-11-06",
+   "MOREPENLAB",
+   -5.0,
+   -1.1
+  ],
+  [
+   "2026-11-06",
+   "STLTECH",
+   -5.0,
+   -6.1
+  ],
+  [
+   "2026-11-16",
+   "HFCL",
+   -5.0,
+   -10.1
+  ],
+  [
+   "2026-11-17",
+   "MOREPENLAB",
+   -4.5,
+   -1.6
+  ],
+  [
+   "2026-11-17",
+   "STLTECH",
+   -5.0,
+   -5.2
+  ],
+  [
+   "2026-11-23",
+   "STLTECH",
+   -5.0,
+   15.9
+  ],
+  [
+   "2026-11-25",
+   "HFCL",
+   -4.8,
+   3.2
+  ],
+  [
+   "2026-12-14",
+   "E2E",
+   -5.0,
+   5.4
+  ],
+  [
+   "2026-12-14",
+   "ESDS",
+   -5.0,
+   12.9
+  ],
+  [
+   "2026-12-14",
+   "RAYMOND",
+   -5.0,
+   -6.3
+  ],
+  [
+   "2026-12-14",
+   "STLTECH",
+   -5.0,
+   1.4
+  ],
+  [
+   "2026-12-15",
+   "RAYMOND",
+   -5.0,
+   1.7
+  ],
+  [
+   "2026-12-15",
+   "STLTECH",
+   -4.6,
+   1.9
+  ],
+  [
+   "2026-12-16",
+   "RAYMOND",
+   -5.0,
+   5.6
+  ],
+  [
+   "2026-12-22",
+   "MANAKCOAT",
+   -20.0,
+   null
+  ],
+  [
+   "2026-12-22",
+   "RATNAVEER",
+   -20.0,
+   null
+  ],
+  [
+   "2026-12-22",
+   "SHRINGARMS",
+   -20.0,
+   null
+  ],
+  [
+   "2026-12-23",
+   "RATNAVEER",
+   -20.0,
+   null
+  ],
+  [
+   "2026-12-24",
+   "QUICKHEAL",
+   -5.0,
+   null
+  ],
+  [
+   "2026-12-28",
+   "AEROPLANE",
+   -10.0,
+   null
+  ],
+  [
+   "2026-12-28",
+   "GCSL",
+   -20.0,
+   null
+  ]
+ ]
+}

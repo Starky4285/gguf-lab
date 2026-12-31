@@ -9,6 +9,9 @@ From 24 Dec 2026 Jarvis picks differently from Ultron: it takes no R1 (reversal)
 its free places the stocks with the highest 6-month return go first (`BOT_SKIP_RULES`, `BOT_STRENGTH_DAYS` in
 `engine/config.py`; tested in `engine/lineup_bt.py`). Jarvis was restarted from Rs 1,00,000 on 24 Dec 2026 so that its record belongs to the new rules alone; its 14 to 23 Dec
 record is kept in `docs/data/archive/`.
+
+On 31 Dec 2026 Jarvis, Ultron, Vision, Karen and Veronica were all restarted with no holdings (Rs 1,00,000 each; Ultron from nothing, as it borrows), so the
+records count from 1 Jan 2027. The December records are kept in `docs/data/archive/`. Friday and Mark 7 had not traded yet.
 Manual trading was removed in app 2.0; the old "My trades" data file is kept but not shown.
 Paper money only. Not investment advice.
 
